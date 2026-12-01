@@ -2897,6 +2897,22 @@ const MAARIF_YILLIK_ALANLAR = [
 const MAARIF_YILLIK_EK_ALANLAR = [
   ["olcmeDegerlendirme", "Ölçme ve Değerlendirme"], ["farklilastirma", "Farklılaştırma"]
 ];
+// Resmi MEB Maarif Model şablonundaki İKİ SATIRLI gruplu başlık — kullanıcı
+// gönderdiği örnek belgedeki (SÜRE / ÜNİTE-TEMA / ÖĞRENME ÇIKTILARI VE SÜREÇ
+// BİLEŞENLERİ / ÖĞRENME KANITLARI / PROGRAMLAR ARASI BİLEŞENLER gibi üst
+// gruplar + altlarında alt sütun adları) birebir aynısı. "span" kaç
+// MAARIF_YILLIK_ALANLAR sütununu kapsadığı, "tek" ise (gruplanmayan
+// Belirli Gün ve Haftalar / Farklılaştırma gibi) rowspan=2 ile tek başına
+// iki satır boyunca uzanır.
+const MAARIF_YILLIK_GRUP_BASLIKLARI = [
+  { baslik: "SÜRE", span: 2 },
+  { baslik: "ÜNİTE / TEMA - İÇERİK ÇERÇEVESİ", span: 2 },
+  { baslik: "ÖĞRENME ÇIKTILARI VE SÜREÇ BİLEŞENLERİ", span: 2 },
+  { baslik: "ÖĞRENME KANITLARI", span: 1 },
+  { baslik: "PROGRAMLAR ARASI BİLEŞENLER", span: 3 },
+  { baslik: null, span: 1 },
+  { baslik: null, span: 1 }
+];
 // Haftaları sırayla gezip aynı üniteye (ic.uniteNo) ait haftaları tek bir
 // EK'te toplar. Ünite/Tema metnine göre değil, uniteNo'ya göre
 // gruplanıyor — çünkü bir ünitenin son haftasının hücresinde bir
@@ -2958,8 +2974,33 @@ function renderYillikHaftaTablosuMaarif(p) {
       ${MAARIF_YILLIK_ALANLAR.map(([field]) => alan(h, field)).join("")}
     </tr>`;
   }).join("");
+  // İki satırlı gruplu başlık: 1. satır üst gruplar (SÜRE, ÖĞRENME
+  // ÇIKTILARI VE SÜREÇ BİLEŞENLERİ, PROGRAMLAR ARASI BİLEŞENLER vb.),
+  // 2. satır her grubun kendi alt sütun adları. Tarih, "SÜRE" grubunun
+  // ilk alt sütunu olarak sayılıyor (resmi şablondaki AY/HAFTA/DERS
+  // SAATİ'nin bizdeki karşılığı: Tarih + Ders Saati).
+  const altBasliklar = ["Tarih", ...MAARIF_YILLIK_ALANLAR.map(([, label]) => label)];
+  let altIndex = 0;
+  const grupPozisyonlari = MAARIF_YILLIK_GRUP_BASLIKLARI.map(g => {
+    const pos = altIndex;
+    altIndex += g.span;
+    return pos;
+  });
+  const ustSatir = MAARIF_YILLIK_GRUP_BASLIKLARI.map((g, i) => {
+    if (g.baslik == null) return `<th rowspan="2">${escHtml(altBasliklar[grupPozisyonlari[i]])}</th>`;
+    return `<th colspan="${g.span}">${escHtml(g.baslik)}</th>`;
+  }).join("");
+  const altSatirHtml = MAARIF_YILLIK_GRUP_BASLIKLARI.map((g, i) => {
+    if (g.baslik == null) return ""; // rowspan=2 olduğu için alt satırda hücresi yok
+    return altBasliklar.slice(grupPozisyonlari[i], grupPozisyonlari[i] + g.span)
+      .map(a => `<th>${escHtml(a)}</th>`).join("");
+  }).join("");
   return `<div class="card" style="overflow-x:auto;">
-    <table class="maarif-yillik-tablo" style="width:100%;"><thead><tr><th style="width:90px;">Tarih</th>${MAARIF_YILLIK_ALANLAR.map(([, label]) => `<th>${escHtml(label)}</th>`).join("")}</tr></thead>
+    <table class="maarif-yillik-tablo" style="width:100%;">
+      <thead>
+        <tr>${ustSatir}</tr>
+        <tr>${altSatirHtml}</tr>
+      </thead>
     <tbody>${rows}</tbody></table>
   </div>`;
 }
