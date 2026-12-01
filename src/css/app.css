@@ -349,6 +349,11 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      kalıyor, tablo bambaşka bir sayfada başlıyordu. Başlığın hemen
      ardından gelenle AYNI sayfada kalmasını zorunlu kılıyoruz. */
   h2,h3{page-break-after:avoid;}
+  /* Üst bilgi tabloları (Eğitim-Öğretim Yılı/Ders/Sınav Tarihleri) iki
+     logo arasındaki tam genişliği net şekilde doldursun diye sabit
+     düzene alındı — table-layout:auto'da kısa içerikli hücreler sayfanın
+     tamamına yayılmayabiliyordu. */
+  .maarif-meta-tablo{table-layout:fixed;}
   /* Maarif Model yıllık plan tablosu 13 sütun — ekranda doğal genişlikle
      yatay kayarak gösteriliyor, ama yazdırmada kayma diye bir şey yok;
      table-layout:fixed olmadan tarayıcı her sütunu içeriğine göre

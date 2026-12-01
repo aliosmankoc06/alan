@@ -2303,7 +2303,7 @@ function renderIsguluTakvimi(ogretimYili) {
     return baslikSatiri + gunSatirlari;
   }).join(`<tr><td colspan="${1 + AYLAR_PER_ROW * SLOTS}" style="border:none;height:6px;"></td></tr>`);
   return `
-  <div class="card" style="overflow-x:auto;">
+  <div class="card print-no-break" style="overflow-x:auto;">
     <h3 class="print-only" style="text-align:center;">${escHtml(ogretimYili)} EĞİTİM-ÖĞRETİM YILI İŞGÜNÜ TAKVİMİ</h3>
     <h3 class="no-print">İşgünü Takvimi</h3>
     <table style="font-size:9.5px;">
@@ -2315,7 +2315,7 @@ function renderOnemliGunlerTablosu(onemliGunler) {
   const og = onemliGunler || { d1: [], d2: [] };
   const satir = (etiketler, degerler) => etiketler.map((etiket, i) => `<tr><td>${escHtml(etiket)}</td><td>${escHtml(degerler[i] || '-')}</td></tr>`).join("");
   return `
-  <div class="grid2" style="margin-top:10px;">
+  <div class="grid2 print-no-break" style="margin-top:10px;">
     <table><thead><tr><th colspan="2">1. DÖNEM ÖNEMLİ GÜN VE HAFTALAR</th></tr></thead><tbody>${satir(ONEMLI_GUNLER_D1_ETIKETLERI, og.d1 || [])}</tbody></table>
     <table><thead><tr><th colspan="2">2. DÖNEM ÖNEMLİ GÜN VE HAFTALAR</th></tr></thead><tbody>${satir(ONEMLI_GUNLER_D2_ETIKETLERI, og.d2 || [])}</tbody></table>
   </div>`;
@@ -2452,7 +2452,7 @@ function renderYillikPlanMaarifEkleri(p) {
   if (!ekler.length) return "";
   const okulTemelliMetni = (Object.values(p.haftaIcerik).find(ic => ic.okulTemelliPlanlama)) || {};
   const ekKartlari = ekler.map((ek, i) => `
-    <div class="card" style="margin-bottom:10px;">
+    <div class="card print-no-break" style="margin-bottom:10px;">
       <div style="font-weight:700;margin-bottom:4px;">EK ${i + 1} · ${escHtml(ek.tema.replace(/\n/g, " "))}</div>
       <div class="small" style="margin-bottom:8px;color:var(--ink-2,#666);">Ait olduğu hafta(lar): ${ek.tarihler.map(escHtml).join(" · ")}</div>
       ${MAARIF_YILLIK_EK_ALANLAR.map(([field, label]) => `
@@ -2467,7 +2467,7 @@ function renderYillikPlanMaarifEkleri(p) {
   <h3 class="print-only" style="text-align:center;">EKLER — ÖLÇME VE DEĞERLENDİRME / FARKLILAŞTIRMA</h3>
   <p class="small">Aşağıdaki alanlar, özet tablodaki Ünite/Tema hücresinde yer alan (EK n) işaretiyle eşleşir — tabloyu sadeleştirmek için buraya alınmıştır.</p>
   ${ekKartlari}
-  ${okulTemelliMetni.okulTemelliPlanlama ? `<div class="card">
+  ${okulTemelliMetni.okulTemelliPlanlama ? `<div class="card print-no-break">
     <div style="font-weight:700;margin-bottom:4px;">Okul Temelli Planlama</div>
     <div class="print-only">${nlToBr(okulTemelliMetni.okulTemelliPlanlama)}</div>
     <div class="no-print small">${escHtml(okulTemelliMetni.okulTemelliPlanlama)}</div>
@@ -2561,7 +2561,7 @@ function renderYillikPlanIcerik(p) {
       <span><b>2. Dönem 2. Sınav:</b> ${escHtml(st.d2s2 || "-")}</span>
     </div>
   </div>
-  ${p.sistem === "maarif" ? `<table class="print-only" style="margin-bottom:10px;">
+  ${p.sistem === "maarif" ? `<table class="print-only maarif-meta-tablo print-no-break" style="margin-bottom:10px;width:100%;">
     <tr><td><b>1.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d1s1 || "-")}</td><td><b>1.Dönem 2.Sınav Tarihi</b></td><td>${escHtml(st.d1s2 || "-")}</td><td><b>2.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d2s1 || "-")}</td><td><b>2.Dönem 2.Sınav Tarihi</b></td><td>${escHtml(st.d2s2 || "-")}</td></tr>
   </table>` : `<table class="print-only" style="margin-bottom:10px;">
     <tr><td><b>1.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d1s1 || "-")}</td><td><b>2.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d2s1 || "-")}</td></tr>
@@ -2584,7 +2584,7 @@ function renderYillikPlanIcerik(p) {
     <div style="flex:1;text-align:center;font-size:19px;font-weight:700;letter-spacing:.5px;">YILLIK DERS PLANI</div>
     ${kb.logo ? `<img src="${kb.logo}" style="height:66px;width:auto;object-fit:contain;">` : "<div></div>"}
   </div>
-  ${p.sistem === "maarif" ? `<table class="print-only" style="margin-bottom:10px;">
+  ${p.sistem === "maarif" ? `<table class="print-only maarif-meta-tablo print-no-break" style="margin-bottom:10px;width:100%;">
     <tr><td><b>EĞİTİM-ÖĞRETİM YILI</b></td><td>${escHtml(ogretimYili || "-")}</td><td><b>OKUL</b></td><td>${escHtml(kb.okulAdi)}</td><td><b>ALAN/DAL</b></td><td>${escHtml(p.alanDal || "-")}</td></tr>
     <tr><td><b>DERS</b></td><td>${escHtml(p.ders)}</td><td><b>DERS SAATİ</b></td><td>${escHtml(p.dersSaati || "-")}</td><td><b>SINIF</b></td><td>${escHtml(p.sinif)}</td></tr>
   </table>` : `<table class="print-only" style="margin-bottom:10px;">
