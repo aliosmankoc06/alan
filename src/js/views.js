@@ -2313,11 +2313,17 @@ function renderIsguluTakvimi(ogretimYili) {
 }
 function renderOnemliGunlerTablosu(onemliGunler) {
   const og = onemliGunler || { d1: [], d2: [] };
+  // İki tablo yan yana iki ayrı <table> olduğu için, her biri sütun
+  // genişliğini KENDİ içeriğine göre otomatik hesaplıyordu — biri diğerinden
+  // daha uzun etiketler/tarihler içerince iki tablonun sütun sınırları
+  // hizadan kayıyordu. Aynı colgroup yüzdesini ikisine de vererek hizayı
+  // zorunlu kılıyoruz.
+  const colgroup = `<colgroup><col style="width:62%"><col style="width:38%"></colgroup>`;
   const satir = (etiketler, degerler) => etiketler.map((etiket, i) => `<tr><td>${escHtml(etiket)}</td><td>${escHtml(degerler[i] || '-')}</td></tr>`).join("");
   return `
   <div class="grid2 print-no-break" style="margin-top:10px;">
-    <table><thead><tr><th colspan="2">1. DÖNEM ÖNEMLİ GÜN VE HAFTALAR</th></tr></thead><tbody>${satir(ONEMLI_GUNLER_D1_ETIKETLERI, og.d1 || [])}</tbody></table>
-    <table><thead><tr><th colspan="2">2. DÖNEM ÖNEMLİ GÜN VE HAFTALAR</th></tr></thead><tbody>${satir(ONEMLI_GUNLER_D2_ETIKETLERI, og.d2 || [])}</tbody></table>
+    <table style="table-layout:fixed;">${colgroup}<thead><tr><th colspan="2">1. DÖNEM ÖNEMLİ GÜN VE HAFTALAR</th></tr></thead><tbody>${satir(ONEMLI_GUNLER_D1_ETIKETLERI, og.d1 || [])}</tbody></table>
+    <table style="table-layout:fixed;">${colgroup}<thead><tr><th colspan="2">2. DÖNEM ÖNEMLİ GÜN VE HAFTALAR</th></tr></thead><tbody>${satir(ONEMLI_GUNLER_D2_ETIKETLERI, og.d2 || [])}</tbody></table>
   </div>`;
 }
 // Haftalık plan tablosu artık S.akademikTakvim.haftalar'ı (Çalışma Yılı
