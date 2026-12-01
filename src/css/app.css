@@ -343,6 +343,12 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
   .print-doc-header .baslik{font-weight:700;font-size:13px;margin-top:6px;}
   table{page-break-inside:auto;}
   tr{page-break-inside:avoid;page-break-after:auto;}
+  /* Bir başlık (İşgünü Takvimi, Önemli Gün ve Haftalar vb.) sayfanın en
+     altına denk geldiğinde, tarayıcı başlığı orada bırakıp hemen
+     altındaki tabloyu bir sonraki sayfaya atıyordu — başlık yalnız/öksüz
+     kalıyor, tablo bambaşka bir sayfada başlıyordu. Başlığın hemen
+     ardından gelenle AYNI sayfada kalmasını zorunlu kılıyoruz. */
+  h2,h3{page-break-after:avoid;}
   /* Maarif Model yıllık plan tablosu 13 sütun — ekranda doğal genişlikle
      yatay kayarak gösteriliyor, ama yazdırmada kayma diye bir şey yok;
      table-layout:fixed olmadan tarayıcı her sütunu içeriğine göre
