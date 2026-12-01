@@ -2483,10 +2483,12 @@ function renderYillikPlanIcerik(p) {
       <span><b>2. Dönem 2. Sınav:</b> ${escHtml(st.d2s2 || "-")}</span>
     </div>
   </div>
-  <table class="print-only" style="margin-bottom:10px;">
+  ${p.sistem === "maarif" ? `<table class="print-only" style="margin-bottom:10px;">
+    <tr><td><b>1.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d1s1 || "-")}</td><td><b>1.Dönem 2.Sınav Tarihi</b></td><td>${escHtml(st.d1s2 || "-")}</td><td><b>2.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d2s1 || "-")}</td><td><b>2.Dönem 2.Sınav Tarihi</b></td><td>${escHtml(st.d2s2 || "-")}</td></tr>
+  </table>` : `<table class="print-only" style="margin-bottom:10px;">
     <tr><td><b>1.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d1s1 || "-")}</td><td><b>2.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d2s1 || "-")}</td></tr>
     <tr><td><b>1.Dönem 2.Sınav Tarihi</b></td><td>${escHtml(st.d1s2 || "-")}</td><td><b>2.Dönem 2.Sınav Tarihi</b></td><td>${escHtml(st.d2s2 || "-")}</td></tr>
-  </table>
+  </table>`}
   ${renderOnemliGunlerTablosu(S.akademikTakvim && S.akademikTakvim.onemliGunler)}` : "";
   return `
   <div class="card no-print">
@@ -2504,11 +2506,14 @@ function renderYillikPlanIcerik(p) {
     <div style="flex:1;text-align:center;font-size:19px;font-weight:700;letter-spacing:.5px;">YILLIK DERS PLANI</div>
     ${kb.logo ? `<img src="${kb.logo}" style="height:66px;width:auto;object-fit:contain;">` : "<div></div>"}
   </div>
-  <table class="print-only" style="margin-bottom:10px;">
+  ${p.sistem === "maarif" ? `<table class="print-only" style="margin-bottom:10px;">
+    <tr><td><b>EĞİTİM-ÖĞRETİM YILI</b></td><td>${escHtml(ogretimYili || "-")}</td><td><b>OKUL</b></td><td>${escHtml(kb.okulAdi)}</td><td><b>ALAN/DAL</b></td><td>${escHtml(p.alanDal || "-")}</td></tr>
+    <tr><td><b>DERS</b></td><td>${escHtml(p.ders)}</td><td><b>DERS SAATİ</b></td><td>${escHtml(p.dersSaati || "-")}</td><td><b>SINIF</b></td><td>${escHtml(p.sinif)}</td></tr>
+  </table>` : `<table class="print-only" style="margin-bottom:10px;">
     <tr><td><b>EĞİTİM-ÖĞRETİM YILI</b></td><td>${escHtml(ogretimYili || "-")}</td><td><b>OKUL</b></td><td>${escHtml(kb.okulAdi)}</td></tr>
     <tr><td><b>DERS</b></td><td>${escHtml(p.ders)}</td><td><b>ALAN/DAL</b></td><td>${escHtml(p.alanDal || "-")}</td></tr>
     <tr><td><b>DERS SAATİ</b></td><td>${escHtml(p.dersSaati || "-")}</td><td><b>SINIF</b></td><td>${escHtml(p.sinif)}</td></tr>
-  </table>
+  </table>`}
   ${sinavHtml}
   ${renderIsguluTakvimi(ogretimYili)}
   ${p.sistem === "maarif" ? renderYillikHaftaTablosuMaarif(p) : renderYillikHaftaTablosu(p)}
