@@ -500,6 +500,21 @@ function normalizeState(s) {
       mg.haftaIcerik = JSON.parse(JSON.stringify(YILLIK_PLAN_MAARIF_MG9_VERI));
     }
   }
+  // İlk aktarımda Ölçme-Değerlendirme sadece araç isimlerinin listesiydi
+  // (ör. "Öğrenme günlüğü, Çıkış kartı...") ve Ders Saati "1+1" gibi
+  // dağınık yazılmıştı. Resmi çerçeve programındaki gerçek paragrafları
+  // ve Makine ve Tasarım Teknolojisi alanına uyarlanmış Farklılaştırma
+  // örnekleriyle değiştirip Ders Saati'ni sadeleştiriyoruz — bir
+  // kereliğine; kullanıcı sonradan elle değiştirirse bir daha ezilmez.
+  if (!s.meslekiGelisimOlcmeDegerlendirmeGuncellendi2026) {
+    s.meslekiGelisimOlcmeDegerlendirmeGuncellendi2026 = true;
+    const mg2 = s.yillikPlanlar.find(p =>
+      (p.ders || "").toLocaleLowerCase("tr-TR") === "mesleki gelişim atölyesi" &&
+      (p.sinif || "").toLocaleLowerCase("tr-TR") === "amp 9a" && p.sistem === "maarif");
+    if (mg2 && typeof YILLIK_PLAN_MAARIF_MG9_VERI !== "undefined") {
+      mg2.haftaIcerik = JSON.parse(JSON.stringify(YILLIK_PLAN_MAARIF_MG9_VERI));
+    }
+  }
   if (!s.normKadro || typeof s.normKadro !== "object") s.normKadro = {};
   if (!s.normKadro.ogrenciSayilari || typeof s.normKadro.ogrenciSayilari !== "object") s.normKadro.ogrenciSayilari = {};
   if (!Array.isArray(s.normKadro.koordinatorlukSatirlari)) s.normKadro.koordinatorlukSatirlari = [];
