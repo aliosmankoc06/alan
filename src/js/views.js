@@ -1773,7 +1773,7 @@ function setPrintOrientationOverride(on) {
   // — "Kullanıcı Tanımlı" kağıt boyutuna düşüp yönü hiç çevirmeyebiliyor.
   // Açık milimetre değeri (297mm x 210mm = yatay A4) hiçbir anahtar
   // kelime yorumuna bağlı kalmadan net bir genişlik/yükseklik veriyor.
-  style.textContent = on ? "@page { size: 297mm 210mm; margin: 10mm; }" : "";
+  style.textContent = on ? "@page { size: 297mm 210mm; margin: 6mm; }" : "";
   return style;
 }
 function printCurrentView(landscape) {
