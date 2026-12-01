@@ -2952,15 +2952,41 @@ function renderYillikHaftaTablosuMaarif(p) {
   // haftaya değil) — bu yüzden bu iki alana buradan yapılan bir düzenleme
   // updateYillikUniteEki ile o ünitenin BÜTÜN haftalarına birden yazılır
   // (diğer alanlar gibi tek haftaya değil), yoksa aynı ünitenin farklı
-  // haftalarında farklı metinler birikir.
+  // haftalarında farklı metinler birikir. AYNI metin her haftada tekrar
+  // tekrar YAZDIRILMASIN diye (hem gereksiz tekrar hem de her haftanın
+  // koca bir metin yüzünden tek başına bir sayfa kaplaması — kullanıcı
+  // isteği) bu iki sütun, aynı üniteye ait ARKA ARKAYA (bir tatil haftası
+  // araya girmeden) gelen haftalar boyunca TEK bir hücrede (rowspan ile)
+  // birleştirilir; o bloğun ilk haftası hariç diğer haftalarda bu iki
+  // sütun için hiç hücre basılmaz (üstteki hücre görsel olarak devam eder).
+  // Bir tatil haftası araya girerse blok orada biter, sonraki haftalarda
+  // (aynı ünite devam etse bile) yeni bir blok başlar — rowspan bir tatil
+  // satırının colspan'ını bozmasın diye.
   const EK_ALANLAR = new Set(MAARIF_YILLIK_EK_ALANLAR.map(([f]) => f));
+  const blokUzunlugu = new Map(); // haftaNo (blok başlangıcı) -> blok içindeki hafta sayısı
+  const blokIciAtlanacak = new Set(); // haftaNo: blok başlangıcı değil, bu haftada EK_ALANLAR hiç basılmaz
+  {
+    let i = 0;
+    while (i < haftalar.length) {
+      const h = haftalar[i];
+      if (h.tatilMi) { i++; continue; }
+      const uniteNo = (p.haftaIcerik[h.no] || {}).uniteNo;
+      let j = i + 1;
+      while (j < haftalar.length && !haftalar[j].tatilMi && uniteNo != null && (p.haftaIcerik[haftalar[j].no] || {}).uniteNo === uniteNo) j++;
+      blokUzunlugu.set(h.no, j - i);
+      for (let k = i + 1; k < j; k++) blokIciAtlanacak.add(haftalar[k].no);
+      i = j;
+    }
+  }
   const alan = (h, field) => {
+    if (EK_ALANLAR.has(field) && blokIciAtlanacak.has(h.no)) return ""; // üstteki hücreden rowspan ile devam ediyor
     const ic = p.haftaIcerik[h.no] || {};
     const deger = ic[field] || "";
     const onInput = EK_ALANLAR.has(field) && ic.uniteNo != null
       ? `updateYillikUniteEki('${p.id}',${ic.uniteNo},'${field}',this.value)`
       : `updateYillikHaftaIcerik('${p.id}',${h.no},'${field}',this.value)`;
-    return `<td><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="${onInput}" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}</div></td>`;
+    const rowspanAttr = EK_ALANLAR.has(field) ? ` rowspan="${blokUzunlugu.get(h.no) || 1}"` : "";
+    return `<td${rowspanAttr} style="vertical-align:middle;"><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="${onInput}" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}</div></td>`;
   };
   const rows = haftalar.map(h => {
     if (h.tatilMi) {
@@ -2987,13 +3013,13 @@ function renderYillikHaftaTablosuMaarif(p) {
     return pos;
   });
   const ustSatir = MAARIF_YILLIK_GRUP_BASLIKLARI.map((g, i) => {
-    if (g.baslik == null) return `<th rowspan="2">${escHtml(altBasliklar[grupPozisyonlari[i]])}</th>`;
-    return `<th colspan="${g.span}">${escHtml(g.baslik)}</th>`;
+    if (g.baslik == null) return `<th rowspan="2" style="text-align:center;">${escHtml(altBasliklar[grupPozisyonlari[i]])}</th>`;
+    return `<th colspan="${g.span}" style="text-align:center;">${escHtml(g.baslik)}</th>`;
   }).join("");
   const altSatirHtml = MAARIF_YILLIK_GRUP_BASLIKLARI.map((g, i) => {
     if (g.baslik == null) return ""; // rowspan=2 olduğu için alt satırda hücresi yok
     return altBasliklar.slice(grupPozisyonlari[i], grupPozisyonlari[i] + g.span)
-      .map(a => `<th>${escHtml(a)}</th>`).join("");
+      .map(a => `<th style="text-align:center;">${escHtml(a)}</th>`).join("");
   }).join("");
   return `<div class="card" style="overflow-x:auto;">
     <table class="maarif-yillik-tablo" style="width:100%;">
