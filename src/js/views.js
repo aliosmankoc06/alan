@@ -2359,14 +2359,51 @@ function renderYillikHaftaTablosu(p) {
 // aynı şekilde S.akademikTakvim'den canlı okunur, sadece içerik alanları
 // farklı. Sütun sayısı fazla olduğu için (13) sayfa yatay kaydırılabilir —
 // app genelindeki otomatik yatay kaydırma butonları burada da çalışır.
+// Ölçme-Değerlendirme ve Farklılaştırma bir ünite boyunca (birkaç hafta)
+// HEP AYNI metni taşıyor — her hafta satırında tekrar etmesi tabloyu
+// aşırı şişiriyordu (kullanıcı geri bildirimi: "ölçme değerlendirme
+// gerçekten çok yer kaplıyor"). Bu iki alan artık haftalık ızgaradan
+// çıkarılıp, gerçek MEB örneklerinde olduğu gibi tablonun altına EKLER
+// bölümüne (ünite başına bir kez) taşınıyor; ızgaradaki Ünite/Tema
+// hücresi "(EK n)" ile o bölüme işaret ediyor.
 const MAARIF_YILLIK_ALANLAR = [
   ["dersSaatiNot", "Ders Saati"], ["uniteTema", "Ünite / Tema"], ["konu", "Konu"],
   ["ogrenmeCiktilari", "Öğrenme Çıktıları"], ["surecBilesenleri", "Süreç Bileşenleri"],
-  ["olcmeDegerlendirme", "Ölçme ve Değerlendirme"], ["sdb", "Sosyal-Duygusal Öğrenme Becerileri"],
+  ["sdb", "Sosyal-Duygusal Öğrenme Becerileri"],
   ["degerler", "Değerler"], ["okuryazarlik", "Okuryazarlık Becerileri"],
-  ["belirliGunHafta", "Belirli Gün ve Haftalar"], ["farklilastirma", "Farklılaştırma"],
-  ["okulTemelliPlanlama", "Okul Temelli Planlama"]
+  ["belirliGunHafta", "Belirli Gün ve Haftalar"]
 ];
+const MAARIF_YILLIK_EK_ALANLAR = [
+  ["olcmeDegerlendirme", "Ölçme ve Değerlendirme"], ["farklilastirma", "Farklılaştırma"]
+];
+// Haftaları sırayla gezip aynı üniteye (ic.uniteNo) ait haftaları tek bir
+// EK'te toplar. Ünite/Tema metnine göre değil, uniteNo'ya göre
+// gruplanıyor — çünkü bir ünitenin son haftasının hücresinde bir
+// SONRAKİ ünitenin başlığı da önizleme olarak görünebiliyor ("1. ÜNİTE...
+// \n\n2. ÜNİTE..." gibi); bu durumda metin olarak farklı görünse de
+// içerik aynı üniteye ait olmaya devam ediyor. uniteNo'su olmayan özel
+// haftalar (Okul Temelli Planlama*, Sosyal Etkinlik) EK listesine girmez.
+function maarifUniteEkleriniHesapla(p, haftalar) {
+  const ekler = [];
+  const indexByUniteNo = new Map();
+  haftalar.forEach(h => {
+    if (h.tatilMi) return;
+    const ic = p.haftaIcerik[h.no] || {};
+    const uniteNo = ic.uniteNo;
+    const tema = (ic.uniteTema || "").trim();
+    if (uniteNo == null || !tema) return;
+    if (!ic.olcmeDegerlendirme && !ic.farklilastirma) return;
+    if (!indexByUniteNo.has(uniteNo)) {
+      indexByUniteNo.set(uniteNo, ekler.length);
+      ekler.push({ uniteNo, tema, haftaNolar: [h.no], tarihler: [h.tarihAraligi], olcmeDegerlendirme: ic.olcmeDegerlendirme || "", farklilastirma: ic.farklilastirma || "" });
+    } else {
+      const ek = ekler[indexByUniteNo.get(uniteNo)];
+      ek.haftaNolar.push(h.no);
+      ek.tarihler.push(h.tarihAraligi);
+    }
+  });
+  return ekler;
+}
 function renderYillikHaftaTablosuMaarif(p) {
   const haftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
   if (!haftalar.length) {
@@ -2374,9 +2411,13 @@ function renderYillikHaftaTablosuMaarif(p) {
       Önce <b>Çalışma Yılı</b> sekmesinden haftalık ders takvimini oluşturun — bu tablo oradaki haftaları otomatik kullanacak.
     </div>`;
   }
+  const ekler = maarifUniteEkleriniHesapla(p, haftalar);
+  const ekNoByUniteNo = new Map(ekler.map((ek, i) => [ek.uniteNo, i + 1]));
   const alan = (h, field) => {
     const ic = p.haftaIcerik[h.no] || {};
-    return `<td><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="updateYillikHaftaIcerik('${p.id}',${h.no},'${field}',this.value)" onblur="save()">${escHtml(ic[field] || "")}</textarea><div class="print-only">${nlToBr(ic[field] || "")}</div></td>`;
+    const deger = ic[field] || "";
+    const ekNo = (field === "uniteTema" && ic.uniteNo != null && ekNoByUniteNo.has(ic.uniteNo)) ? ekNoByUniteNo.get(ic.uniteNo) : null;
+    return `<td><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="updateYillikHaftaIcerik('${p.id}',${h.no},'${field}',this.value)" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}${ekNo ? ` <b>(EK ${ekNo})</b>` : ""}</div></td>`;
   };
   const rows = haftalar.map(h => {
     if (h.tatilMi) {
@@ -2394,6 +2435,43 @@ function renderYillikHaftaTablosuMaarif(p) {
     <table class="maarif-yillik-tablo" style="width:100%;"><thead><tr><th style="width:90px;">Tarih</th>${MAARIF_YILLIK_ALANLAR.map(([, label]) => `<th>${escHtml(label)}</th>`).join("")}</tr></thead>
     <tbody>${rows}</tbody></table>
   </div>`;
+}
+// Bir ünitenin Ölçme-Değerlendirme/Farklılaştırma metni düzenlenince, o
+// ünitenin bütün haftalarına (ünite kaç hafta sürerse sürsün) aynı metin
+// tek seferde yazılır — bütün haftalar zaten aynı metni paylaşıyordu.
+function updateYillikUniteEki(planId, uniteNo, field, value) {
+  const p = S.yillikPlanlar.find(x => x.id === planId);
+  if (!p) return;
+  Object.values(p.haftaIcerik).forEach(ic => {
+    if (ic.uniteNo === uniteNo) ic[field] = value;
+  });
+}
+function renderYillikPlanMaarifEkleri(p) {
+  const haftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
+  const ekler = maarifUniteEkleriniHesapla(p, haftalar);
+  if (!ekler.length) return "";
+  const okulTemelliMetni = (Object.values(p.haftaIcerik).find(ic => ic.okulTemelliPlanlama)) || {};
+  const ekKartlari = ekler.map((ek, i) => `
+    <div class="card" style="margin-bottom:10px;">
+      <div style="font-weight:700;margin-bottom:4px;">EK ${i + 1} · ${escHtml(ek.tema.replace(/\n/g, " "))}</div>
+      <div class="small" style="margin-bottom:8px;color:var(--ink-2,#666);">Ait olduğu hafta(lar): ${ek.tarihler.map(escHtml).join(" · ")}</div>
+      ${MAARIF_YILLIK_EK_ALANLAR.map(([field, label]) => `
+        <div style="margin-bottom:8px;">
+          <div class="small no-print" style="font-weight:600;margin-bottom:2px;">${escHtml(label)}</div>
+          <textarea class="no-print" rows="5" style="width:100%;font-family:inherit;font-size:12px;" oninput="updateYillikUniteEki('${p.id}',${ek.uniteNo},'${field}',this.value)" onblur="save()">${escHtml(ek[field] || "")}</textarea>
+          <div class="print-only"><b>${escHtml(label)}:</b> ${nlToBr(ek[field] || "")}</div>
+        </div>`).join("")}
+    </div>`).join("");
+  return `<div class="print-page-break"></div>
+  <h3 class="no-print" style="margin-top:14px;">Ekler — Ölçme ve Değerlendirme / Farklılaştırma</h3>
+  <h3 class="print-only" style="text-align:center;">EKLER — ÖLÇME VE DEĞERLENDİRME / FARKLILAŞTIRMA</h3>
+  <p class="small">Aşağıdaki alanlar, özet tablodaki Ünite/Tema hücresinde yer alan (EK n) işaretiyle eşleşir — tabloyu sadeleştirmek için buraya alınmıştır.</p>
+  ${ekKartlari}
+  ${okulTemelliMetni.okulTemelliPlanlama ? `<div class="card">
+    <div style="font-weight:700;margin-bottom:4px;">Okul Temelli Planlama</div>
+    <div class="print-only">${nlToBr(okulTemelliMetni.okulTemelliPlanlama)}</div>
+    <div class="no-print small">${escHtml(okulTemelliMetni.okulTemelliPlanlama)}</div>
+  </div>` : ""}`;
 }
 // İmza bloğu — S.teachers'dan (ders programı öğretmen listesi) BAĞIMSIZ,
 // kendi listesi (S.yillikPlanImzaListesi): alandaki öğretmen sayısı
@@ -2517,6 +2595,7 @@ function renderYillikPlanIcerik(p) {
   ${sinavHtml}
   ${renderIsguluTakvimi(ogretimYili)}
   ${p.sistem === "maarif" ? renderYillikHaftaTablosuMaarif(p) : renderYillikHaftaTablosu(p)}
+  ${p.sistem === "maarif" ? renderYillikPlanMaarifEkleri(p) : ""}
   ${renderYillikImzaBlogu()}`;
 }
 // Yıllık Plan'ın Excel çıktısı için, HTML'i düz metne çevirmek yerine

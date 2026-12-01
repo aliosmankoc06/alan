@@ -11,7 +11,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyede farklı ustalık seviyesindeki (çırak-kalfa-usta) çalışanlar arasında yaşanabilecek iletişim çatışmalarını (ör. bir tezgah arızasının zamanında bildirilmemesi) araştırmaları ve bu çatışmaları önleyecek bir atölye içi iletişim rehberi tasarlamaları istenebilir. CNC, tesviye ve kaynak gibi farklı atölye bölümlerinde beden dili ve iş güvenliği işareti kullanımı farklılıklarını analiz eden görsel bir sunum hazırlamaları istenebilir.\n\nDestekleme\nAtölyede sık karşılaşılan iletişim engellerini (makine gürültüsü, kişisel koruyucu donanım nedeniyle duyulamama vb.) basit çizimlerle anlatan bir iletişim panosu hazırlamaları istenebilir. Usta-çırak arası görev bildirimine yönelik cümle tamamlama şablonları kullanılarak öğrencilerin düşünme süreçleri desteklenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 1
   },
   "2": {
     "dersSaatiNot": "2",
@@ -25,7 +26,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "15 Temmuz Demokrasi ve Millî Birlik Günü\n\nZafer Bayramı (30 Ağustos)",
     "farklilastirma": "Zenginleştirme\nAtölyede farklı ustalık seviyesindeki (çırak-kalfa-usta) çalışanlar arasında yaşanabilecek iletişim çatışmalarını (ör. bir tezgah arızasının zamanında bildirilmemesi) araştırmaları ve bu çatışmaları önleyecek bir atölye içi iletişim rehberi tasarlamaları istenebilir. CNC, tesviye ve kaynak gibi farklı atölye bölümlerinde beden dili ve iş güvenliği işareti kullanımı farklılıklarını analiz eden görsel bir sunum hazırlamaları istenebilir.\n\nDestekleme\nAtölyede sık karşılaşılan iletişim engellerini (makine gürültüsü, kişisel koruyucu donanım nedeniyle duyulamama vb.) basit çizimlerle anlatan bir iletişim panosu hazırlamaları istenebilir. Usta-çırak arası görev bildirimine yönelik cümle tamamlama şablonları kullanılarak öğrencilerin düşünme süreçleri desteklenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 1
   },
   "3": {
     "dersSaatiNot": "2",
@@ -39,7 +41,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyede farklı ustalık seviyesindeki (çırak-kalfa-usta) çalışanlar arasında yaşanabilecek iletişim çatışmalarını (ör. bir tezgah arızasının zamanında bildirilmemesi) araştırmaları ve bu çatışmaları önleyecek bir atölye içi iletişim rehberi tasarlamaları istenebilir. CNC, tesviye ve kaynak gibi farklı atölye bölümlerinde beden dili ve iş güvenliği işareti kullanımı farklılıklarını analiz eden görsel bir sunum hazırlamaları istenebilir.\n\nDestekleme\nAtölyede sık karşılaşılan iletişim engellerini (makine gürültüsü, kişisel koruyucu donanım nedeniyle duyulamama vb.) basit çizimlerle anlatan bir iletişim panosu hazırlamaları istenebilir. Usta-çırak arası görev bildirimine yönelik cümle tamamlama şablonları kullanılarak öğrencilerin düşünme süreçleri desteklenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 1
   },
   "4": {
     "dersSaatiNot": "2",
@@ -53,7 +56,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyede farklı ustalık seviyesindeki (çırak-kalfa-usta) çalışanlar arasında yaşanabilecek iletişim çatışmalarını (ör. bir tezgah arızasının zamanında bildirilmemesi) araştırmaları ve bu çatışmaları önleyecek bir atölye içi iletişim rehberi tasarlamaları istenebilir. CNC, tesviye ve kaynak gibi farklı atölye bölümlerinde beden dili ve iş güvenliği işareti kullanımı farklılıklarını analiz eden görsel bir sunum hazırlamaları istenebilir.\n\nDestekleme\nAtölyede sık karşılaşılan iletişim engellerini (makine gürültüsü, kişisel koruyucu donanım nedeniyle duyulamama vb.) basit çizimlerle anlatan bir iletişim panosu hazırlamaları istenebilir. Usta-çırak arası görev bildirimine yönelik cümle tamamlama şablonları kullanılarak öğrencilerin düşünme süreçleri desteklenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 1
   },
   "5": {
     "dersSaatiNot": "2",
@@ -67,7 +71,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyede farklı ustalık seviyesindeki (çırak-kalfa-usta) çalışanlar arasında yaşanabilecek iletişim çatışmalarını (ör. bir tezgah arızasının zamanında bildirilmemesi) araştırmaları ve bu çatışmaları önleyecek bir atölye içi iletişim rehberi tasarlamaları istenebilir. CNC, tesviye ve kaynak gibi farklı atölye bölümlerinde beden dili ve iş güvenliği işareti kullanımı farklılıklarını analiz eden görsel bir sunum hazırlamaları istenebilir.\n\nDestekleme\nAtölyede sık karşılaşılan iletişim engellerini (makine gürültüsü, kişisel koruyucu donanım nedeniyle duyulamama vb.) basit çizimlerle anlatan bir iletişim panosu hazırlamaları istenebilir. Usta-çırak arası görev bildirimine yönelik cümle tamamlama şablonları kullanılarak öğrencilerin düşünme süreçleri desteklenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 1
   },
   "6": {
     "dersSaatiNot": "2",
@@ -81,7 +86,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyede hatalı/eksik iş çıkaran bir ustanın geleneksel sektede (yevmiyeden kesinti) cezalandırılması ile günümüz işletmesinde kalite kontrolden geçirilip iade edilmesi arasındaki benzerlikleri belirlemeleri istenebilir. Öğrencilerden her iki yöntemin dürüst zanaatkârlığı ve müşteri güvenini koruma üzerindeki etkilerini meslek etiği açısından değerlendirmeleri istenebilir.\n\nDestekleme\nDürüstlük ve yardımlaşma gibi değerlerin atölye ortamındaki günlük yansımalarını içeren usta-çırak hikâyeleri araştırmaları, bu hikâyelerdeki ahlaki davranışları (malzeme israf etmeme, hatayı saklamadan bildirme vb.) tespit etmeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 2
   },
   "7": {
     "dersSaatiNot": "2",
@@ -95,7 +101,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı",
     "belirliGunHafta": "Cumhuriyet Bayramı (29 Ekim)",
     "farklilastirma": "Zenginleştirme\nAtölyede hatalı/eksik iş çıkaran bir ustanın geleneksel sektede (yevmiyeden kesinti) cezalandırılması ile günümüz işletmesinde kalite kontrolden geçirilip iade edilmesi arasındaki benzerlikleri belirlemeleri istenebilir. Öğrencilerden her iki yöntemin dürüst zanaatkârlığı ve müşteri güvenini koruma üzerindeki etkilerini meslek etiği açısından değerlendirmeleri istenebilir.\n\nDestekleme\nDürüstlük ve yardımlaşma gibi değerlerin atölye ortamındaki günlük yansımalarını içeren usta-çırak hikâyeleri araştırmaları, bu hikâyelerdeki ahlaki davranışları (malzeme israf etmeme, hatayı saklamadan bildirme vb.) tespit etmeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 2
   },
   "8": {
     "dersSaatiNot": "2",
@@ -109,7 +116,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı",
     "belirliGunHafta": "Kızılay Haftası (29 Ekim-4 Kasım)",
     "farklilastirma": "Zenginleştirme\nAtölyede hatalı/eksik iş çıkaran bir ustanın geleneksel sektede (yevmiyeden kesinti) cezalandırılması ile günümüz işletmesinde kalite kontrolden geçirilip iade edilmesi arasındaki benzerlikleri belirlemeleri istenebilir. Öğrencilerden her iki yöntemin dürüst zanaatkârlığı ve müşteri güvenini koruma üzerindeki etkilerini meslek etiği açısından değerlendirmeleri istenebilir.\n\nDestekleme\nDürüstlük ve yardımlaşma gibi değerlerin atölye ortamındaki günlük yansımalarını içeren usta-çırak hikâyeleri araştırmaları, bu hikâyelerdeki ahlaki davranışları (malzeme israf etmeme, hatayı saklamadan bildirme vb.) tespit etmeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 2
   },
   "9": {
     "dersSaatiNot": "2",
@@ -123,7 +131,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "Atatürk Haftası (10-16 Kasım)\nDünya Çocuk Hakları Günü (20 Kasım)\nAfet Eğitimi Hazırlık Günü (12 Kasım)",
     "farklilastirma": "Zenginleştirme\nAtölyede hatalı/eksik iş çıkaran bir ustanın geleneksel sektede (yevmiyeden kesinti) cezalandırılması ile günümüz işletmesinde kalite kontrolden geçirilip iade edilmesi arasındaki benzerlikleri belirlemeleri istenebilir. Öğrencilerden her iki yöntemin dürüst zanaatkârlığı ve müşteri güvenini koruma üzerindeki etkilerini meslek etiği açısından değerlendirmeleri istenebilir.\n\nDestekleme\nDürüstlük ve yardımlaşma gibi değerlerin atölye ortamındaki günlük yansımalarını içeren usta-çırak hikâyeleri araştırmaları, bu hikâyelerdeki ahlaki davranışları (malzeme israf etmeme, hatayı saklamadan bildirme vb.) tespit etmeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 2
   },
   "10": {
     "dersSaatiNot": "2",
@@ -137,7 +146,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "Öğretmenler Günü (24 Kasım)",
     "farklilastirma": "Zenginleştirme\nAtölyemizde (torna, freze, kaynak, CNC bölümleri) gerçekleşmiş veya gerçekleşebilecek bir iş kazası senaryosunu araştırarak kazanın önlenmesi için alınması gereken tedbirleri içeren bir rapor hazırlamaları istenebilir. Kişisel koruyucu donanım (gözlük, eldiven, kulaklık, iş ayakkabısı) kullanımının gerekliliğini ve yasal sorumlulukları içeren bir atölye güvenlik afişi hazırlamaları istenebilir.\n\nDestekleme\nÖğrencilere tehlike unsurları bulunan bir atölye/tezgah fotoğrafı sunulur. Resimdeki tehlikeleri (kablo karmaşası, korumasız kesici takım, dağınık çalışma tezgahı vb.) işaretleyerek tanımlamaları ve bu tehlikelere karşı alınması gereken önlemleri listelemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 3
   },
   "11": {
     "dersSaatiNot": "2",
@@ -151,7 +161,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "Dünya Engelliler Günü (3 Aralık)",
     "farklilastirma": "Zenginleştirme\nAtölyemizde (torna, freze, kaynak, CNC bölümleri) gerçekleşmiş veya gerçekleşebilecek bir iş kazası senaryosunu araştırarak kazanın önlenmesi için alınması gereken tedbirleri içeren bir rapor hazırlamaları istenebilir. Kişisel koruyucu donanım (gözlük, eldiven, kulaklık, iş ayakkabısı) kullanımının gerekliliğini ve yasal sorumlulukları içeren bir atölye güvenlik afişi hazırlamaları istenebilir.\n\nDestekleme\nÖğrencilere tehlike unsurları bulunan bir atölye/tezgah fotoğrafı sunulur. Resimdeki tehlikeleri (kablo karmaşası, korumasız kesici takım, dağınık çalışma tezgahı vb.) işaretleyerek tanımlamaları ve bu tehlikelere karşı alınması gereken önlemleri listelemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 3
   },
   "12": {
     "dersSaatiNot": "2",
@@ -165,7 +176,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "İnsan Hakları ve Demokrasi Haftası (10 Aralık gününü içine alan hafta)",
     "farklilastirma": "Zenginleştirme\nAtölyemizde (torna, freze, kaynak, CNC bölümleri) gerçekleşmiş veya gerçekleşebilecek bir iş kazası senaryosunu araştırarak kazanın önlenmesi için alınması gereken tedbirleri içeren bir rapor hazırlamaları istenebilir. Kişisel koruyucu donanım (gözlük, eldiven, kulaklık, iş ayakkabısı) kullanımının gerekliliğini ve yasal sorumlulukları içeren bir atölye güvenlik afişi hazırlamaları istenebilir.\n\nDestekleme\nÖğrencilere tehlike unsurları bulunan bir atölye/tezgah fotoğrafı sunulur. Resimdeki tehlikeleri (kablo karmaşası, korumasız kesici takım, dağınık çalışma tezgahı vb.) işaretleyerek tanımlamaları ve bu tehlikelere karşı alınması gereken önlemleri listelemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 3
   },
   "13": {
     "dersSaatiNot": "2",
@@ -179,7 +191,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB4. Görsel Okuryazarlık\nOB8. Sürdürülebilirlik Okuryazarlığı",
     "belirliGunHafta": "Tutum, Yatırım ve Türk Malları Haftası (12-18 Aralık)",
     "farklilastirma": "Zenginleştirme\nAtölyemizde (torna, freze, kaynak, CNC bölümleri) gerçekleşmiş veya gerçekleşebilecek bir iş kazası senaryosunu araştırarak kazanın önlenmesi için alınması gereken tedbirleri içeren bir rapor hazırlamaları istenebilir. Kişisel koruyucu donanım (gözlük, eldiven, kulaklık, iş ayakkabısı) kullanımının gerekliliğini ve yasal sorumlulukları içeren bir atölye güvenlik afişi hazırlamaları istenebilir.\n\nDestekleme\nÖğrencilere tehlike unsurları bulunan bir atölye/tezgah fotoğrafı sunulur. Resimdeki tehlikeleri (kablo karmaşası, korumasız kesici takım, dağınık çalışma tezgahı vb.) işaretleyerek tanımlamaları ve bu tehlikelere karşı alınması gereken önlemleri listelemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 3
   },
   "14": {
     "dersSaatiNot": "2",
@@ -193,7 +206,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB4. Görsel Okuryazarlık\nOB8. Sürdürülebilirlik Okuryazarlığı",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyede ortaya çıkan talaş, hurda metal, kesme sıvısı gibi atıkların türlerine göre ayrıştırılıp geri kazanıma gönderilmesine yönelik bir atölye atık yönetim planı hazırlamaları istenebilir. Atölyemizdeki bir tezgahın ömrü boyunca enerji ve hammadde kullanımını azaltacak bakım-onarım önerilerini içeren bir rapor hazırlamaları istenebilir.\n\nDestekleme\nÖğrencilere atölyede biriken farklı atık türlerini (metal talaşı, ambalaj, yağlı bez vb.) gösteren bir fotoğraf sunulur. Bu atıkları türlerine göre işaretleyip hangi geri dönüşüm kutusuna atılması gerektiğini eşleştirmeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 4
   },
   "15": {
     "dersSaatiNot": "2",
@@ -207,7 +221,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB4. Görsel Okuryazarlık\nOB8. Sürdürülebilirlik Okuryazarlığı",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyede ortaya çıkan talaş, hurda metal, kesme sıvısı gibi atıkların türlerine göre ayrıştırılıp geri kazanıma gönderilmesine yönelik bir atölye atık yönetim planı hazırlamaları istenebilir. Atölyemizdeki bir tezgahın ömrü boyunca enerji ve hammadde kullanımını azaltacak bakım-onarım önerilerini içeren bir rapor hazırlamaları istenebilir.\n\nDestekleme\nÖğrencilere atölyede biriken farklı atık türlerini (metal talaşı, ambalaj, yağlı bez vb.) gösteren bir fotoğraf sunulur. Bu atıkları türlerine göre işaretleyip hangi geri dönüşüm kutusuna atılması gerektiğini eşleştirmeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 4
   },
   "16": {
     "dersSaatiNot": "2",
@@ -221,7 +236,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB4. Görsel Okuryazarlık\nOB8. Sürdürülebilirlik Okuryazarlığı",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyede ortaya çıkan talaş, hurda metal, kesme sıvısı gibi atıkların türlerine göre ayrıştırılıp geri kazanıma gönderilmesine yönelik bir atölye atık yönetim planı hazırlamaları istenebilir. Atölyemizdeki bir tezgahın ömrü boyunca enerji ve hammadde kullanımını azaltacak bakım-onarım önerilerini içeren bir rapor hazırlamaları istenebilir.\n\nDestekleme\nÖğrencilere atölyede biriken farklı atık türlerini (metal talaşı, ambalaj, yağlı bez vb.) gösteren bir fotoğraf sunulur. Bu atıkları türlerine göre işaretleyip hangi geri dönüşüm kutusuna atılması gerektiğini eşleştirmeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 4
   },
   "17": {
     "dersSaatiNot": "2",
@@ -235,7 +251,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB3. Finansal Okuryazarlık\nOB4. Görsel Okuryazarlık\nOB6. Vatandaşlık Okuryazarlığı",
     "belirliGunHafta": "Enerji Tasarrufu Haftası (Ocak ayının 2. haftası)",
     "farklilastirma": "Zenginleştirme\nOkulumuzun atölye imkânlarını (torna, freze, kaynak) kullanarak kurulabilecek küçük bir bakım-onarım veya parça imalatı atölyesi için basit bir iş fikri ve ön maliyet planı hazırlamaları istenebilir. Bölgelerindeki bir makine bakım-onarım işletmesini ziyaret ederek işletmenin kuruluş ve müşteri bulma sürecini araştırmaları istenebilir.\n\nDestekleme\nÇevrelerinde gördükleri bir tamirci/atölye sahibinin işini nasıl kurduğunu, hangi araç-gerece ihtiyaç duyduğunu basit sorularla araştırmaları istenebilir. Kendi hayal ettikleri bir atölyenin resmini çizip bu atölyede hangi hizmetleri sunacaklarını kısaca yazmaları istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 5
   },
   "18": {
     "dersSaatiNot": "2",
@@ -249,7 +266,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB3. Finansal Okuryazarlık\nOB4. Görsel Okuryazarlık\nOB6. Vatandaşlık Okuryazarlığı",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nOkulumuzun atölye imkânlarını (torna, freze, kaynak) kullanarak kurulabilecek küçük bir bakım-onarım veya parça imalatı atölyesi için basit bir iş fikri ve ön maliyet planı hazırlamaları istenebilir. Bölgelerindeki bir makine bakım-onarım işletmesini ziyaret ederek işletmenin kuruluş ve müşteri bulma sürecini araştırmaları istenebilir.\n\nDestekleme\nÇevrelerinde gördükleri bir tamirci/atölye sahibinin işini nasıl kurduğunu, hangi araç-gerece ihtiyaç duyduğunu basit sorularla araştırmaları istenebilir. Kendi hayal ettikleri bir atölyenin resmini çizip bu atölyede hangi hizmetleri sunacaklarını kısaca yazmaları istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 5
   },
   "19": {
     "dersSaatiNot": "2",
@@ -263,7 +281,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB3. Finansal Okuryazarlık\nOB4. Görsel Okuryazarlık\nOB6. Vatandaşlık Okuryazarlığı",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nOkulumuzun atölye imkânlarını (torna, freze, kaynak) kullanarak kurulabilecek küçük bir bakım-onarım veya parça imalatı atölyesi için basit bir iş fikri ve ön maliyet planı hazırlamaları istenebilir. Bölgelerindeki bir makine bakım-onarım işletmesini ziyaret ederek işletmenin kuruluş ve müşteri bulma sürecini araştırmaları istenebilir.\n\nDestekleme\nÇevrelerinde gördükleri bir tamirci/atölye sahibinin işini nasıl kurduğunu, hangi araç-gerece ihtiyaç duyduğunu basit sorularla araştırmaları istenebilir. Kendi hayal ettikleri bir atölyenin resmini çizip bu atölyede hangi hizmetleri sunacaklarını kısaca yazmaları istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 5
   },
   "20": {
     "dersSaatiNot": "2",
@@ -277,7 +296,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB3. Finansal Okuryazarlık\nOB4. Görsel Okuryazarlık\nOB6. Vatandaşlık Okuryazarlığı",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nOkulumuzun atölye imkânlarını (torna, freze, kaynak) kullanarak kurulabilecek küçük bir bakım-onarım veya parça imalatı atölyesi için basit bir iş fikri ve ön maliyet planı hazırlamaları istenebilir. Bölgelerindeki bir makine bakım-onarım işletmesini ziyaret ederek işletmenin kuruluş ve müşteri bulma sürecini araştırmaları istenebilir.\n\nDestekleme\nÇevrelerinde gördükleri bir tamirci/atölye sahibinin işini nasıl kurduğunu, hangi araç-gerece ihtiyaç duyduğunu basit sorularla araştırmaları istenebilir. Kendi hayal ettikleri bir atölyenin resmini çizip bu atölyede hangi hizmetleri sunacaklarını kısaca yazmaları istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 5
   },
   "21": {
     "dersSaatiNot": "2",
@@ -291,7 +311,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB3. Finansal Okuryazarlık\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyede geliştirilmiş özgün bir aparat, kalıp veya tezgah düzeneğinin bir meslektaş tarafından izinsiz kopyalanması durumunda ortaya çıkabilecek hukuki ve etik sorunları araştırmaları istenebilir. Makine ve tasarım alanında tescillenmiş bir faydalı model veya patenti incelayip bu buluşun imalat sektörüne katkısını sınıfa sunmaları istenebilir.\n\nDestekleme\nKendilerinin atölyede tasarladığı basit bir aparat ile piyasada satılan bir ürün arasındaki benzerlik/farklılıkları karşılaştırmaları ve bunun 'kendi emeğim' olup olmadığını tartışmaları istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 6
   },
   "22": {
     "dersSaatiNot": "2",
@@ -305,7 +326,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB3. Finansal Okuryazarlık\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "Yeşilay Haftası (1 Mart gününü içine alan hafta)\n\nBilim ve Teknoloji Haftası (8-14 Mart)",
     "farklilastirma": "Zenginleştirme\nAtölyede geliştirilmiş özgün bir aparat, kalıp veya tezgah düzeneğinin bir meslektaş tarafından izinsiz kopyalanması durumunda ortaya çıkabilecek hukuki ve etik sorunları araştırmaları istenebilir. Makine ve tasarım alanında tescillenmiş bir faydalı model veya patenti incelayip bu buluşun imalat sektörüne katkısını sınıfa sunmaları istenebilir.\n\nDestekleme\nKendilerinin atölyede tasarladığı basit bir aparat ile piyasada satılan bir ürün arasındaki benzerlik/farklılıkları karşılaştırmaları ve bunun 'kendi emeğim' olup olmadığını tartışmaları istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 6
   },
   "23": {
     "dersSaatiNot": "2",
@@ -319,7 +341,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB3. Finansal Okuryazarlık\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "İstiklâl Marşı'nın Kabulü ve Mehmet Akif Ersoy'u Anma Günü (12 Mart)\n\nŞehitler Günü (18 Mart)",
     "farklilastirma": "Zenginleştirme\nAtölyede geliştirilmiş özgün bir aparat, kalıp veya tezgah düzeneğinin bir meslektaş tarafından izinsiz kopyalanması durumunda ortaya çıkabilecek hukuki ve etik sorunları araştırmaları istenebilir. Makine ve tasarım alanında tescillenmiş bir faydalı model veya patenti incelayip bu buluşun imalat sektörüne katkısını sınıfa sunmaları istenebilir.\n\nDestekleme\nKendilerinin atölyede tasarladığı basit bir aparat ile piyasada satılan bir ürün arasındaki benzerlik/farklılıkları karşılaştırmaları ve bunun 'kendi emeğim' olup olmadığını tartışmaları istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 6
   },
   "24": {
     "dersSaatiNot": "2",
@@ -333,7 +356,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB3. Finansal Okuryazarlık\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "Orman Haftası (21-26 Mart)\n\nDünya Su Günü (22 Mart)",
     "farklilastirma": "Zenginleştirme\nAtölyede geliştirilmiş özgün bir aparat, kalıp veya tezgah düzeneğinin bir meslektaş tarafından izinsiz kopyalanması durumunda ortaya çıkabilecek hukuki ve etik sorunları araştırmaları istenebilir. Makine ve tasarım alanında tescillenmiş bir faydalı model veya patenti incelayip bu buluşun imalat sektörüne katkısını sınıfa sunmaları istenebilir.\n\nDestekleme\nKendilerinin atölyede tasarladığı basit bir aparat ile piyasada satılan bir ürün arasındaki benzerlik/farklılıkları karşılaştırmaları ve bunun 'kendi emeğim' olup olmadığını tartışmaları istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 6
   },
   "25": {
     "dersSaatiNot": "2",
@@ -347,7 +371,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "Kütüphaneler Haftası (Mart ayının son pazartesi gününü içine alan hafta)",
     "farklilastirma": "Zenginleştirme\nAtölyemizdeki bir konvansiyonel (manuel) tezgahın CNC'ye dönüştürülmesinin iş gücü, hız ve hassasiyet üzerindeki etkilerini araştıran bir rapor hazırlamaları istenebilir. Okulda veya bir işletmede kullanılan bir makinenin zaman içinde (manuelden otomatiğe) nasıl değiştiğini gösteren bir teknoloji panosu hazırlamaları istenebilir.\n\nDestekleme\nBir parçanın geleneksel yöntemle (elle) ve CNC tezgahıyla işlenişini gösteren fotoğraf veya video sunulur. Bu iki yöntemi süre, hassasiyet ve iş gücü açısından karşılaştırmaları istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 7
   },
   "26": {
     "dersSaatiNot": "2",
@@ -361,7 +386,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyemizdeki bir konvansiyonel (manuel) tezgahın CNC'ye dönüştürülmesinin iş gücü, hız ve hassasiyet üzerindeki etkilerini araştıran bir rapor hazırlamaları istenebilir. Okulda veya bir işletmede kullanılan bir makinenin zaman içinde (manuelden otomatiğe) nasıl değiştiğini gösteren bir teknoloji panosu hazırlamaları istenebilir.\n\nDestekleme\nBir parçanın geleneksel yöntemle (elle) ve CNC tezgahıyla işlenişini gösteren fotoğraf veya video sunulur. Bu iki yöntemi süre, hassasiyet ve iş gücü açısından karşılaştırmaları istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 7
   },
   "27": {
     "dersSaatiNot": "2",
@@ -375,7 +401,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB4. Görsel Okuryazarlık",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyemizdeki bir konvansiyonel (manuel) tezgahın CNC'ye dönüştürülmesinin iş gücü, hız ve hassasiyet üzerindeki etkilerini araştıran bir rapor hazırlamaları istenebilir. Okulda veya bir işletmede kullanılan bir makinenin zaman içinde (manuelden otomatiğe) nasıl değiştiğini gösteren bir teknoloji panosu hazırlamaları istenebilir.\n\nDestekleme\nBir parçanın geleneksel yöntemle (elle) ve CNC tezgahıyla işlenişini gösteren fotoğraf veya video sunulur. Bu iki yöntemi süre, hassasiyet ve iş gücü açısından karşılaştırmaları istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 7
   },
   "28": {
     "dersSaatiNot": "2",
@@ -389,7 +416,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB4. Görsel Okuryazarlık",
     "belirliGunHafta": "Ulusal Egemenlik ve Çocuk Bayramı (23 Nisan)",
     "farklilastirma": "Zenginleştirme\nBir CNC programı veya ölçüm cihazı kullanımını öğrenmek için internetten, usta gözlemiyle ve deneme-yanılmayla öğrenme yollarını karşılaştırıp kendi öğrenme hızlarına en uygun yolu gerekçelendirmeleri istenebilir. Atölyede yeni öğrendikleri bir işlemi (ör. yeni bir kaynak tekniği) nasıl öğrendiklerini adım adım anlatan bir öğrenme günlüğü tutmaları istenebilir.\n\nDestekleme\nAtölyede günlük yaptıkları rutin işleri (tezgah temizliği, alet kontrolü vb.) bir kontrol listesi hâline getirmeleri istenebilir. Bir beceriyi (ör. kumpas okuma) ne kadar sürede öğrendiklerini basit bir zaman çizelgesine işlemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 8
   },
   "29": {
     "dersSaatiNot": "2",
@@ -403,7 +431,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB4. Görsel Okuryazarlık",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nBir CNC programı veya ölçüm cihazı kullanımını öğrenmek için internetten, usta gözlemiyle ve deneme-yanılmayla öğrenme yollarını karşılaştırıp kendi öğrenme hızlarına en uygun yolu gerekçelendirmeleri istenebilir. Atölyede yeni öğrendikleri bir işlemi (ör. yeni bir kaynak tekniği) nasıl öğrendiklerini adım adım anlatan bir öğrenme günlüğü tutmaları istenebilir.\n\nDestekleme\nAtölyede günlük yaptıkları rutin işleri (tezgah temizliği, alet kontrolü vb.) bir kontrol listesi hâline getirmeleri istenebilir. Bir beceriyi (ör. kumpas okuma) ne kadar sürede öğrendiklerini basit bir zaman çizelgesine işlemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 8
   },
   "30": {
     "dersSaatiNot": "2",
@@ -417,7 +446,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB4. Görsel Okuryazarlık",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nBir CNC programı veya ölçüm cihazı kullanımını öğrenmek için internetten, usta gözlemiyle ve deneme-yanılmayla öğrenme yollarını karşılaştırıp kendi öğrenme hızlarına en uygun yolu gerekçelendirmeleri istenebilir. Atölyede yeni öğrendikleri bir işlemi (ör. yeni bir kaynak tekniği) nasıl öğrendiklerini adım adım anlatan bir öğrenme günlüğü tutmaları istenebilir.\n\nDestekleme\nAtölyede günlük yaptıkları rutin işleri (tezgah temizliği, alet kontrolü vb.) bir kontrol listesi hâline getirmeleri istenebilir. Bir beceriyi (ör. kumpas okuma) ne kadar sürede öğrendiklerini basit bir zaman çizelgesine işlemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 8
   },
   "31": {
     "dersSaatiNot": "2",
@@ -431,7 +461,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB4. Görsel Okuryazarlık\nOB8. Sürdürülebilirlik Okuryazarlığı",
     "belirliGunHafta": "Trafik ve İlk Yardım Haftası (Mayıs ayının ilk haftası)",
     "farklilastirma": "Zenginleştirme\nAtölyemizde kullanılan bir otomasyon/CNC sisteminin istihdam üzerindeki etkilerini (yeni iş kolları yaratması, bazı el işçiliği işlerini azaltması vb.) araştıran bir rapor hazırlamaları istenebilir. Nesnelerin internetini kullanarak atölyedeki hammadde ve enerji israfını azaltan akıllı bir atölye iş akışı kurgulamaları istenebilir.\n\nDestekleme\nAtölyemizdeki bir iş sürecinin (ör. parça işleme) kaynak kullanımı ve teknoloji seviyesini basit bir kontrol listesiyle gözlemlemeleri istenebilir. Geleneksel yöntemlerle üretim yapan bir atölyenin dijital ve yeşil dönüşüm sürecinde sağlayabileceği katkıları belirlemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 9
   },
   "32": {
     "dersSaatiNot": "2",
@@ -445,7 +476,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB4. Görsel Okuryazarlık\nOB8. Sürdürülebilirlik Okuryazarlığı",
     "belirliGunHafta": "Anneler Günü (Mayıs ayının 2. pazar günü)",
     "farklilastirma": "Zenginleştirme\nAtölyemizde kullanılan bir otomasyon/CNC sisteminin istihdam üzerindeki etkilerini (yeni iş kolları yaratması, bazı el işçiliği işlerini azaltması vb.) araştıran bir rapor hazırlamaları istenebilir. Nesnelerin internetini kullanarak atölyedeki hammadde ve enerji israfını azaltan akıllı bir atölye iş akışı kurgulamaları istenebilir.\n\nDestekleme\nAtölyemizdeki bir iş sürecinin (ör. parça işleme) kaynak kullanımı ve teknoloji seviyesini basit bir kontrol listesiyle gözlemlemeleri istenebilir. Geleneksel yöntemlerle üretim yapan bir atölyenin dijital ve yeşil dönüşüm sürecinde sağlayabileceği katkıları belirlemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 9
   },
   "33": {
     "dersSaatiNot": "OKUL TEMELLİ PLANLAMA*  (2 ders saati)",
@@ -459,7 +491,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OKUL TEMELLİ PLANLAMA*  (2 ders saati)",
     "belirliGunHafta": "Atatürk'ü Anma ve Gençlik ve Spor Bayramı (19 Mayıs)\n\nMüzeler Haftası (18-24 Mayıs)",
     "farklilastirma": "",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": null
   },
   "34": {
     "dersSaatiNot": "2",
@@ -473,7 +506,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB1. Bilgi Okuryazarlığı\nOB2. Dijital Okuryazarlık\nOB4. Görsel Okuryazarlık\nOB8. Sürdürülebilirlik Okuryazarlığı",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nAtölyemizde kullanılan bir otomasyon/CNC sisteminin istihdam üzerindeki etkilerini (yeni iş kolları yaratması, bazı el işçiliği işlerini azaltması vb.) araştıran bir rapor hazırlamaları istenebilir. Nesnelerin internetini kullanarak atölyedeki hammadde ve enerji israfını azaltan akıllı bir atölye iş akışı kurgulamaları istenebilir.\n\nDestekleme\nAtölyemizdeki bir iş sürecinin (ör. parça işleme) kaynak kullanımı ve teknoloji seviyesini basit bir kontrol listesiyle gözlemlemeleri istenebilir. Geleneksel yöntemlerle üretim yapan bir atölyenin dijital ve yeşil dönüşüm sürecinde sağlayabileceği katkıları belirlemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 9
   },
   "35": {
     "dersSaatiNot": "2",
@@ -487,7 +521,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB3. Finansal Okuryazarlık",
     "belirliGunHafta": "",
     "farklilastirma": "Zenginleştirme\nKüçük bir bakım-onarım veya parça imalatı atölyesi için üç farklı ekonomik senaryo oluşturarak kârlılığı artırma ve riski azaltma amacıyla stratejiler geliştirmeleri istenebilir. Hayali bir atölyenin finansal kriz senaryosunu (ör. ham madde fiyatlarının artması) analiz ederek bir kurtarma planı hazırlamaları istenebilir.\n\nDestekleme\nBasit bir atölye senaryosu üzerinden (ör. bir aylık malzeme alımı ve yapılan iş karşılığı gelir) işletmenin kâr ve zarar durumuna yönelik bir finans raporu hazırlamaları istenebilir. Atölyede malzeme israfını önleyecek 5 somut adım belirlemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 10
   },
   "36": {
     "dersSaatiNot": "2",
@@ -501,7 +536,8 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "OB3. Finansal Okuryazarlık",
     "belirliGunHafta": "Çevre ve İklim Değişikliği Haftası (Haziran ayının ikinci haftası)",
     "farklilastirma": "Zenginleştirme\nKüçük bir bakım-onarım veya parça imalatı atölyesi için üç farklı ekonomik senaryo oluşturarak kârlılığı artırma ve riski azaltma amacıyla stratejiler geliştirmeleri istenebilir. Hayali bir atölyenin finansal kriz senaryosunu (ör. ham madde fiyatlarının artması) analiz ederek bir kurtarma planı hazırlamaları istenebilir.\n\nDestekleme\nBasit bir atölye senaryosu üzerinden (ör. bir aylık malzeme alımı ve yapılan iş karşılığı gelir) işletmenin kâr ve zarar durumuna yönelik bir finans raporu hazırlamaları istenebilir. Atölyede malzeme israfını önleyecek 5 somut adım belirlemeleri istenebilir.",
-    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir."
+    "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
+    "uniteNo": 10
   },
   "37": {
     "dersSaatiNot": "SOSYAL ETKİNLİK",
@@ -515,6 +551,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okuryazarlik": "SOSYAL ETKİNLİK",
     "belirliGunHafta": "SOSYAL ETKİNLİK",
     "farklilastirma": "SOSYAL ETKİNLİK",
-    "okulTemelliPlanlama": "SOSYAL ETKİNLİK"
+    "okulTemelliPlanlama": "SOSYAL ETKİNLİK",
+    "uniteNo": null
   }
 };
