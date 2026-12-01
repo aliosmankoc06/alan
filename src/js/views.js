@@ -2376,7 +2376,7 @@ function renderYillikHaftaTablosuMaarif(p) {
     </tr>`;
   }).join("");
   return `<div class="card" style="overflow-x:auto;">
-    <table style="width:100%;"><thead><tr><th style="width:90px;">Tarih</th>${MAARIF_YILLIK_ALANLAR.map(([, label]) => `<th>${escHtml(label)}</th>`).join("")}</tr></thead>
+    <table class="maarif-yillik-tablo" style="width:100%;"><thead><tr><th style="width:90px;">Tarih</th>${MAARIF_YILLIK_ALANLAR.map(([, label]) => `<th>${escHtml(label)}</th>`).join("")}</tr></thead>
     <tbody>${rows}</tbody></table>
   </div>`;
 }

@@ -343,6 +343,14 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
   .print-doc-header .baslik{font-weight:700;font-size:13px;margin-top:6px;}
   table{page-break-inside:auto;}
   tr{page-break-inside:avoid;page-break-after:auto;}
+  /* Maarif Model yıllık plan tablosu 13 sütun — ekranda doğal genişlikle
+     yatay kayarak gösteriliyor, ama yazdırmada kayma diye bir şey yok;
+     table-layout:fixed olmadan tarayıcı her sütunu içeriğine göre
+     genişletip sayfanın sağından taşırıyor (yarım/kesik çıktı). Sabit
+     düzenle bütün sütunlar sayfa genişliğini paylaşmak zorunda kalıyor,
+     metin hücre içinde kelime kelime sarıyor — hiçbir şey kesilmiyor. */
+  .maarif-yillik-tablo{table-layout:fixed;}
+  .maarif-yillik-tablo td,.maarif-yillik-tablo th{overflow-wrap:break-word;word-break:break-word;}
   a[href]:after{content:"";}
   .print-page-break{page-break-before:always;}
   .sched-print-page{min-height:182mm;display:flex;flex-direction:column;justify-content:center;}
