@@ -1425,16 +1425,26 @@ async function arsivSenkronEt() {
 }
 
 let S = loadState();
-let lastSnapshot = null;
-let lastSnapshotWasDelete = false;
-let undoing = false;
+/* ============ Genel Geri Al / İleri Al ============
+   Word'deki gibi, hangi modülde/sayfada olursa olsun çalışan çok adımlı
+   geri al/ileri al — her save() çağrısından ÖNCEKİ tam durumu (localStorage'a
+   yazılmış hâliyle) bir yığında (undoStack) biriktirir. Bellek şişmesin diye
+   en fazla UNDO_STACK_MAX adım saklanır (en eskisi atılır). Yeni bir
+   değişiklik yapılınca (geri al/ileri al SIRASINDA değil) redoStack sıfırlanır
+   — tıpkı Word'de yeni bir şey yazınca "ileri" seçeneğinin kaybolması gibi. */
+let undoStack = [];
+let redoStack = [];
+let undoRedoInProgress = false;
+const UNDO_STACK_MAX = 50;
 function save() {
   const prevRaw = localStorage.getItem(LS_KEY);
-  if (!undoing) {
-    lastSnapshot = prevRaw;
-    lastSnapshotWasDelete = !!window.__lastActionWasDelete;
+  if (!undoRedoInProgress) {
+    if (prevRaw) {
+      undoStack.push(prevRaw);
+      if (undoStack.length > UNDO_STACK_MAX) undoStack.shift();
+    }
+    redoStack = [];
   }
-  window.__lastActionWasDelete = false;
   S.__senkronZamani = new Date().toISOString();
   // Dönem Arşivi artık burada DEĞİL, IndexedDB'de tutuluyor (bkz. yukarıdaki
   // arsivSenkronEt/arsivKaydetIDB) — ana kayıt küçük ve hızlı kalsın diye
@@ -1443,7 +1453,8 @@ function save() {
   scheduleProgramSenkronizeEt();
   bulutaSenkronEt();
   if (typeof bulutaFirestoreSenkronEt === "function") bulutaFirestoreSenkronEt();
-  if (typeof showSaveToast === "function") showSaveToast(!undoing && lastSnapshotWasDelete);
+  if (typeof showSaveToast === "function") showSaveToast(!undoRedoInProgress && undoStack.length > 0);
+  if (typeof renderUndoRedoBar === "function") renderUndoRedoBar();
 }
 /* ============ Bilgisayarlar Arası Otomatik Senkronizasyon ============
    Kullanıcı OneDrive kullanıyorsa (bkz. electron/main.js), her save()
@@ -1484,20 +1495,50 @@ function scheduleProgramSenkronizeEt() {
   if (p) p.schedule = JSON.parse(JSON.stringify(S.schedule));
 }
 
-function undoLastChange() {
-  if (!lastSnapshot) return;
-  let restored;
-  try { restored = normalizeState(JSON.parse(lastSnapshot)); } catch (e) { return; }
-  // Dönem Arşivi artık ayrı (IndexedDB) ve dondurulmuş/kalıcıdır — geri al
-  // bunu hiç etkilememeli, canlı listeyi olduğu gibi koru.
-  restored.donemArsivi = S.donemArsivi;
-  S = restored;
-  lastSnapshot = null;
-  undoing = true;
-  save();
-  undoing = false;
+// Geri al/ileri al sonrası ekranı güncelleyen ortak adım — hangi modülde/
+// sayfada olunursa olsun (sekmeler dahil) her şeyi yeniden çizer.
+function undoRedoEkraniGuncelle() {
   if (typeof renderTabbar === "function") renderTabbar();
   if (typeof renderMain === "function") renderMain();
+  if (typeof renderYilWidget === "function") renderYilWidget();
+  if (typeof renderDalFiltresiWidget === "function") renderDalFiltresiWidget();
+  if (typeof renderSidebarBrand === "function") renderSidebarBrand();
+}
+function genelGeriAl() {
+  if (!undoStack.length) return;
+  const currentRaw = localStorage.getItem(LS_KEY);
+  const prevRaw = undoStack.pop();
+  let restored;
+  try { restored = normalizeState(JSON.parse(prevRaw)); } catch (e) { return; }
+  if (currentRaw) {
+    redoStack.push(currentRaw);
+    if (redoStack.length > UNDO_STACK_MAX) redoStack.shift();
+  }
+  // Dönem Arşivi artık ayrı (IndexedDB) ve dondurulmuş/kalıcıdır — geri al/
+  // ileri al bunu hiç etkilememeli, canlı listeyi olduğu gibi koru.
+  restored.donemArsivi = S.donemArsivi;
+  S = restored;
+  undoRedoInProgress = true;
+  save();
+  undoRedoInProgress = false;
+  undoRedoEkraniGuncelle();
+}
+function genelIleriAl() {
+  if (!redoStack.length) return;
+  const currentRaw = localStorage.getItem(LS_KEY);
+  const nextRaw = redoStack.pop();
+  let restored;
+  try { restored = normalizeState(JSON.parse(nextRaw)); } catch (e) { return; }
+  if (currentRaw) {
+    undoStack.push(currentRaw);
+    if (undoStack.length > UNDO_STACK_MAX) undoStack.shift();
+  }
+  restored.donemArsivi = S.donemArsivi;
+  S = restored;
+  undoRedoInProgress = true;
+  save();
+  undoRedoInProgress = false;
+  undoRedoEkraniGuncelle();
 }
 
 function loadVersions() {

@@ -27,7 +27,9 @@ const ICONS = {
   penSquare: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M14.5 7.5 17 10l-6 6H8v-3Z"/>',
   percent: '<path d="M5 19 19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
   badge: '<circle cx="12" cy="9" r="6"/><path d="m8 14-1.5 7L12 18l5.5 3L16 14"/>',
-  chevron: '<path d="m6 9 6 6 6-6"/>'
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>'
 };
 function icon(name) {
   const body = ICONS[name] || "";

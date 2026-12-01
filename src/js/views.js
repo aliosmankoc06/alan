@@ -8930,6 +8930,21 @@ function toggleTheme() {
   applyTheme(next);
 }
 
+/* ---- Geri Al / İleri Al çubuğu ----
+   Hangi modülde/sayfada olunursa olsun (sol menü her ekranda sabit
+   olduğu için) her zaman görünen, Word'deki gibi çok adımlı geri al/ileri
+   al düğmeleri. Gerçek iş model.js'teki genelGeriAl()/genelIleriAl()'de;
+   bu fonksiyon sadece düğmelerin etkin/pasif görünümünü günceller — her
+   save() çağrısından sonra (model.js) otomatik tetiklenir. */
+function renderUndoRedoBar() {
+  const el = document.getElementById("undo-redo-bar");
+  if (!el) return;
+  const geriVar = typeof undoStack !== "undefined" && undoStack.length > 0;
+  const ileriVar = typeof redoStack !== "undefined" && redoStack.length > 0;
+  el.innerHTML = `
+    <button class="undo-redo-btn" ${geriVar ? "" : "disabled"} onclick="genelGeriAl()" title="Geri Al${geriVar ? " (" + undoStack.length + ")" : ""}">${icon("undo")}<span>Geri</span></button>
+    <button class="undo-redo-btn" ${ileriVar ? "" : "disabled"} onclick="genelIleriAl()" title="İleri Al${ileriVar ? " (" + redoStack.length + ")" : ""}">${icon("redo")}<span>İleri</span></button>`;
+}
 /* ---- Kaydedildi Bildirimi / Geri Al ----
    showSaveToast her save() çağrısında (yani hemen hemen her alan
    değişikliğinde) otomatik çalışır — kısa süreli bir "Kaydedildi"
@@ -8949,7 +8964,7 @@ function showSaveToast(offerUndo, mesaj) {
   }
   const metin = mesaj || "Kaydedildi";
   el.innerHTML = offerUndo
-    ? `<span class="check">✓</span> ${metin} <button class="toast-undo" onclick="undoLastChange()">Geri Al</button>`
+    ? `<span class="check">✓</span> ${metin} <button class="toast-undo" onclick="genelGeriAl()">Geri Al</button>`
     : `<span class="check">✓</span> ${metin}`;
   requestAnimationFrame(() => el.classList.add("show"));
   clearTimeout(el._hideTimer);
