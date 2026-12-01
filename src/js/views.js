@@ -1768,7 +1768,12 @@ function setPrintOrientationOverride(on) {
     style.id = "print-orientation-override";
     document.head.appendChild(style);
   }
-  style.textContent = on ? "@page { size: A4 landscape; margin: 10mm; }" : "";
+  // "size: A4 landscape" (anahtar kelime + kağıt adı birlikte) bazı
+  // tarayıcı/yazıcı sürücüsü kombinasyonlarında tutarsız yorumlanabiliyor
+  // — "Kullanıcı Tanımlı" kağıt boyutuna düşüp yönü hiç çevirmeyebiliyor.
+  // Açık milimetre değeri (297mm x 210mm = yatay A4) hiçbir anahtar
+  // kelime yorumuna bağlı kalmadan net bir genişlik/yükseklik veriyor.
+  style.textContent = on ? "@page { size: 297mm 210mm; margin: 10mm; }" : "";
   return style;
 }
 function printCurrentView(landscape) {
