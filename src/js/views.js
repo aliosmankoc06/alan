@@ -11,6 +11,7 @@ const MODULES = [
   { id: "ogrenci-listesi", label: "Öğrenci Listesi", icon: "school", group: "Öğrenci & Kadro" },
   { id: "norm-kadro", label: "Norm Kadro", icon: "chart", group: "Öğrenci & Kadro" },
   { id: "toplantilar", label: "Toplantılar", icon: "users", group: "Toplantılar" },
+  { id: "dal-yerlestirme", label: "Dal Yerleştirme", icon: "shuffle", group: "Dal Yerleştirme" },
   { id: "staj-yerlestirme", label: "Staj Yerleştirme", icon: "briefcase", group: "Staj" },
   { id: "staj-takip", label: "Stajda Olan Öğrenciler", icon: "calendarCheck", group: "Staj" },
   { id: "atolye-envanter", label: "Atölye / Envanter", icon: "tool", group: "Atölye" },
@@ -32,6 +33,17 @@ const DERS_PROGRAMI_TABS = [
   { id: "sinif", label: "Sınıflar ve Ders Atama", icon: "school" },
   { id: "koordinatorluk", label: "Koordinatörlük", icon: "building" },
   { id: "programlar", label: "Programlar", icon: "grid" }
+];
+/* "Dal Yerleştirme" 9. sınıf öğrencilerinin 10. sınıfa geçerken hangi dala
+   (bkz. Ayarlar > Dallar, S.dalTanimlari) gideceğinin planlanmasıdır — "Staj
+   Yerleştirme" ile BİREBİR AYNI desen (not ortalaması + tercih + kontenjan +
+   otomatik yerleştirme), ama hedef bir işletme değil bir dal. */
+const DAL_YERLESTIRME_TABS = [
+  { id: "ogrenciler", label: "Öğrenciler", icon: "school" },
+  { id: "not-ortalamalari", label: "Not Ortalamaları", icon: "percent" },
+  { id: "tercihler", label: "Tercihler", icon: "star" },
+  { id: "kontenjanlar", label: "Dal Kontenjanları", icon: "building" },
+  { id: "sonuc", label: "Sonuç / Yerleştirme", icon: "badge" }
 ];
 const STAJ_TABS = [
   { id: "ogrenciler", label: "Öğrenciler", icon: "school" },
@@ -60,6 +72,7 @@ const TOPLANTI_TABS = [
 let activeModule = "ana";
 let activeTab = "havuz";
 let activeStajTab = "ogrenciler";
+let activeDalYerlestirmeTab = "ogrenciler";
 let activeStajTakipTab = "ogrenciler";
 let activeIsletmeBelirlemeTutanakId = null;
 let activeToplantiTab = "okul";
@@ -117,6 +130,11 @@ function subTabButtonsFor(moduleId) {
       `<button class="nav-btn sub ${t.id === activeTab ? 'active' : ''}" onclick="setTab('${t.id}')">${icon(t.icon)}<span>${t.label}</span></button>`
     ).join("");
   }
+  if (moduleId === "dal-yerlestirme") {
+    return DAL_YERLESTIRME_TABS.map(t =>
+      `<button class="nav-btn sub ${t.id === activeDalYerlestirmeTab ? 'active' : ''}" onclick="setDalYerlestirmeTab('${t.id}')">${icon(t.icon)}<span>${t.label}</span></button>`
+    ).join("");
+  }
   if (moduleId === "staj-yerlestirme") {
     return STAJ_TABS.map(t =>
       `<button class="nav-btn sub ${t.id === activeStajTab ? 'active' : ''}" onclick="setStajTab('${t.id}')">${icon(t.icon)}<span>${t.label}</span></button>`
@@ -150,7 +168,7 @@ function renderTabbar() {
     }
     if (m.group !== expandedGroup) return;
     const isActive = m.id === activeModule || (m.id === 'ders-programi' && activeModule === 'ders-programi-secim');
-    const hasSubTabs = ['ders-programi', 'staj-yerlestirme', 'staj-takip', 'toplantilar'].includes(m.id);
+    const hasSubTabs = ['ders-programi', 'dal-yerlestirme', 'staj-yerlestirme', 'staj-takip', 'toplantilar'].includes(m.id);
     if (isActive && hasSubTabs) {
       parts.push(`<div class="nav-btn active" style="cursor:default;">${icon(m.icon)}<span>${m.label}</span></div>`);
     } else {
@@ -167,6 +185,7 @@ function renderSubTabbar() {
 function setModule(id) {
   activeModule = id;
   if (id === "ders-programi" && !DERS_PROGRAMI_TABS.some(t => t.id === activeTab)) activeTab = "havuz";
+  if (id === "dal-yerlestirme" && !DAL_YERLESTIRME_TABS.some(t => t.id === activeDalYerlestirmeTab)) activeDalYerlestirmeTab = "ogrenciler";
   if (id === "staj-yerlestirme" && !STAJ_TABS.some(t => t.id === activeStajTab)) activeStajTab = "ogrenciler";
   if (id === "staj-takip" && !STAJ_TAKIP_TABS.some(t => t.id === activeStajTakipTab)) activeStajTakipTab = "ogrenciler";
   if (id === "toplantilar" && !TOPLANTI_TABS.some(t => t.id === activeToplantiTab)) activeToplantiTab = "okul";
@@ -178,6 +197,7 @@ function setModule(id) {
   renderMain();
 }
 function setTab(id) { activeTab = id; selectedTeacherCells.clear(); multiSelectMode = false; renderTabbar(); renderMain(); }
+function setDalYerlestirmeTab(id) { activeDalYerlestirmeTab = id; renderTabbar(); renderMain(); }
 function setStajTab(id) { activeStajTab = id; renderTabbar(); renderMain(); }
 function setStajTakipTab(id) { activeStajTakipTab = id; renderTabbar(); renderMain(); }
 function setToplantiTab(id) { activeToplantiTab = id; renderTabbar(); renderMain(); }
@@ -227,6 +247,14 @@ function renderMainIcerik() {
     el.innerHTML = activeToplantiTab === "il" ? viewPlaceholderModule("İl Zümresi", "İl zümre toplantı tutanaklarınızı buraya birlikte kuracağız.")
       : activeToplantiTab === "rehberlik-raporu" ? viewRehberlikFaaliyetRaporu()
       : viewOkulZumresi();
+    return;
+  }
+  if (activeModule === "dal-yerlestirme") {
+    el.innerHTML = activeDalYerlestirmeTab === "not-ortalamalari" ? viewDalYerlestirmeNotOrtalamalari()
+      : activeDalYerlestirmeTab === "tercihler" ? viewDalYerlestirmeTercihler()
+      : activeDalYerlestirmeTab === "kontenjanlar" ? viewDalYerlestirmeKontenjanlar()
+      : activeDalYerlestirmeTab === "sonuc" ? viewDalYerlestirmeSonuc()
+      : viewDalYerlestirmeOgrenciler();
     return;
   }
   if (activeModule === "staj-yerlestirme") {
@@ -1747,6 +1775,484 @@ function wordDosyasiniTextareayaYukle(textareaId, uygulaFn) {
       if (!text.trim()) { alert("Bu Word dosyasında okunabilir bir tablo/metin bulunamadı."); return; }
       document.getElementById(textareaId).value = text;
       uygulaFn();
+    }).catch(e => alert("Yükleme hatası: " + e.message));
+  });
+}
+
+/* ============================================================
+   DAL YERLEŞTİRME (9. sınıftan 10. sınıfa geçerken dal seçimi)
+   "Staj Yerleştirme" ile BİREBİR AYNI desen (bkz. DAL_YERLESTIRME_TABS
+   tanımındaki not) — tek fark hedefin bir işletme değil, S.dalTanimlari'
+   ndeki bir dal olması.
+   ============================================================ */
+function dalYerlestirmeBySinif() {
+  const bySinif = {};
+  S.dalYerlestirmeOgrencileri.forEach(st => {
+    const key = st.sinif || "—";
+    if (!bySinif[key]) bySinif[key] = [];
+    bySinif[key].push(st);
+  });
+  if (dalFiltresi !== "ALL") {
+    Object.keys(bySinif).forEach(key => {
+      const sube = sinifAdindanSubeAyikla(key);
+      if (!sube) return; // ayrıştırılamadı: her zaman göster
+      const dal = dalTanimiForSube(sube);
+      if (dal && dal.id !== dalFiltresi) delete bySinif[key];
+    });
+  }
+  return bySinif;
+}
+// ogrenciListesiSiniflariDalaGore()'un 9. sınıfla sınırlı hâli — bu modül
+// yalnızca 10. sınıfa geçecek (bugün 9. sınıf) öğrencilerin planlamasıdır.
+function ogrenciListesiSiniflari9() {
+  return ogrenciListesiSiniflariDalaGore().filter(s => sinifAdiGradeCikar(s) === 9);
+}
+function dalYerlestirmeDalOptions(selected) {
+  if (!S.dalTanimlari.length) return `<option value="">— önce Ayarlar'dan dal tanımlayın —</option>`;
+  const names = S.dalTanimlari.map(d => d.ad);
+  if (selected && !names.includes(selected)) names.unshift(selected);
+  return `<option value="">— seçilmedi —</option>` + names.map(n => `<option value="${escHtml(n)}" ${n === selected ? 'selected' : ''}>${escHtml(n)}</option>`).join("");
+}
+/* -- Sekme 1: Öğrenciler (roster + ekleme) -- */
+function viewDalYerlestirmeOgrenciler() {
+  const bySinif = dalYerlestirmeBySinif();
+  const sinifKeys = Object.keys(bySinif).sort();
+  const listHtml = sinifKeys.length ? sinifKeys.map(sinif => {
+    const rows = bySinif[sinif].map(st => `
+      <tr>
+        <td>${st.okulNo || ''}</td>
+        <td>${escHtml(st.ad)}</td>
+        <td class="no-print"><div class="row" style="margin:0;"><button class="btn" onclick="editDalYerlestirmeOgrenci('${st.id}')">Düzenle</button><button class="btn danger" onclick="deleteDalYerlestirmeOgrenci('${st.id}')">Sil</button></div></td>
+      </tr>`).join("");
+    return `<div class="card"><div class="row no-print" style="justify-content:space-between;align-items:center;margin-top:0;"><h2 style="margin:0;">${escHtml(sinif)}</h2><button class="btn danger" onclick="deleteDalYerlestirmeSinifi('${jsq(sinif)}')">Bu Sınıfı Topluca Sil</button></div><h2 class="print-only" style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th class="no-print"></th></tr>${rows}</table></div>`;
+  }).join("") : `<div class="card"><p class="small">Henüz öğrenci eklenmedi.</p></div>`;
+
+  return `
+  <div class="card no-print">
+    <h2>Dal Yerleştirme — Öğrenciler</h2>
+    <p class="small">10. sınıfa geçerken dal seçimi yapacak 9. sınıf öğrencilerinin listesi. Not ortalamalarını "Not Ortalamaları", dal tercihlerini "Tercihler" sekmesinden girin; sonuç ve yerleştirme "Sonuç / Yerleştirme" sekmesinde.</p>
+    ${belgeAracCubugu("Dal Yerleştirme - Öğrenciler")}
+  </div>
+  <div class="print-area">
+    ${belgeYazdirmaBasligi("Dal Yerleştirme — Öğrenciler")}
+    ${listHtml}
+  </div>
+  <div class="card no-print">
+    <h2>Öğrenci Listesinden Ekle</h2>
+    <p class="small">Öğrenci Listesi modülüne aktardığınız e-Okul listesinden, bu yıl 9. sınıfta olan bir sınıfın tüm öğrencilerini tek seferde ekleyin.</p>
+    <div class="row" style="max-width:260px"><button class="btn primary" onclick="dalYerlestirmeListedenTopluEkleModal()">Öğrenci Listesinden Toplu Ekle</button></div>
+    <p class="small" style="margin-top:12px;">Öğrenci Listesi'nde bir isim/sınıf düzeltildiyse (okulNo ile eşleştirip) buradaki kayıtları güncelleyin — not/tercih/dal bilgilerine dokunulmaz.</p>
+    <div class="row" style="max-width:260px"><button class="btn" onclick="dalYerlestirmeListesiniOgrenciListesiyleGuncelle()">Listeyle Güncelle</button></div>
+  </div>
+  <div class="card no-print">
+    <h2>Öğrenci Ekle</h2>
+    <div class="grid3">
+      <div><label class="small">Sınıf</label>
+        <select id="dy-sinif" style="width:100%">
+          <option value="">— seçin —</option>
+          ${ogrenciListesiSiniflari().map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join("")}
+        </select>
+      </div>
+      <div><label class="small">Okul No</label><input type="text" id="dy-okulno" style="width:100%"></div>
+      <div><label class="small">Ad Soyad</label><input type="text" id="dy-ad" style="width:100%"></div>
+    </div>
+    <div class="row" style="max-width:200px"><button class="btn primary" onclick="addDalYerlestirmeOgrenci()">Ekle</button></div>
+  </div>
+  <div class="card no-print">
+    <h2>Excel / Word'den Toplu Ekle</h2>
+    <p class="small">Excel veya Word dosyanızdaki Sınıf, Okul No, Ad Soyad sütunlarını doğrudan "Word Yükle" ile yükleyebilir, ya da seçip kopyalayıp (Ctrl+C) aşağıya yapıştırıp (Ctrl+V) "Evrak Yükle"ye basabilirsiniz. Her satır bir öğrenci olmalı.</p>
+    <textarea id="bulk-dal-paste" style="width:100%;height:120px;font-family:monospace;font-size:11.5px;" placeholder="9/A&#9;1234&#9;Ramazan Övek"></textarea>
+    <div class="row" style="max-width:320px"><button class="btn" onclick="wordDosyasiniTextareayaYukle('bulk-dal-paste', bulkImportDalYerlestirmeOgrencileri)">Word Yükle</button><button class="btn primary" onclick="bulkImportDalYerlestirmeOgrencileri()">Evrak Yükle</button></div>
+  </div>`;
+}
+/* -- Sekme 2: Not Ortalamaları -- */
+function viewDalYerlestirmeNotOrtalamalari() {
+  const bySinif = dalYerlestirmeBySinif();
+  const sinifKeys = Object.keys(bySinif).sort();
+  const listHtml = sinifKeys.length ? sinifKeys.map(sinif => {
+    const rows = bySinif[sinif].map(st => `
+      <tr>
+        <td>${st.okulNo || ''}</td>
+        <td>${escHtml(st.ad)}</td>
+        <td class="no-print"><input type="text" value="${escHtml(st.not)}" style="width:70px;text-align:center;" onchange="updateDalYerlestirmeAlan('${st.id}','not',this.value)"></td>
+        <td class="print-only-cell">${escHtml(st.not || '—')}</td>
+      </tr>`).join("");
+    return `<div class="card"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th>Not Ortalaması</th></tr>${rows}</table></div>`;
+  }).join("") : `<div class="card"><p class="small">Henüz öğrenci eklenmedi — önce Öğrenciler sekmesinden ekleyin.</p></div>`;
+  return `
+  <div class="card no-print">
+    <h2>Not Ortalamaları</h2>
+    <p class="small">Her öğrencinin dal yerleştirmesinde önceliğini belirleyecek not ortalamasını girin — "Sonuç / Yerleştirme" sekmesindeki Otomatik Yerleştir, öğrencileri bu nota göre yüksekten düşüğe sıralayarak tercihleriyle eşleştirir.</p>
+    ${belgeAracCubugu("Dal Yerleştirme - Not Ortalamaları")}
+  </div>
+  <div class="print-area">
+    ${belgeYazdirmaBasligi("Dal Yerleştirme — Not Ortalamaları")}
+    ${listHtml}
+  </div>
+  <div class="card no-print">
+    <h2>e-Okul'dan Not Ortalamalarını Yükle</h2>
+    <p class="small">Programın e-Okul'a doğrudan bağlantısı yok (e-Okul'un böyle bir açık bağlantı/API imkanı yok, giriş bilgilerinizi de isteyip saklamayız). Ama e-Okul'dan indirdiğiniz not çizelgesi Excel dosyasını doğrudan buraya yükleyebilirsiniz — dosyada bir yerde <b>Okul No</b> ve <b>Not/Ortalama</b> sütunlarını arar, okul numarası burada kayıtlı bir öğrenciyle eşleşince notunu otomatik günceller.</p>
+    <div class="row" style="max-width:400px"><button class="btn primary" onclick="dalYerlestirmeNotOrtalamalariExcelYukle()">Excel Yükle</button><button class="btn" onclick="wordDosyasiniTextareayaYukle('dy-not-ort-paste', () => dalYerlestirmeNotOrtalamalariIceAktar())">Word Yükle</button></div>
+    <p class="small" style="margin-top:14px;">Excel/Word dosyanız yoksa, Okul No ve Not sütunlarını elle kopyalayıp (Ctrl+C) aşağıya yapıştırabilirsiniz (Ctrl+V):</p>
+    <textarea id="dy-not-ort-paste" style="width:100%;height:80px;font-family:monospace;font-size:11.5px;" placeholder="57&#9;90&#10;68&#9;50"></textarea>
+    <div class="row" style="max-width:200px"><button class="btn" onclick="dalYerlestirmeNotOrtalamalariIceAktar()">Yapıştırılanı Yükle</button></div>
+  </div>`;
+}
+/* -- Sekme 3: Tercihler -- */
+function dalYerlestirmeTercihListesi(st) { return (st.tercihler || "").split(",").map(s => s.trim()).filter(Boolean); }
+function dalYerlestirmeTercihYaz(st, liste) { st.tercihler = liste.join(", "); save(); renderMain(); }
+function dalYerlestirmeTercihEkle(id, dalAdi) {
+  if (!dalAdi) return;
+  const st = S.dalYerlestirmeOgrencileri.find(s => s.id === id);
+  if (!st) return;
+  const liste = dalYerlestirmeTercihListesi(st);
+  if (!liste.includes(dalAdi)) liste.push(dalAdi);
+  dalYerlestirmeTercihYaz(st, liste);
+}
+function dalYerlestirmeTercihSirasiDegistir(id, index, yon) {
+  const st = S.dalYerlestirmeOgrencileri.find(s => s.id === id);
+  if (!st) return;
+  const liste = dalYerlestirmeTercihListesi(st);
+  const hedef = index + yon;
+  if (hedef < 0 || hedef >= liste.length) return;
+  const tmp = liste[index]; liste[index] = liste[hedef]; liste[hedef] = tmp;
+  dalYerlestirmeTercihYaz(st, liste);
+}
+function dalYerlestirmeTercihKaldir(id, index) {
+  const st = S.dalYerlestirmeOgrencileri.find(s => s.id === id);
+  if (!st) return;
+  const liste = dalYerlestirmeTercihListesi(st);
+  liste.splice(index, 1);
+  dalYerlestirmeTercihYaz(st, liste);
+}
+function dalYerlestirmeTercihHucresiHtml(st) {
+  const liste = dalYerlestirmeTercihListesi(st);
+  const kalanlar = S.dalTanimlari.map(d => d.ad).filter(ad => !liste.includes(ad));
+  const chipler = liste.map((ad, i) => `
+    <div style="display:flex;align-items:center;gap:4px;background:var(--panel-2);border-radius:6px;padding:2px 5px;margin-bottom:3px;font-size:11.5px;">
+      <b>${i + 1}.</b>
+      <span style="flex:1;">${escHtml(ad)}</span>
+      <span onclick="dalYerlestirmeTercihSirasiDegistir('${st.id}',${i},-1)" style="cursor:pointer;" title="Yukarı taşı">▲</span>
+      <span onclick="dalYerlestirmeTercihSirasiDegistir('${st.id}',${i},1)" style="cursor:pointer;" title="Aşağı taşı">▼</span>
+      <span onclick="dalYerlestirmeTercihKaldir('${st.id}',${i})" style="cursor:pointer;color:var(--warn);" title="Kaldır">✕</span>
+    </div>`).join("");
+  const ekleDropdown = kalanlar.length
+    ? `<select class="no-print" onchange="if(this.value){dalYerlestirmeTercihEkle('${st.id}',this.value);this.value='';}" style="width:100%;font-size:11px;">
+        <option value="">+ Dal ekle…</option>
+        ${kalanlar.map(ad => `<option value="${escHtml(ad)}">${escHtml(ad)}</option>`).join("")}
+      </select>`
+    : (S.dalTanimlari.length ? `<span class="small no-print">Tüm dallar eklendi</span>` : `<span class="small no-print">Önce Ayarlar'dan dal tanımlayın</span>`);
+  return `<div class="no-print" style="min-width:170px;">${chipler}${ekleDropdown}</div><span class="print-only-inline">${escHtml(liste.join(", ") || "—")}</span>`;
+}
+function viewDalYerlestirmeTercihler() {
+  const bySinif = dalYerlestirmeBySinif();
+  const sinifKeys = Object.keys(bySinif).sort();
+  const listHtml = sinifKeys.length ? sinifKeys.map(sinif => {
+    const rows = bySinif[sinif].map(st => `
+      <tr>
+        <td>${st.okulNo || ''}</td>
+        <td>${escHtml(st.ad)}</td>
+        <td>${dalYerlestirmeTercihHucresiHtml(st)}</td>
+      </tr>`).join("");
+    return `<div class="card" style="overflow-x:auto;"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th>Tercihleri (öncelik sırasıyla)</th></tr>${rows}</table></div>`;
+  }).join("") : `<div class="card"><p class="small">Henüz öğrenci eklenmedi — önce Öğrenciler sekmesinden ekleyin.</p></div>`;
+  return `
+  <div class="card no-print">
+    <h2>Tercihler</h2>
+    <p class="small">Her öğrencinin hangi dalı, hangi sırayla tercih ettiğini girin (1. tercih önce). Otomatik Yerleştirme önce bu tercihlere göre eşleştirme dener, kontenjan dolmuşsa sıradaki tercihe bakar.</p>
+    ${belgeAracCubugu("Dal Yerleştirme - Tercihler")}
+  </div>
+  <div class="print-area">
+    ${belgeYazdirmaBasligi("Dal Yerleştirme — Tercihler")}
+    ${listHtml}
+  </div>`;
+}
+/* -- Sekme 4: Dal Kontenjanları -- */
+function dalYerlestirmeKontenjanDegeri(dalId) {
+  const raw = S.dalYerlestirmeKontenjanlari[dalId];
+  if (raw === undefined || raw === null || String(raw).trim() === "") return Infinity;
+  return parseInt(raw, 10) || 0;
+}
+function setDalYerlestirmeKontenjan(dalId, value) {
+  S.dalYerlestirmeKontenjanlari[dalId] = value.trim();
+  save();
+}
+function viewDalYerlestirmeKontenjanlar() {
+  const dallar = S.dalTanimlari;
+  const rows = dallar.map(d => {
+    const atananSayisi = S.dalYerlestirmeOgrencileri.filter(s => s.atananDal === d.ad).length;
+    return `<tr>
+      <td>${escHtml(d.ad)}</td>
+      <td class="no-print"><input type="number" min="0" value="${escHtml(S.dalYerlestirmeKontenjanlari[d.id] || '')}" style="width:90px;" placeholder="Sınırsız" onchange="setDalYerlestirmeKontenjan('${d.id}',this.value)"></td>
+      <td class="print-only-cell">${S.dalYerlestirmeKontenjanlari[d.id] ? escHtml(S.dalYerlestirmeKontenjanlari[d.id]) : 'Sınırsız'}</td>
+      <td>${atananSayisi}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="3" class="small">Önce Ayarlar &gt; Dallar'dan dal tanımlayın.</td></tr>`;
+  return `
+  <div class="card no-print">
+    <h2>Dal Kontenjanları</h2>
+    <p class="small">Her dalın en fazla kaç öğrenci alabileceğini girin — boş bırakılırsa o dal için kontenjan sınırı uygulanmaz (herkes tercihiyle yerleşebilir). Dal listesi <b>Ayarlar &gt; Dallar</b>'dan gelir.</p>
+    ${belgeAracCubugu("Dal Yerleştirme - Kontenjanlar")}
+  </div>
+  <div class="print-area">
+    ${belgeYazdirmaBasligi("Dal Yerleştirme — Kontenjanlar")}
+    <div class="card">
+      <table><thead><tr><th>Dal</th><th>Kontenjan</th><th>Şu Anki Atanan</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    </div>
+  </div>`;
+}
+/* -- Sekme 5: Sonuç / Yerleştirme -- */
+function setDalYerlestirmeAtananDal(id, dalAdi) {
+  const st = S.dalYerlestirmeOgrencileri.find(s => s.id === id);
+  if (st) { st.atananDal = dalAdi; st.yerlestirmeSirasi = ""; }
+  save(); renderMain();
+}
+function viewDalYerlestirmeSonuc() {
+  const bySinif = dalYerlestirmeBySinif();
+  const sinifKeys = Object.keys(bySinif).sort();
+  const listHtml = sinifKeys.length ? sinifKeys.map(sinif => {
+    const rows = bySinif[sinif].map(st => `
+      <tr>
+        <td>${st.okulNo || ''}</td>
+        <td>${escHtml(st.ad)}</td>
+        <td class="no-print"><select onchange="setDalYerlestirmeAtananDal('${st.id}', this.value)">${dalYerlestirmeDalOptions(st.atananDal)}</select>${st.yerlestirmeSirasi ? `<div class="small">${yerlestirmeSirasiPill(st.yerlestirmeSirasi)}</div>` : ""}</td>
+        <td class="print-only-cell">${escHtml(st.atananDal || '—')}</td>
+      </tr>`).join("");
+    return `<div class="card"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th>Atanan Dal</th></tr>${rows}</table></div>`;
+  }).join("") : `<div class="card"><p class="small">Henüz öğrenci eklenmedi.</p></div>`;
+
+  const k = S.kurumBilgileri;
+  return `
+  <div class="card no-print">
+    <h2>Sonuç / Yerleştirme</h2>
+    <p class="small">Not Ortalamaları ve Tercihler sekmelerinden girdiğiniz bilgilere göre, Dal Kontenjanları sekmesindeki kontenjanları dikkate alarak otomatik dal ataması yapar. Sırasıyla: önce nota göre sıralı tercih eşleştirmesi, sonra kalan kontenjana göre döngüsel dağıtım. <b>Zaten dalı atanmış öğrenciler değiştirilmez</b>. İstediğiniz öğrencinin dalını buradan elle de değiştirebilirsiniz. İşlem bitince kaç öğrencinin nasıl yerleştiği size ayrıca bildirilir.</p>
+    <div class="row" style="max-width:260px"><button class="btn primary" onclick="dalYerlestirmeOtomatikYerlestir()">Otomatik Yerleştir</button></div>
+    ${belgeAracCubugu("Dal Yerleştirme - Sonuç")}
+  </div>
+  <div class="print-area">
+    ${belgeYazdirmaBasligi("Dal Yerleştirme — Sonuç")}
+    ${listHtml}
+    <table class="print-no-break" style="width:100%;border:none;margin-top:20px;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
+      <td style="border:none;">
+        <div>…../…../..........</div>
+        <div style="margin-top:24px;font-weight:600;">${escHtml(k.alanSefiAdi)}</div>
+        <div>${escHtml(k.alanSefiUnvani)}</div>
+      </td>
+      <td style="border:none;text-align:right;">
+        <div>UYGUNDUR</div>
+        <div style="margin-top:24px;font-weight:600;">${escHtml(k.mudurAdi)}</div>
+        <div>Okul Müdürü</div>
+      </td>
+    </tr></table>
+  </div>`;
+}
+/* ---- Dal Otomatik Yerleştirme ----
+   stajOtomatikYerlestir()'in sadeleştirilmiş hâli — "işletme talebi" adımı
+   yok (bir dalın belirli bir öğrenciyi "istemesi" diye bir şey söz konusu
+   değil) ve "istemiyor" listesi yok (sadece 2-3 dal varken bir dalı
+   istememek zaten diğerini tercih etmek demektir). Sadece dalı BOŞ olan
+   öğrencilere uygulanır; elle atanmış dallar korunur. */
+function dalYerlestirmeOtomatikYerlestir() {
+  const bosOgrenciler = S.dalYerlestirmeOgrencileri.filter(s => !s.atananDal);
+  if (!bosOgrenciler.length) { alert("Dalı boş öğrenci yok — hepsi zaten atanmış."); return; }
+  if (!S.dalTanimlari.length) { alert("Önce Ayarlar > Dallar'dan dal tanımlayın."); return; }
+  if (!confirm(bosOgrenciler.length + " öğrenci için otomatik dal yerleştirmesi yapılacak. Devam edilsin mi?")) return;
+
+  const dallar = S.dalTanimlari;
+  const kalanKontenjan = {};
+  dallar.forEach(d => { kalanKontenjan[d.id] = dalYerlestirmeKontenjanDegeri(d.id); });
+  let tercihSayisi = 0, otomatikSayisi = 0;
+  const yerlesemeyenler = [];
+
+  // Adım 1: Nota göre sıralı, tercihe göre yerleştirme
+  const siraliOgrenciler = bosOgrenciler.slice()
+    .sort((a, b) => (parseFloat(String(b.not).replace(",", ".")) || 0) - (parseFloat(String(a.not).replace(",", ".")) || 0));
+  siraliOgrenciler.forEach(ogr => {
+    const tercihler = dalYerlestirmeTercihListesi(ogr);
+    for (let t = 0; t < tercihler.length; t++) {
+      const dal = dallar.find(d => d.ad === tercihler[t]);
+      if (dal && kalanKontenjan[dal.id] > 0) {
+        ogr.atananDal = dal.ad; ogr.yerlestirmeSirasi = (t + 1) + ". Tercih";
+        kalanKontenjan[dal.id]--; tercihSayisi++;
+        return;
+      }
+    }
+  });
+
+  // Adım 2: Kalan öğrenciler için kontenjanı olan dallar arasında döngüsel dağıtım
+  let pointer = 0;
+  siraliOgrenciler.filter(o => !o.atananDal).forEach(ogr => {
+    for (let d = 0; d < dallar.length; d++) {
+      const idx = (pointer + d) % dallar.length;
+      const dal = dallar[idx];
+      if (kalanKontenjan[dal.id] <= 0) continue;
+      ogr.atananDal = dal.ad; ogr.yerlestirmeSirasi = "Otomatik";
+      kalanKontenjan[dal.id]--; otomatikSayisi++;
+      pointer = (idx + 1) % dallar.length;
+      return;
+    }
+    yerlesemeyenler.push(ogr.ad);
+  });
+
+  save();
+  renderMain();
+  let mesaj = `Otomatik yerleştirme tamamlandı:\n${tercihSayisi} öğrenci tercihiyle\n${otomatikSayisi} öğrenci otomatik dağıtımla yerleşti.`;
+  if (yerlesemeyenler.length) mesaj += `\n\nHiç yerleştirilemeyen (${yerlesemeyenler.length}): ${yerlesemeyenler.join(", ")} — dallardaki kontenjan dolmuş olabilir, Dal Kontenjanları sekmesini kontrol edin.`;
+  alert(mesaj);
+}
+function addDalYerlestirmeOgrenci() {
+  const sinif = document.getElementById("dy-sinif").value.trim();
+  const okulNo = document.getElementById("dy-okulno").value.trim();
+  const ad = document.getElementById("dy-ad").value.trim();
+  if (!ad) { alert("Öğrenci adı girin."); return; }
+  S.dalYerlestirmeOgrencileri.push({ id: uid("dy"), sinif, okulNo, ad, not: "", tercihler: "", atananDal: "", yerlestirmeSirasi: "" });
+  save(); renderMain();
+}
+function deleteDalYerlestirmeOgrenci(id) {
+  if (!confirm("Bu öğrenciyi listeden silmek istiyor musunuz?")) return;
+  S.dalYerlestirmeOgrencileri = S.dalYerlestirmeOgrencileri.filter(s => s.id !== id);
+  save(); renderMain();
+}
+function deleteDalYerlestirmeSinifi(sinif) {
+  const sayisi = S.dalYerlestirmeOgrencileri.filter(s => (s.sinif || "—") === sinif).length;
+  if (!confirm(`"${sinif}" sınıfındaki ${sayisi} öğrenci Dal Yerleştirme listesinden topluca silinsin mi? Bu işlem geri alınamaz.`)) return;
+  S.dalYerlestirmeOgrencileri = S.dalYerlestirmeOgrencileri.filter(s => (s.sinif || "—") !== sinif);
+  save(); renderMain();
+}
+function editDalYerlestirmeOgrenci(id) {
+  const st = S.dalYerlestirmeOgrencileri.find(s => s.id === id);
+  if (!st) return;
+  const root = document.getElementById("modal-root");
+  root.innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this) closeModal()">
+      <div class="modal" style="width:420px;">
+        <h3>Öğrenciyi Düzenle</h3>
+        <label class="small">Sınıf</label>
+        <select id="edy-sinif" style="width:100%">
+          <option value="">— seçin —</option>
+          ${ogrenciListesiSiniflari().map(s => `<option value="${escHtml(s)}" ${st.sinif === s ? "selected" : ""}>${escHtml(s)}</option>`).join("")}
+        </select>
+        <label class="small">Okul No</label><input type="text" id="edy-okulno" value="${escHtml(st.okulNo || '')}" style="width:100%">
+        <label class="small">Ad Soyad</label><input type="text" id="edy-ad" value="${escHtml(st.ad || '')}" style="width:100%">
+        <p class="small">Not ortalaması "Not Ortalamaları", tercihleri "Tercihler" sekmesinden girilir.</p>
+        <div class="row">
+          <button class="btn primary" onclick="saveDalYerlestirmeOgrenciEdit('${id}')">Kaydet</button>
+          <button class="btn" onclick="closeModal()">İptal</button>
+        </div>
+      </div>
+    </div>`;
+}
+function saveDalYerlestirmeOgrenciEdit(id) {
+  const st = S.dalYerlestirmeOgrencileri.find(s => s.id === id);
+  if (!st) return;
+  const ad = document.getElementById("edy-ad").value.trim();
+  if (!ad) { alert("Ad soyad girin."); return; }
+  st.sinif = document.getElementById("edy-sinif").value.trim();
+  st.okulNo = document.getElementById("edy-okulno").value.trim();
+  st.ad = ad;
+  save(); closeModal(); renderMain();
+}
+function updateDalYerlestirmeAlan(id, field, value) {
+  const st = S.dalYerlestirmeOgrencileri.find(s => s.id === id);
+  if (st) st[field] = value.trim();
+  save();
+}
+function dalYerlestirmeListedenTopluEkleModal() {
+  const siniflar = ogrenciListesiSiniflari9();
+  const root = document.getElementById("modal-root");
+  root.innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this) closeModal()">
+      <div class="modal" style="width:380px;">
+        <h3>Öğrenci Listesinden Toplu Ekle</h3>
+        <p class="small">Öğrenci Listesi modülünde kayıtlı bir 9. sınıf seçin — o sınıftaki, burada henüz olmayan tüm öğrenciler tek seferde eklensin.</p>
+        <label class="small">Sınıf</label>
+        <select id="dy-liste-sinif" style="width:100%">
+          ${siniflar.length ? siniflar.map(s => `<option value="${jsq(s)}">${escHtml(s)} (${ogrencilerForSinif(s).length} öğrenci)</option>`).join("") : `<option value="">— 9. sınıf bulunamadı —</option>`}
+        </select>
+        <div class="row">
+          <button class="btn primary" onclick="dalYerlestirmeListedenTopluEkleUygula()">Ekle</button>
+          <button class="btn" onclick="closeModal()">İptal</button>
+        </div>
+      </div>
+    </div>`;
+}
+function dalYerlestirmeListedenTopluEkleUygula() {
+  const secim = document.getElementById("dy-liste-sinif");
+  if (!secim || !secim.value) { closeModal(); return; }
+  const sinif = secim.value;
+  const mevcut = new Set(S.dalYerlestirmeOgrencileri.filter(s => s.sinif === sinif && s.okulNo).map(s => s.okulNo));
+  let eklenen = 0;
+  ogrencilerForSinif(sinif).forEach(o => {
+    if (mevcut.has(o.okulNo)) return;
+    S.dalYerlestirmeOgrencileri.push({ id: uid("dy"), sinif, okulNo: o.okulNo, ad: (o.ad + " " + o.soyad).trim(), not: "", tercihler: "", atananDal: "", yerlestirmeSirasi: "" });
+    eklenen++;
+  });
+  save(); closeModal(); renderMain();
+  alert(eklenen ? `${eklenen} öğrenci eklendi.` : "Eklenecek yeni öğrenci bulunamadı (hepsi zaten listede ya da seçilen sınıfta kayıt yok).");
+}
+function dalYerlestirmeListesiniOgrenciListesiyleGuncelle() {
+  let n = 0;
+  S.dalYerlestirmeOgrencileri.forEach(s => {
+    const g = ogrenciListesindenGuncelBilgi(s.okulNo);
+    if (!g) return;
+    if (s.ad !== g.ad || s.sinif !== g.sinif) {
+      s.ad = g.ad; s.sinif = g.sinif;
+      n++;
+    }
+  });
+  save(); renderMain();
+  alert(n ? `${n} öğrencinin adı/sınıfı Öğrenci Listesi'ndeki güncel haliyle eşleştirildi.` : "Güncellenecek bir fark bulunamadı.");
+}
+function bulkImportDalYerlestirmeOgrencileri() {
+  const raw = document.getElementById("bulk-dal-paste").value;
+  const lines = raw.split("\n").map(l => l.replace(/\r$/, "")).filter(l => l.trim());
+  let added = 0;
+  lines.forEach(line => {
+    const cols = line.split("\t");
+    if (cols.length < 3) return;
+    const [sinif, okulNo, ad] = cols;
+    if (!ad || !ad.trim()) return;
+    S.dalYerlestirmeOgrencileri.push({ id: uid("dy"), sinif: (sinif || "").trim(), okulNo: (okulNo || "").trim(), ad: ad.trim(), not: "", tercihler: "", atananDal: "", yerlestirmeSirasi: "" });
+    added++;
+  });
+  save();
+  document.getElementById("bulk-dal-paste").value = "";
+  renderMain();
+  alert(`${added} öğrenci eklendi.`);
+}
+function dalYerlestirmeNotOrtalamalariUygula(kayitlar) {
+  let guncellenen = 0, eslesmeyen = 0;
+  kayitlar.forEach(k => {
+    const okulNo = String(k.okulNo || "").trim();
+    const not = String(k.not !== undefined ? k.not : "").trim();
+    if (!okulNo) return;
+    const st = S.dalYerlestirmeOgrencileri.find(s => s.okulNo === okulNo);
+    if (st) { st.not = not; guncellenen++; } else { eslesmeyen++; }
+  });
+  save();
+  renderMain();
+  alert(`${guncellenen} öğrencinin not ortalaması güncellendi.` + (eslesmeyen ? ` ${eslesmeyen} okul numarası burada kayıtlı öğrenciyle eşleşmedi — önce Öğrenciler sekmesinden ekleyin.` : ""));
+}
+function dalYerlestirmeNotOrtalamalariIceAktar() {
+  const raw = document.getElementById("dy-not-ort-paste").value;
+  const lines = raw.split("\n").map(l => l.replace(/\r$/, "")).filter(l => l.trim());
+  const kayitlar = lines.map(line => {
+    const cols = line.split("\t");
+    return { okulNo: cols[0], not: cols[1] };
+  }).filter(k => k.okulNo !== undefined && k.not !== undefined);
+  document.getElementById("dy-not-ort-paste").value = "";
+  dalYerlestirmeNotOrtalamalariUygula(kayitlar);
+}
+function dalYerlestirmeNotOrtalamalariExcelYukle() {
+  const belge = belgeAraci();
+  if (!belge) { alert("Excel yükleme için bu özellik yüklenemedi — internet bağlantını kontrol et."); return; }
+  belge.openXlsxDialog().then(filePath => {
+    if (!filePath) return;
+    belge.importNotOrtalamaXlsx(filePath).then(result => {
+      const kayitlar = result.kayitlar || [];
+      if (!kayitlar.length) { alert("Bu dosyada Okul No ve Not/Ortalama sütunları bulunamadı."); return; }
+      dalYerlestirmeNotOrtalamalariUygula(kayitlar);
     }).catch(e => alert("Yükleme hatası: " + e.message));
   });
 }
@@ -8503,6 +9009,11 @@ function globalSearch(query) {
   S.stajdakiOgrenciler.forEach(s => {
     if (trLower(s.ad).includes(q)) {
       results.push({ tip: "Öğrenci (Stajda)", ad: s.ad + (s.sinif ? " · " + s.sinif : "") + (s.isletme ? " · " + s.isletme : ""), action: () => setModule("staj-takip") });
+    }
+  });
+  S.dalYerlestirmeOgrencileri.forEach(s => {
+    if (trLower(s.ad).includes(q)) {
+      results.push({ tip: "Öğrenci (Dal Yerleştirme)", ad: s.ad + (s.sinif ? " · " + s.sinif : "") + (s.atananDal ? " · " + s.atananDal : ""), action: () => setModule("dal-yerlestirme") });
     }
   });
   S.envanter.makineler.forEach(m => {

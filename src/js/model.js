@@ -118,6 +118,8 @@ function defaultState() {
     isletmeTeacherAssign: {},
     students: [],
     stajdakiOgrenciler: [],
+    dalYerlestirmeOgrencileri: [],
+    dalYerlestirmeKontenjanlari: {},
     akademikTakvim: null,
     yillikPlanlar: [],
     gunlukPlanlar: [],
@@ -180,6 +182,8 @@ function emptyState() {
     isletmeTeacherAssign: {},
     students: [],
     stajdakiOgrenciler: [],
+    dalYerlestirmeOgrencileri: [],
+    dalYerlestirmeKontenjanlari: {},
     akademikTakvim: null,
     yillikPlanlar: [],
     gunlukPlanlar: [],
@@ -294,6 +298,17 @@ function normalizeState(s) {
       });
     });
   });
+  // Dal Yerleştirme: 10. sınıfa geçerken dal seçimi yapacak 9. sınıf
+  // öğrencilerinin planlaması — "Staj Yerleştirme" (S.students) ile AYNI
+  // desen, ama hedefi bir işletme değil S.dalTanimlari'ndaki bir dal.
+  if (!Array.isArray(s.dalYerlestirmeOgrencileri)) s.dalYerlestirmeOgrencileri = [];
+  s.dalYerlestirmeOgrencileri.forEach(st => {
+    if (typeof st.not !== "string") st.not = "";
+    if (typeof st.tercihler !== "string") st.tercihler = "";
+    if (typeof st.atananDal !== "string") st.atananDal = "";
+    if (typeof st.yerlestirmeSirasi !== "string") st.yerlestirmeSirasi = "";
+  });
+  if (!s.dalYerlestirmeKontenjanlari || typeof s.dalYerlestirmeKontenjanlari !== "object") s.dalYerlestirmeKontenjanlari = {};
   // Şeflik haftalık saat girişi normalde Ders Programı'ndaki "Planlama Bakım
   // Onarım (Alan Şefi)" dersinin zamanlayıcıda hangi güne/kaç saat
   // bloklandığından okunur (bkz. alanSefiGunlukSaatler, views.js) — ama bu
