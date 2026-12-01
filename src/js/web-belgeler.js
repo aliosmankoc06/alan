@@ -417,6 +417,15 @@ function webBuildWordHtml(innerHtml, landscape) {
   .print-only { display: block; }
   .print-only-cell { display: table-cell; }
   .print-only-inline { display: inline; }
+  .print-no-break { page-break-inside: avoid; mso-break-type: avoid; }
+  /* Maarif Model yıllık plan tablosu 9 sütun — ekrandaki/yazdırmadaki aynı
+     küçük punto ve sabit sütun düzeni burada da uygulanmazsa Word her
+     hücreyi 10.5pt'le, çok dar sütunlarda devasa kelime kelime satırlara
+     sarıp satırları anlamsız derecede uzatıyor (neredeyse boş görünen
+     koca bir sayfa). */
+  .maarif-yillik-tablo { table-layout: fixed; font-size: 7.5pt; }
+  .maarif-yillik-tablo td, .maarif-yillik-tablo th { padding: 2pt 3pt; }
+  .maarif-meta-tablo { table-layout: fixed; }
   input, textarea, select, button { display: none; }
 </style>
 </head>

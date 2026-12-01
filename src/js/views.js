@@ -2532,10 +2532,15 @@ function renderYillikImzaBlogu() {
   const liste = S.yillikPlanImzaListesi;
   const gruplar = [];
   for (let i = 0; i < liste.length; i += 3) gruplar.push(liste.slice(i, i + 3));
+  // Kullanıcı isteği: imzalar arasında gerçek bir kaleyle imza atılacak
+  // kadar boşluk olsun, blok sayfanın üstünde küçük/sıkışık durmasın —
+  // her kişinin adının ÜSTÜNDE boş bir imza alanı ve satırlar arasında
+  // daha geniş boşluk bırakıyoruz.
   const grupHtml = gruplar.map(grup => `
-    <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:16px;margin-top:22px;">
+    <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:24px;margin-top:48px;">
       ${grup.map(e => `
-        <div style="text-align:center;min-width:160px;">
+        <div style="text-align:center;min-width:180px;">
+          <div style="height:46px;border-bottom:1px solid #999;margin-bottom:8px;"></div>
           <div style="font-weight:700;">${escHtml(e.ad)}</div>
           <div style="font-size:11px;">${escHtml(kb.alanAdi || "")}</div>
           <div style="font-size:11px;">${escHtml(e.unvan || "—")}</div>
@@ -2546,10 +2551,11 @@ function renderYillikImzaBlogu() {
       <button class="btn" onclick="editYillikImzaModal()">İmza Bilgilerini Düzenle</button>
     </div>
     ${grupHtml || `<p class="small">Henüz imza ekli değil.</p>`}
-    <div style="text-align:center;margin-top:28px;">
+    <div style="text-align:center;margin-top:56px;">
       <div>…../…../..........</div>
-      <div style="margin-top:10px;font-weight:700;">UYGUNDUR</div>
-      <div style="margin-top:6px;font-weight:700;">${escHtml(kb.mudurAdi || "")}</div>
+      <div style="margin-top:14px;font-weight:700;">UYGUNDUR</div>
+      <div style="height:46px;border-bottom:1px solid #999;margin:10px auto 8px;width:220px;"></div>
+      <div style="font-weight:700;">${escHtml(kb.mudurAdi || "")}</div>
       <div style="font-size:11px;">OKUL MÜDÜRÜ</div>
     </div>
   </div>`;
