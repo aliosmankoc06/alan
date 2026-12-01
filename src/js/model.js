@@ -12,6 +12,26 @@
 const LS_KEY = "aok-sistem-v31";
 const VERSIONS_KEY = "aok-versions-v1";
 const DAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma"];
+/* Buradan (ogretimYiliBaslangicPazartesi/formatTrTarih) normaldeki yerleri
+   views.js olurdu, ama normalizeState() sayfa açılışında <script> sırasına
+   göre model.js'in en başında (views.js henüz yüklenmeden) çalışıyor — bu
+   iki fonksiyon aşağıdaki Pazartesi geri-doldurma bloğunda kullanıldığı için
+   burada tanımlanmaları şart (yoksa her zaman sessizce atlanıp Tarih sütunu
+   hep boş kalıyordu — 2026'da tespit edilen hata, bkz. CLAUDE.md). */
+function formatTrTarih(d) {
+  return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear();
+}
+function ogretimYiliBaslangicPazartesi(ogretimYili) {
+  const m = /^(\d{4})/.exec(ogretimYili || "");
+  if (!m) return null;
+  const yil = Number(m[1]);
+  const eylul14 = new Date(yil, 8, 14);
+  const jsGun = eylul14.getDay(); // 0=Pazar..6=Cumartesi
+  const isoGun = jsGun === 0 ? 7 : jsGun; // 1=Pazartesi..7=Pazar
+  const pzt = new Date(eylul14);
+  pzt.setDate(eylul14.getDate() - (isoGun - 1));
+  return pzt;
+}
 
 const KOORD_COURSE_ID = "crs-koordinatorluk";
 const KOORD_BLOCK_LEN = 8;  // Madde 88: günde en fazla 8 saat ücretli koordinatörlük
@@ -581,6 +601,26 @@ function normalizeState(s) {
       tii.dersSaati = "8 SAAT";
       tii.haftaIcerik = JSON.parse(JSON.stringify(YILLIK_PLAN_MAARIF_TII9_VERI));
     }
+  }
+  // Günlük Plan — üç dersin Yıllık Planı Maarif Model'e taşındığı için
+  // Günlük Plan'daki eşleşen kayıtları da "maarif" olarak işaretliyoruz.
+  // İçerik AYRI taşınmıyor (haftaIcerik hiç dokunulmuyor) — Günlük Plan
+  // ekranı artık bu dersler için içeriği doğrudan Yıllık Plan'dan canlı
+  // okuyor (bkz. renderGunlukHaftaTablosuMaarif, views.js); Ders Saati de
+  // Yıllık Plan'daki gibi düzeltiliyor.
+  if (!s.gunlukPlanMaarifModeleGecti2026) {
+    s.gunlukPlanMaarifModeleGecti2026 = true;
+    const esleşmeler = [
+      ["mesleki gelişim atölyesi", "2 SAAT"],
+      ["teknik resim", "2 SAAT"],
+      ["temel imalat işlemleri", "8 SAAT"]
+    ];
+    esleşmeler.forEach(([ders, dersSaati]) => {
+      const gp = s.gunlukPlanlar.find(p =>
+        (p.ders || "").toLocaleLowerCase("tr-TR") === ders &&
+        (p.sinif || "").toLocaleLowerCase("tr-TR") === "amp 9a");
+      if (gp) { gp.sistem = "maarif"; gp.dersSaati = dersSaati; }
+    });
   }
   if (!s.normKadro || typeof s.normKadro !== "object") s.normKadro = {};
   if (!s.normKadro.ogrenciSayilari || typeof s.normKadro.ogrenciSayilari !== "object") s.normKadro.ogrenciSayilari = {};

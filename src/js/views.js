@@ -3186,6 +3186,27 @@ async function indirYillikPlanExcel(dosyaAdi) {
 function extractGunlukPlanForExcel(p) {
   const t = S.akademikTakvim || {};
   const ogretimYili = t.ogretimYili || "";
+  const meta = {
+    ogretimYili, ders: p.ders, sinif: p.sinif, ogretmen: p.ogretmen || "",
+    alanDal: p.alanDal || "", dersSaati: p.dersSaati || "", dersGunu: efektifDersGunu(p)
+  };
+  if (p.sistem === "maarif") {
+    // İçerik Yıllık Plan'dan canlı okunur (bkz. renderGunlukHaftaTablosuMaarif)
+    // — Excel çıktısı da aynı kaynaktan üretilir, ayrı bir veri yok.
+    const yp = yillikPlanEslesenBul(p);
+    const haftalar = (Array.isArray(t.haftalar) ? t.haftalar : []).map(h => {
+      if (h.tatilMi) return { tatilMi: true, tatilAdi: h.tatilAdi || "TATİL", tarihAraligi: h.tarihAraligi || "" };
+      const ic = (yp && yp.haftaIcerik[h.no]) || {};
+      // Yıllık Plan'ın "tarih aralığı"ndan farklı olarak Günlük Plan burada
+      // Ders Günü'ne göre hesaplanan TEK bir günü gösterir (bkz.
+      // renderGunlukHaftaTablosuMaarif'teki aynı gunlukTarihHesapla çağrısı).
+      const maarif = { tatilMi: false, uniteNo: ic.uniteNo != null ? ic.uniteNo : null, tarih: gunlukTarihHesapla(h.pazartesi, meta.dersGunu) };
+      MAARIF_YILLIK_ALANLAR.forEach(([field]) => { maarif[field] = ic[field] || ""; });
+      return maarif;
+    });
+    const ekler = yp ? maarifUniteEkleriniHesapla(yp, (Array.isArray(t.haftalar) ? t.haftalar : [])) : [];
+    return { sistem: "maarif", meta, haftalar, ekler, mudurAdi: S.kurumBilgileri.mudurAdi || "" };
+  }
   const haftalar = (Array.isArray(t.haftalar) ? t.haftalar : []).map(h => {
     if (h.tatilMi) return { tatilMi: true, tatilAdi: h.tatilAdi || "TATİL" };
     const ic = p.haftaIcerik[h.no] || {};
@@ -3196,10 +3217,7 @@ function extractGunlukPlanForExcel(p) {
   });
   return {
     kaynakSayfaAdi: p.kaynakSayfaAdi || "",
-    meta: {
-      ogretimYili, ders: p.ders, sinif: p.sinif, ogretmen: p.ogretmen || "",
-      alanDal: p.alanDal || "", dersSaati: p.dersSaati || "", dersGunu: efektifDersGunu(p)
-    },
+    meta,
     haftalar,
     mudurAdi: S.kurumBilgileri.mudurAdi || ""
   };
@@ -3326,20 +3344,114 @@ function renderGunlukPlanTable(p) {
     <b>Ders:</b> ${escHtml(p.ders)} · <b>Alan/Dal:</b> ${escHtml(p.alanDal || "-")} · <b>Sınıf:</b> ${escHtml(p.sinif)} · <b>Öğretmen:</b> ${escHtml(p.ogretmen || "-")} · <b>Ders Saati:</b> ${escHtml(p.dersSaati || "-")} · <b>Ders Günü:</b> ${escHtml(dersGunu || "-")}
   </div>
   ${renderGunlukHaftaTablosu(p)}
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;">
-      <div>
-        <div>.../…/....</div>
-        <div style="margin-top:24px;font-weight:600;">${escHtml(p.ogretmen || "")}</div>
+  ${renderGunlukImzaBlogu(p.ogretmen)}`;
+}
+// Yazdırılan/indirilen içerikte display:flex kullanılmaz (Word'ün eski HTML
+// render motoru desteklemiyor, bkz. CLAUDE.md) — imza satırı gerçek bir
+// tabloya çevrildi; hem Eski Sistem hem Maarif Model Günlük Plan bunu
+// paylaşır.
+function renderGunlukImzaBlogu(ogretmenAdi) {
+  return `<div class="card print-no-break">
+    <table style="width:100%;border:none;margin-top:4px;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
+      <td style="border:none;">
+        <div>…../…../..........</div>
+        <div style="margin-top:24px;font-weight:600;">${escHtml(ogretmenAdi || "")}</div>
         <div>Alan Şefi / Öğretmen</div>
-      </div>
-      <div style="text-align:right;">
+      </td>
+      <td style="border:none;text-align:right;">
         <div>UYGUNDUR</div>
         <div style="margin-top:24px;font-weight:600;">${escHtml(S.kurumBilgileri.mudurAdi || "")}</div>
         <div>Okul Müdürü</div>
-      </div>
-    </div>
+      </td>
+    </tr></table>
   </div>`;
+}
+/* ---- Günlük Plan: Maarif Model ----
+   İçerik AYRI girilmez — eşleşen Yıllık Plan'ın (aynı ders+sınıf) haftalık
+   içeriğinden CANLI okunur ve yazılır (tek kaynak: Yıllık Plan, bkz.
+   yillikPlanEslesenBul). Böylece iki yerde aynı şeyi yazmaktan kurtulunur;
+   biri değişince öbürü de kendiliğinden güncellenir. Tek günlük-plana-özgü
+   fark: Tarih sütunu haftanın tamamı değil, dersin işlendiği GÜN
+   (efektifDersGunu) olarak gösterilir. */
+function renderGunlukHaftaTablosuMaarif(gp, yp) {
+  const haftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
+  if (!haftalar.length) {
+    return `<div class="card small no-print" style="text-align:center;padding:24px 16px;">
+      Önce <b>Yıllık Plan → Çalışma Yılı</b> sekmesinden haftalık ders takvimini oluşturun — bu tablo oradaki haftaları otomatik kullanacak.
+    </div>`;
+  }
+  const ekler = maarifUniteEkleriniHesapla(yp, haftalar);
+  const ekNoByUniteNo = new Map(ekler.map((ek, i) => [ek.uniteNo, i + 1]));
+  const dersGunu = efektifDersGunu(gp);
+  const alan = (h, field) => {
+    const ic = yp.haftaIcerik[h.no] || {};
+    const deger = ic[field] || "";
+    const ekNo = (field === "uniteTema" && ic.uniteNo != null && ekNoByUniteNo.has(ic.uniteNo)) ? ekNoByUniteNo.get(ic.uniteNo) : null;
+    return `<td><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="updateYillikHaftaIcerik('${yp.id}',${h.no},'${field}',this.value)" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}${ekNo ? ` <b>(EK ${ekNo})</b>` : ""}</div></td>`;
+  };
+  const rows = haftalar.map(h => {
+    if (h.tatilMi) {
+      return `<tr>
+        <td style="white-space:nowrap;">${escHtml(h.tarihAraligi)}</td>
+        <td colspan="${MAARIF_YILLIK_ALANLAR.length}" style="text-align:center;font-weight:600;background:var(--panel-2);">${escHtml(h.tatilAdi || "TATİL")}</td>
+      </tr>`;
+    }
+    return `<tr>
+      <td style="white-space:nowrap;">${escHtml(dersGunu ? gunlukTarihHesapla(h.pazartesi, dersGunu) : h.tarihAraligi)}</td>
+      ${MAARIF_YILLIK_ALANLAR.map(([field]) => alan(h, field)).join("")}
+    </tr>`;
+  }).join("");
+  return `<div class="card" style="overflow-x:auto;">
+    <table class="maarif-yillik-tablo" style="width:100%;"><thead><tr><th style="width:110px;">Tarih</th>${MAARIF_YILLIK_ALANLAR.map(([, label]) => `<th>${escHtml(label)}</th>`).join("")}</tr></thead>
+    <tbody>${rows}</tbody></table>
+  </div>`;
+}
+function renderGunlukPlanTableMaarif(p) {
+  const yp = yillikPlanEslesenBul(p);
+  if (!yp || yp.sistem !== "maarif") {
+    return `<div class="card no-print">
+      <div class="row small" style="flex-wrap:wrap;gap:14px;align-items:center;">
+        <span><b>Ders:</b> ${escHtml(p.ders)}</span>
+        <span><b>Sınıf:</b> ${escHtml(p.sinif)}</span>
+        <button class="btn" onclick="editPlanEntryMeta('gunluk','${p.id}')">Bilgileri Düzenle</button>
+      </div>
+      <p class="small" style="margin-top:10px;">Bu ders Maarif Model olarak işaretli ama aynı ders+sınıfla eşleşen bir Maarif Model Yıllık Plan bulunamadı — önce Yıllık Plan'da bu ders ve sınıfı Maarif Model olarak oluşturun.</p>
+    </div>`;
+  }
+  const otomatikGun = dersGunuDersProgramindan(p.sinif, p.ders);
+  const dersGunu = otomatikGun || p.dersGunu || "";
+  if (!dersGunu) {
+    return `<div class="card no-print">
+      <div class="row small" style="flex-wrap:wrap;gap:14px;align-items:center;">
+        <span><b>Ders:</b> ${escHtml(p.ders)}</span>
+        <span><b>Sınıf:</b> ${escHtml(p.sinif)}</span>
+        <button class="btn" onclick="editPlanEntryMeta('gunluk','${p.id}')">Bilgileri Düzenle</button>
+      </div>
+      <p class="small" style="margin-top:10px;">Bu ders Ders Programı'nda henüz yerleşmemiş. Ya Ders Programı'na işleyin, ya da "Bilgileri Düzenle" ile haftada hangi gün işlendiğini elle seçin — tarihler ondan sonra otomatik hesaplanacak.</p>
+    </div>`;
+  }
+  const dersGunuHtml = otomatikGun
+    ? escHtml(otomatikGun)
+    : gunlukDersGunuSecici("gp-dersgunu-" + p.id, p.dersGunu, `setGunlukDersGunu('${jsq(p.id)}',this.value)`);
+  return `
+  <div class="card no-print">
+    <div class="row small" style="flex-wrap:wrap;gap:14px;align-items:center;">
+      <span><b>Ders:</b> ${escHtml(p.ders)}</span>
+      <span><b>Alan/Dal:</b> ${escHtml(p.alanDal || "-")}</span>
+      <span><b>Sınıf:</b> ${escHtml(p.sinif)}</span>
+      <span><b>Öğretmen:</b> ${escHtml(p.ogretmen || "-")}</span>
+      <span><b>Ders Saati:</b> ${escHtml(p.dersSaati || "-")}</span>
+      <span><b>Ders Günü:</b> ${dersGunuHtml}</span>
+      <button class="btn" onclick="editPlanEntryMeta('gunluk','${p.id}')">Bilgileri Düzenle</button>
+    </div>
+    <p class="small no-print" style="margin-top:8px;color:var(--ink-2,#666);">Bu dersin içeriği (Konu, Öğrenme Çıktıları, EKLER vb.) <b>Yıllık Plan ile paylaşılır</b> — buradan yapacağınız her değişiklik Yıllık Plan'a da yansır, Yıllık Plan'da yapılan her değişiklik de buraya.</p>
+  </div>
+  <div class="print-only" style="margin-bottom:10px;">
+    <b>Ders:</b> ${escHtml(p.ders)} · <b>Alan/Dal:</b> ${escHtml(p.alanDal || "-")} · <b>Sınıf:</b> ${escHtml(p.sinif)} · <b>Öğretmen:</b> ${escHtml(p.ogretmen || "-")} · <b>Ders Saati:</b> ${escHtml(p.dersSaati || "-")} · <b>Ders Günü:</b> ${escHtml(dersGunu || "-")}
+  </div>
+  ${renderGunlukHaftaTablosuMaarif(p, yp)}
+  ${renderYillikPlanMaarifEkleri(yp)}
+  ${renderGunlukImzaBlogu(p.ogretmen)}`;
 }
 /* Yıllık/Günlük Plan'ın "sinif" alanı serbest metin (ör. "AMP 10-A") — bu
    yüzden sol menüdeki Aktif Dal süzgecini burada agresif uygulamıyoruz:
@@ -3435,7 +3547,9 @@ function viewPlanModule() {
   const entries = planGirdileriniFiltrele(S.gunlukPlanlar.slice().sort((a, b) => (a.sinif + a.ders).localeCompare(b.sinif + b.ders, "tr")));
   const { listHtml, activeEntry } = planKademeliSeciciVeAktifGirdi(kind, entries);
 
-  const contentHtml = activeEntry ? renderGunlukPlanTable(activeEntry) : `<div class="card small no-print" style="text-align:center;padding:30px 20px;">
+  const contentHtml = activeEntry
+    ? (activeEntry.sistem === "maarif" ? renderGunlukPlanTableMaarif(activeEntry) : renderGunlukPlanTable(activeEntry))
+    : `<div class="card small no-print" style="text-align:center;padding:30px 20px;">
       ${entries.length === 0 ? "Henüz yüklenmiş bir günlük plan yok." : "Devam etmek için yukarıdan Dal, Sınıf ve Ders seçin."}
     </div>`;
 
@@ -3445,7 +3559,7 @@ function viewPlanModule() {
   <div class="card no-print">
     <h2>${title}</h2>
     <p class="small">${aciklama}</p>
-    ${activeEntry ? `<div class="row no-print" style="margin-top:8px;"><button class="btn danger" onclick="deletePlanEntry('${kind}','${activeEntry.id}')">Bu Planı Sil</button></div>${belgeAracCubugu(dosyaAdi, false, "indirGunlukPlanExcel")}` : ""}
+    ${activeEntry ? `<div class="row no-print" style="margin-top:8px;"><button class="btn danger" onclick="deletePlanEntry('${kind}','${activeEntry.id}')">Bu Planı Sil</button></div>${belgeAracCubugu(dosyaAdi, activeEntry.sistem === "maarif", "indirGunlukPlanExcel")}` : ""}
   </div>
   ${listHtml}
   <div class="print-area">
@@ -9115,9 +9229,9 @@ function parseTrTarih(s) {
   const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
   return isNaN(d.getTime()) ? null : d;
 }
-function formatTrTarih(d) {
-  return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear();
-}
+/* formatTrTarih artık model.js'te tanımlı (normalizeState()'in sayfa
+   açılışında script sırasına göre ihtiyaç duyduğu için) — burada sadece
+   kullanılıyor. */
 function haftaTarihAraligi(pazartesi) {
   const cuma = new Date(pazartesi);
   cuma.setDate(cuma.getDate() + 4);
@@ -9142,17 +9256,8 @@ function haftalariOlustur(baslangicStr, sayi) {
 // birebir aynı kural). Bu SADECE takvim matematiği — hangi tarihin hangi
 // güne denk geldiği — yıldan yıla değişmez, o yüzden elle girilmesine
 // gerek yok; "Öğretim Yılı" yazılır yazılmaz otomatik hesaplanır.
-function ogretimYiliBaslangicPazartesi(ogretimYili) {
-  const m = /^(\d{4})/.exec(ogretimYili || "");
-  if (!m) return null;
-  const yil = Number(m[1]);
-  const eylul14 = new Date(yil, 8, 14);
-  const jsGun = eylul14.getDay(); // 0=Pazar..6=Cumartesi
-  const isoGun = jsGun === 0 ? 7 : jsGun; // 1=Pazartesi..7=Pazar
-  const pzt = new Date(eylul14);
-  pzt.setDate(eylul14.getDate() - (isoGun - 1));
-  return pzt;
-}
+/* ogretimYiliBaslangicPazartesi artık model.js'te tanımlı — burada sadece
+   kullanılıyor. */
 const ONEMLI_GUNLER_D1_ETIKETLERI = ["1.Yarıyıl Başlangıcı", "Cumhuriyet Bayramı", "Atatürk'ü Anma Günü ve Atatürk Haftası", "Ara Tatil", "Yılbaşı Tatili", "Yarıyıl Tatili"];
 const ONEMLI_GUNLER_D2_ETIKETLERI = ["2.Yarıyıl Başlangıcı", "Ara Tatil", "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı", "Atatürk'ü Anma Gençlik ve Spor Bayramı", "Ramazan Bayramı", "Eğitim-Öğretim yılının sonu"];
 function ensureAkademikTakvim() {

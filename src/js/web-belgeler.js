@@ -404,8 +404,126 @@ function webFillGunlukPlanDersSayfasi(ws, payload) {
   ws.getCell("A51").value = meta.ogretmen || "";
   ws.getCell("F51").value = payload.mudurAdi || "";
 }
+/* ---- Günlük Plan (Maarif Model — sıfırdan üretilen, şablona bağlı
+   olmayan sayfa). İçerik (haftalar/ekler) extractGunlukPlanForExcel'de
+   zaten eşleşen Yıllık Plan'dan canlı okunmuş olarak geliyor — burada
+   sadece webExportYillikPlanMaarifExcel'le aynı mantıkla biçimlendirilmiş
+   bir sayfaya dökülüyor (sınav tarihleri/önemli gün tabloları hariç,
+   günlük planda bunların karşılığı yok). */
+async function webExportGunlukPlanMaarifExcel(defaultName, payload) {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Günlük Plan", { pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+  const meta = payload.meta || {};
+  const ekler = payload.ekler || [];
+  const ekNoByUniteNo = new Map(ekler.map((ek, i) => [ek.uniteNo, i + 1]));
+  const thin = { style: "thin", color: { argb: "FF999999" } };
+  const borderAll = { top: thin, bottom: thin, left: thin, right: thin };
+  const headerFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF4F6FA" } };
+  const MAARIF_ALANLAR = [
+    ["dersSaatiNot", "Ders Saati"], ["uniteTema", "Ünite / Tema"], ["konu", "Konu"],
+    ["ogrenmeCiktilari", "Öğrenme Çıktıları"], ["surecBilesenleri", "Süreç Bileşenleri"],
+    ["sdb", "Sosyal-Duygusal Öğrenme Becerileri"], ["degerler", "Değerler"],
+    ["okuryazarlik", "Okuryazarlık Becerileri"], ["belirliGunHafta", "Belirli Gün ve Haftalar"]
+  ];
+  const NCOLS = 1 + MAARIF_ALANLAR.length;
+  const COL_WIDTHS = [14, 9, 22, 22, 26, 26, 20, 16, 20, 18];
+  COL_WIDTHS.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+
+  function cell(r, c, value, opts) {
+    const cl = ws.getCell(r, c);
+    cl.value = value;
+    cl.font = Object.assign({ size: 10 }, (opts && opts.font) || {});
+    cl.alignment = Object.assign({ vertical: "top", horizontal: "left", wrapText: true }, (opts && opts.alignment) || {});
+    if (!opts || opts.border !== false) cl.border = borderAll;
+    if (opts && opts.fill) cl.fill = headerFill;
+    return cl;
+  }
+  function mergeRow(r, c1, c2) { try { ws.mergeCells(r, c1, r, c2); } catch (e) {} }
+
+  let r = 1;
+  mergeRow(r, 1, NCOLS);
+  cell(r, 1, "GÜNLÜK DERS PLANI", { font: { bold: true, size: 16 }, alignment: { horizontal: "center" }, border: false });
+  r += 2;
+
+  cell(r, 1, "DERS", { font: { bold: true }, fill: true }); cell(r, 2, meta.ders || "-");
+  cell(r, 3, "SINIF", { font: { bold: true }, fill: true }); cell(r, 4, meta.sinif || "-");
+  cell(r, 5, "ÖĞRETMEN", { font: { bold: true }, fill: true }); cell(r, 6, meta.ogretmen || "-");
+  r += 1;
+  cell(r, 1, "ALAN/DAL", { font: { bold: true }, fill: true }); cell(r, 2, meta.alanDal || "-");
+  cell(r, 3, "DERS SAATİ", { font: { bold: true }, fill: true }); cell(r, 4, meta.dersSaati || "-");
+  cell(r, 5, "DERS GÜNÜ", { font: { bold: true }, fill: true }); cell(r, 6, meta.dersGunu || "-");
+  r += 2;
+
+  cell(r, 1, "Tarih", { font: { bold: true }, fill: true });
+  MAARIF_ALANLAR.forEach(([, label], i) => cell(r, 2 + i, label, { font: { bold: true }, fill: true }));
+  r += 1;
+  (payload.haftalar || []).forEach(h => {
+    if (h.tatilMi) {
+      cell(r, 1, h.tarihAraligi || "");
+      mergeRow(r, 2, NCOLS);
+      cell(r, 2, h.tatilAdi || "TATİL", { alignment: { horizontal: "center", vertical: "middle" } });
+    } else {
+      cell(r, 1, h.tarih || "");
+      MAARIF_ALANLAR.forEach(([field], i) => {
+        let val = h[field] || "";
+        if (field === "uniteTema" && h.uniteNo != null && ekNoByUniteNo.has(h.uniteNo)) val += ` (EK ${ekNoByUniteNo.get(h.uniteNo)})`;
+        cell(r, 2 + i, val);
+      });
+    }
+    r += 1;
+  });
+  r += 1;
+
+  if (ekler.length) {
+    mergeRow(r, 1, NCOLS);
+    cell(r, 1, "EKLER — ÖLÇME VE DEĞERLENDİRME / FARKLILAŞTIRMA", { font: { bold: true, size: 12 }, border: false });
+    r += 1;
+    ekler.forEach((ek, i) => {
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, `EK ${i + 1} · ${(ek.tema || "").replace(/\n/g, " ")}`, { font: { bold: true }, border: false });
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, "Ait olduğu hafta(lar): " + (ek.tarihler || []).join(" · "), { border: false });
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, "Ölçme ve Değerlendirme:", { font: { bold: true }, border: false });
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, ek.olcmeDegerlendirme || "");
+      ws.getRow(r).height = 60;
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, "Farklılaştırma:", { font: { bold: true }, border: false });
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, ek.farklilastirma || "");
+      ws.getRow(r).height = 60;
+      r += 2;
+    });
+  }
+
+  mergeRow(r, 1, Math.ceil(NCOLS / 2));
+  cell(r, 1, "…../…../..........", { border: false });
+  mergeRow(r, Math.ceil(NCOLS / 2) + 1, NCOLS);
+  cell(r, Math.ceil(NCOLS / 2) + 1, "UYGUNDUR", { font: { bold: true }, alignment: { horizontal: "right" }, border: false });
+  r += 1;
+  mergeRow(r, 1, Math.ceil(NCOLS / 2));
+  cell(r, 1, meta.ogretmen || "", { font: { bold: true }, border: false });
+  mergeRow(r, Math.ceil(NCOLS / 2) + 1, NCOLS);
+  cell(r, Math.ceil(NCOLS / 2) + 1, payload.mudurAdi || "", { font: { bold: true }, alignment: { horizontal: "right" }, border: false });
+  r += 1;
+  mergeRow(r, 1, Math.ceil(NCOLS / 2));
+  cell(r, 1, "Alan Şefi / Öğretmen", { border: false });
+  mergeRow(r, Math.ceil(NCOLS / 2) + 1, NCOLS);
+  cell(r, Math.ceil(NCOLS / 2) + 1, "Okul Müdürü", { alignment: { horizontal: "right" }, border: false });
+
+  const buf = await wb.xlsx.writeBuffer();
+  webDosyaIndir(new Blob([buf], { type: "application/octet-stream" }), defaultName);
+  return defaultName;
+}
 async function webExportGunlukPlanExcel(defaultName, payload) {
   if (typeof ExcelJS === "undefined") { alert("Excel kütüphanesi yüklenemedi — internet bağlantını kontrol et."); return null; }
+  if (payload.sistem === "maarif") return webExportGunlukPlanMaarifExcel(defaultName, payload);
   if (!payload.kaynakSayfaAdi) throw new Error("Bu ders, orijinal Excel şablonundaki 19 dersten biri değil — henüz Excel'e aktarılamıyor.");
   const buf = await webSablonYukle("GUNLUK_PLANLAR.xlsx");
   const twb = new ExcelJS.Workbook();
