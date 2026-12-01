@@ -79,6 +79,55 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
    resmi belge "haftada X ders saati" diyor, bölünmüş gösterim yanlış).
 6. Okul Temelli Planlama metni (her hafta birebir aynı olduğu için)
    belgede sadece bir kez, EKLER'in sonunda yazılır.
+7. **(2026 Aralık, resmi eğitim sonrası) Yıllık Plan ızgarası resmi MEB
+   şablonuyla birebir eşleşecek şekilde yeniden kuruldu** —
+   `renderYillikHaftaTablosuMaarif` (views.js):
+   - **İki satırlı gruplu başlık**: üst satır (SÜRE / ÜNİTE-TEMA-İÇERİK
+     ÇERÇEVESİ / ÖĞRENME ÇIKTILARI VE SÜREÇ BİLEŞENLERİ / ÖĞRENME
+     KANITLARI / PROGRAMLAR ARASI BİLEŞENLER) + alt satır (gerçek sütun
+     adları), `MAARIF_YILLIK_GRUP_BASLIKLARI` config dizisinden
+     colspan/rowspan hesaplanarak üretilir.
+   - **Ölçme-Değerlendirme ve Farklılaştırma aynı üniteye ait ARKA ARKAYA
+     gelen haftalarda `rowspan` ile TEK hücrede birleştirilir** (bir tatil
+     haftası araya girerse blok biter) — aynı metin her hafta tekrar
+     tekrar BASILMASIN diye (kullanıcı isteği: "ortak olanları
+     ortalayacak/tek bir yerde gösterecek şekilde yap, her hafta ayrı
+     sayfa olmasın"). Bu iki alan HER ZAMAN `updateYillikUniteEki` ile
+     düzenlenir (tek haftaya değil, ünitenin TÜMÜNE yazılır) — düzenleme
+     SADECE bloğun ilk haftasındaki hücreden yapılabilir (diğer haftalarda
+     bu iki sütun için hiç hücre basılmaz, üstteki rowspan'lı hücre görsel
+     olarak devam eder).
+   - **Dikey ortalama (`vertical-align:middle`) KASITLI OLARAK
+     KULLANILMIYOR, üstte hizalı bırakılıyor.** Denendi ve gerçek
+     PDF'te (Playwright `page.pdf()`, çok sayfalı tam tablo) Chromium'un
+     yazdırma motoru bunu `tr{page-break-inside:avoid}` ile birlikte
+     güvenilir uygulamıyor (izole/tek sayfalık test tablolarında VE
+     ekranda doğru çalışıyor, ama gerçek çok sayfalı tam uygulama PDF'inde
+     metin üstte kalıyor). Tek çalışan "düzeltme" (`tr` üzerindeki
+     page-break-inside:avoid'i kaldırmak) satırların sayfa ortasında
+     YARIDA KESİLMESİNE yol açtığı için (çok daha kötü bir hata) denendi
+     ve terk edildi. **Sonuç: rowspan'lı bir hücrenin metni, birleştiği
+     satırların TOPLAM yüksekliğini doldurmazsa (ki genelde doldurmaz,
+     çünkü Ölçme-Değerlendirme/Farklılaştırma metni öbür sütunlardan
+     kısa) hücrenin ALTINDA boş görünen satırlar kalması NORMAL ve
+     BEKLENEN bir durumdur — bu bir veri kaybı DEĞİLDİR, veri her zaman
+     ünitenin ilk haftasının hizasında tam olarak basılıdır (gerçek PDF
+     metin çıkarımıyla, her ünite bloğunun hem baş hem son cümlesi
+     doğrulandı). Bu görünüm kullanıcıya açıklandı/onaylandı — tekrar
+     "düzeltmeye" çalışılmasın.**
+   - **Her ünite bloğu kendi `<tbody>`'sine sarılır** ve
+     `.maarif-yillik-tablo tbody{page-break-inside:avoid}` (app.css)
+     uygulanır — blok sayfaya SIĞIYORSA bütün halinde bir sonraki sayfaya
+     kaydırılır (kısa/orta bloklarda sayfa bölünmesini önler, okunabilirliği
+     artırır). İSTİSNA: bir haftanın tek satırı tek başına bir TAM sayfaya
+     bile sığmayacak kadar uzunsa (çok nadir, çok uzun içerikli haftalarda),
+     Chromium `avoid` kuralını yok sayıp bloğun ortasından böler — bu,
+     yukarıdaki rowspan-boş-satır durumuyla (içerik kaybı değil, sadece
+     görsel) aynı kategoridedir, ayrıca bir "veri kaybı" hatası değildir.
+   - **Sabit "her sayfada N hafta" kuralı YOK.** Sayfalar içerik ne kadar
+     sığarsa o kadar hafta/ünite alır — kısa ünitelerde bir sayfaya 4-5
+     hafta sığabilir, uzun içerikli bir ünite tek başına bir sayfaya
+     yayılabilir. Bu kasıtlı ve kullanıcıyla konuşulup onaylandı.
 
 ## Tamamlanan dersler (Maarif Model, AMP 9A)
 

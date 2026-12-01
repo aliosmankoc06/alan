@@ -2992,20 +2992,38 @@ function renderYillikHaftaTablosuMaarif(p) {
       : `updateYillikHaftaIcerik('${p.id}',${h.no},'${field}',this.value)`;
     const rowspanAttr = EK_ALANLAR.has(field) ? ` rowspan="${blokUzunlugu.get(h.no) || 1}"` : "";
     const ortaliStil = ORTALANACAK_ALANLAR.has(field) ? "text-align:center;" : "";
-    return `<td${rowspanAttr} style="vertical-align:middle;${ortaliStil}"><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;${ortaliStil}" oninput="${onInput}" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}</div></td>`;
+    // NOT: vertical-align:middle buraya kasıtlı olarak KONMADI — Chromium'un
+    // PDF yazdırma motoru, rowspan'lı bir hücrede dikey ortalamayı tr{page-
+    // break-inside:avoid} ile güvenilir şekilde birlikte uygulamıyor (ekranda
+    // doğru görünüp PDF'te üstte kalıyor); zorlamak için page-break kuralını
+    // kaldırmaksa satırların sayfa ortasında yarıda kesilmesine yol açıyor —
+    // bu çok daha kötü. Bu yüzden üstte hizalı (diğer sütunlarla aynı) kalıyor.
+    return `<td${rowspanAttr} style="${ortaliStil}"><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;${ortaliStil}" oninput="${onInput}" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}</div></td>`;
   };
-  const rows = haftalar.map(h => {
-    if (h.tatilMi) {
-      return `<tr>
-        <td style="white-space:nowrap;text-align:center;">${escHtml(h.tarihAraligi)}</td>
-        <td colspan="${MAARIF_YILLIK_ALANLAR.length}" style="text-align:center;font-weight:600;background:var(--panel-2);">${escHtml(h.tatilAdi || "TATİL")}</td>
-      </tr>`;
-    }
-    return `<tr>
-      <td style="white-space:nowrap;text-align:center;">${escHtml(h.tarihAraligi)}</td>
-      ${MAARIF_YILLIK_ALANLAR.map(([field]) => alan(h, field)).join("")}
-    </tr>`;
-  }).join("");
+  // Haftalar BLOK bloK halinde ayrı <tbody>'lere bölünür (bir blok = aynı
+  // üniteye ait arka arkaya gelen haftalar, bkz. blokUzunlugu/blokIciAtlanacak
+  // yukarıda) ve her tbody'ye page-break-inside:avoid uygulanır (bkz. app.css
+  // .maarif-yillik-tablo tbody) — yoksa rowspan'lı bir ünite bloğu iki sayfaya
+  // bölündüğünde, rowspan'ın başlangıcı önceki sayfada kaldığı için sonraki
+  // sayfadaki haftalarda Ölçme-Değerlendirme/Farklılaştırma HİÇ GÖRÜNMÜYORDU
+  // (veri kaybolmuş gibi duruyordu) — gerçek PDF'te tespit edilip düzeltildi.
+  const tbodyGruplari = [];
+  let aktifGrup = null;
+  haftalar.forEach(h => {
+    const trHtml = h.tatilMi
+      ? `<tr>
+          <td style="white-space:nowrap;text-align:center;">${escHtml(h.tarihAraligi)}</td>
+          <td colspan="${MAARIF_YILLIK_ALANLAR.length}" style="text-align:center;font-weight:600;background:var(--panel-2);">${escHtml(h.tatilAdi || "TATİL")}</td>
+        </tr>`
+      : `<tr>
+          <td style="white-space:nowrap;text-align:center;">${escHtml(h.tarihAraligi)}</td>
+          ${MAARIF_YILLIK_ALANLAR.map(([field]) => alan(h, field)).join("")}
+        </tr>`;
+    const yeniGrupBasliyor = h.tatilMi || !blokIciAtlanacak.has(h.no);
+    if (yeniGrupBasliyor || !aktifGrup) { aktifGrup = []; tbodyGruplari.push(aktifGrup); }
+    aktifGrup.push(trHtml);
+  });
+  const rows = tbodyGruplari.map(grup => `<tbody>${grup.join("")}</tbody>`).join("");
   // İki satırlı gruplu başlık: 1. satır üst gruplar (SÜRE, ÖĞRENME
   // ÇIKTILARI VE SÜREÇ BİLEŞENLERİ, PROGRAMLAR ARASI BİLEŞENLER vb.),
   // 2. satır her grubun kendi alt sütun adları. Tarih, "SÜRE" grubunun
@@ -3033,7 +3051,7 @@ function renderYillikHaftaTablosuMaarif(p) {
         <tr>${ustSatir}</tr>
         <tr>${altSatirHtml}</tr>
       </thead>
-    <tbody>${rows}</tbody></table>
+    ${rows}</table>
   </div>`;
 }
 // Bir ünitenin Ölçme-Değerlendirme/Farklılaştırma metni düzenlenince, o

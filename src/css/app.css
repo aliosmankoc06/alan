@@ -374,6 +374,16 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
   .maarif-yillik-tablo{table-layout:fixed;font-size:7px;line-height:1.25;}
   .maarif-yillik-tablo td,.maarif-yillik-tablo th{overflow-wrap:break-word;word-break:break-word;padding:2px 3px;}
   .maarif-yillik-tablo th{font-size:7px;}
+  /* Aynı ünitenin haftaları Ölçme-Değerlendirme/Farklılaştırma sütunlarını
+     rowspan ile PAYLAŞIYOR (bkz. views.js renderYillikHaftaTablosuMaarif).
+     Bu blok bir sayfa sınırına denk gelirse ve satırlar ayrı sayfalara
+     bölünürse, rowspan hücresi yalnızca İLK sayfada kalıyor — devam eden
+     sayfalardaki satırlarda bu sütunlar tamamen BOŞ görünüyordu (içerik
+     kaybı, sessiz bir hata). Her ünite-bloğu kendi <tbody>'sine
+     sarılıyor (views.js) ve bu kural o tbody'yi bölünmez bir bütün olarak
+     davranmaya zorluyor — sığmıyorsa blok BÜTÜNÜYLE bir sonraki sayfaya
+     kayıyor, hiçbir satırı yarıda/boş kalmıyor. */
+  .maarif-yillik-tablo tbody{page-break-inside:avoid;}
   /* Bir haftanın satırı tek sayfaya SIĞMIYORSA tarayıcı
      page-break-inside:avoid'i yok sayıp satırı ortadan bölüyordu — küçük
      font bunu neredeyse hep önlüyor, ama garanti olsun diye satır
