@@ -70,11 +70,24 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
 6. Okul Temelli Planlama metni (her hafta birebir aynı olduğu için)
    belgede sadece bir kez, EKLER'in sonunda yazılır.
 
-## Bekleyen işler
+## Tamamlanan dersler (Maarif Model, AMP 9A)
 
-- **Teknik Resim** ve **Temel İmalat İşlemleri** Ders Bilgi Formları
-  (PDF) kullanıcı tarafından yüklendi — Mesleki Gelişim Atölyesi
-  tamamen onaylanıp bitince, yukarıdaki AYNI yöntemle (resmi PDF'i
-  baştan sona oku, EKLER yapısını kur, Farklılaştırma'yı alana uyarla)
-  bu iki ders için de yıllık plan hazırlanıp "Maarif Model" sekmesine
-  eklenecek.
+- Mesleki Gelişim Atölyesi, Teknik Resim, Temel İmalat İşlemleri —
+  üçü de yukarıdaki desenle hazırlandı (`yillik-plan-maarif-mg9-veri.js`,
+  `-tr9-veri.js`, `-tii9-veri.js`, model.js'teki ilgili migrasyonlar).
+  Sıradaki bir ders eklenirken: içerik dosyası haftaları HER ZAMAN
+  gerçek takvim hafta numarasıyla (`S.akademikTakvim.haftalar[].no`,
+  tatil haftaları atlanarak) anahtarlanmalı — sıra numarasıyla (1,2,3...)
+  anahtarlamak MGA'da bir kez ciddi bir hataya yol açmıştı (bkz. aşağıdaki
+  madde).
+
+## Bilinen, düzeltilmiş bir hata (tekrarlanmasın diye not)
+
+- **Hafta içeriği anahtarlama hatası (2026, düzeltildi):** MGA'nın ilk
+  içerik dosyası haftaları 1'den 37'ye SIRA numarasıyla (tatil haftaları
+  hiç sayılmadan) anahtarlanmıştı, ama ekran/PDF/Word/Excel her zaman
+  GERÇEK takvim hafta numarasıyla arıyor. Üç tatil haftasından sonraki
+  her hafta bir öncekinin içeriğini gösteriyordu ve yılın son 3 haftası
+  tamamen boş kalıyordu. Yeni bir ders eklerken içerik üretim scriptinde
+  haftaları DOĞRUDAN gerçek takvim no'suyla (tatil olmayan haftaların
+  listesiyle, ör. `[1,2,...,9,11,...,19,21,...,24,26,...,40]`) anahtarla.
