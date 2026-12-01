@@ -134,7 +134,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 2
   },
-  "10": {
+  "11": {
     "dersSaatiNot": "2",
     "uniteTema": "3. ÜNİTE:\nİŞ SAĞLIĞI VE GÜVENLİĞİ",
     "konu": "Meslek Hastalıkları",
@@ -149,7 +149,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 3
   },
-  "11": {
+  "12": {
     "dersSaatiNot": "2",
     "uniteTema": "3. ÜNİTE:\nİŞ SAĞLIĞI VE GÜVENLİĞİ",
     "konu": "Risk Analizi ve Önleyici Tedbirler\n\nGüvenlik Donanımları ve İşaretleri",
@@ -164,7 +164,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 3
   },
-  "12": {
+  "13": {
     "dersSaatiNot": "2",
     "uniteTema": "3. ÜNİTE:\nİŞ SAĞLIĞI VE GÜVENLİĞİ",
     "konu": "Güvenlik Donanımları ve İşaretleri\n\nAcil Durumların Yönetimi",
@@ -179,7 +179,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 3
   },
-  "13": {
+  "14": {
     "dersSaatiNot": "2",
     "uniteTema": "3. ÜNİTE:\nİŞ SAĞLIĞI VE GÜVENLİĞİ\n\n4. ÜNİTE:\nÇEVRE KORUMA",
     "konu": "Acil Durumların Yönetimi\n\nAtık Oluşumu ve Atık Yönetimi",
@@ -194,7 +194,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 3
   },
-  "14": {
+  "15": {
     "dersSaatiNot": "2",
     "uniteTema": "4. ÜNİTE:\nÇEVRE KORUMA",
     "konu": "Atık Oluşumu ve Atık Yönetimi\n\nÇevre Kirliliği ve Mesleki Sorumluluk",
@@ -209,7 +209,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 4
   },
-  "15": {
+  "16": {
     "dersSaatiNot": "2",
     "uniteTema": "4. ÜNİTE:\nÇEVRE KORUMA",
     "konu": "Küresel Çevre Sorunları ve Yeşil Dönüşüm\nSürdürülebilir Kalkınma ve Mesleklerin Rolü\n\nSürdürülebilirlik ve Çevresel Çözüm Stratejileri",
@@ -224,7 +224,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 4
   },
-  "16": {
+  "17": {
     "dersSaatiNot": "2",
     "uniteTema": "4. ÜNİTE:\nÇEVRE KORUMA",
     "konu": "Döngüsel Ekonomi, Kaynak Verimliliği ve Çevre Mevzuatı",
@@ -239,7 +239,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 4
   },
-  "17": {
+  "18": {
     "dersSaatiNot": "2",
     "uniteTema": "5. ÜNİTE:\nGİRİŞİMCİLİK: FİKİRLER, İŞ KURMA VE YÜRÜTME",
     "konu": "Girişimcilik\n\nYenilikçi Düşünme ve İnovasyon",
@@ -254,7 +254,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 5
   },
-  "18": {
+  "19": {
     "dersSaatiNot": "2",
     "uniteTema": "5. ÜNİTE:\nGİRİŞİMCİLİK: FİKİRLER, İŞ KURMA VE YÜRÜTME",
     "konu": "Yenilikçi Düşünme ve İnovasyon\n\nTasarım Odaklı Düşünme",
@@ -269,7 +269,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 5
   },
-  "19": {
+  "21": {
     "dersSaatiNot": "2",
     "uniteTema": "5. ÜNİTE:\nGİRİŞİMCİLİK: FİKİRLER, İŞ KURMA VE YÜRÜTME",
     "konu": "Tasarım Odaklı Düşünme\n\nİş Fikri Geliştirme",
@@ -284,7 +284,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 5
   },
-  "20": {
+  "22": {
     "dersSaatiNot": "2",
     "uniteTema": "5. ÜNİTE:\nGİRİŞİMCİLİK: FİKİRLER, İŞ KURMA VE YÜRÜTME",
     "konu": "İş Fikri Geliştirme\n\nİşletme Yönetimi ve Yasal Sorumluluklar",
@@ -299,7 +299,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 5
   },
-  "21": {
+  "23": {
     "dersSaatiNot": "2",
     "uniteTema": "6. ÜNİTE:\nFİKRÎ VE SINAİ MÜLKİYET HAKLARI",
     "konu": "Fikrî ve Sınai Mülkiyet Hakları",
@@ -314,7 +314,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 6
   },
-  "22": {
+  "24": {
     "dersSaatiNot": "2",
     "uniteTema": "6. ÜNİTE:\nFİKRÎ VE SINAİ MÜLKİYET HAKLARI",
     "konu": "Mülkiyet Haklarının Etik ve Ekonomik Boyutu",
@@ -329,7 +329,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 6
   },
-  "23": {
+  "26": {
     "dersSaatiNot": "2",
     "uniteTema": "6. ÜNİTE:\nFİKRÎ VE SINAİ MÜLKİYET HAKLARI",
     "konu": "Ulusal ve Uluslararası Koruma Sistemleri\nPatent Bilgisi ve Veri Tabanı Kullanımı",
@@ -344,7 +344,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 6
   },
-  "24": {
+  "27": {
     "dersSaatiNot": "2",
     "uniteTema": "6. ÜNİTE:\nFİKRÎ VE SINAİ MÜLKİYET HAKLARI",
     "konu": "Fikrî ve Sınai Mülkiyet Koruma Başvurusu ve Eylem Planı",
@@ -359,7 +359,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 6
   },
-  "25": {
+  "28": {
     "dersSaatiNot": "2",
     "uniteTema": "7. ÜNİTE:\nTEKNOLOJİK GELİŞMELER VE ENDÜSTRİYEL DÖNÜŞÜM",
     "konu": "Endüstriyel Dönüşüm ve Teknolojik Dinamikler",
@@ -374,7 +374,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 7
   },
-  "26": {
+  "29": {
     "dersSaatiNot": "2",
     "uniteTema": "7. ÜNİTE:\nTEKNOLOJİK GELİŞMELER VE ENDÜSTRİYEL DÖNÜŞÜM",
     "konu": "Dijital İş Yaşamı ve İletişim Etiği\nGeleceğin Meslekleri ve Yeni Yetkinlik Alanları",
@@ -389,7 +389,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 7
   },
-  "27": {
+  "30": {
     "dersSaatiNot": "2",
     "uniteTema": "7. ÜNİTE:\nTEKNOLOJİK GELİŞMELER VE ENDÜSTRİYEL DÖNÜŞÜM",
     "konu": "Yenilikçi Üretim Teknolojileri\nYenilikçi Model Tasarımı ve Millî Teknoloji Hamlesi",
@@ -404,7 +404,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 7
   },
-  "28": {
+  "31": {
     "dersSaatiNot": "2",
     "uniteTema": "8. ÜNİTE:\nİNOVASYONLA ÖĞRENME ALIŞKANLIKLARINI DÖNÜŞTÜRME",
     "konu": "Öğrenmede Yenilikçi Yaklaşımlar",
@@ -419,7 +419,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 8
   },
-  "29": {
+  "32": {
     "dersSaatiNot": "2",
     "uniteTema": "8. ÜNİTE:\nİNOVASYONLA ÖĞRENME ALIŞKANLIKLARINI DÖNÜŞTÜRME",
     "konu": "Bireysel Yetkinlik Dönüşümü ve Öğrenme Stratejileri\nTeknoloji Destekli Öğrenme",
@@ -434,7 +434,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 8
   },
-  "30": {
+  "33": {
     "dersSaatiNot": "2",
     "uniteTema": "8. ÜNİTE:\nİNOVASYONLA ÖĞRENME ALIŞKANLIKLARINI DÖNÜŞTÜRME",
     "konu": "Öğrenmede Motivasyon ve Zaman Yönetimi Teknikleri\nÖğrenme Sürecini Tasarlama",
@@ -449,7 +449,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 8
   },
-  "31": {
+  "34": {
     "dersSaatiNot": "2",
     "uniteTema": "9. ÜNİTE:\nYEŞİL DÖNÜŞÜM, DİJİTAL DÖNÜŞÜM VE İKİZ DÖNÜŞÜM",
     "konu": "Sürdürülebilirlik",
@@ -464,7 +464,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 9
   },
-  "32": {
+  "35": {
     "dersSaatiNot": "2",
     "uniteTema": "9. ÜNİTE:\nYEŞİL DÖNÜŞÜM, DİJİTAL DÖNÜŞÜM VE İKİZ DÖNÜŞÜM",
     "konu": "Yeşil Dönüşüm\n\nDijital Dönüşüm",
@@ -479,7 +479,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 9
   },
-  "33": {
+  "36": {
     "dersSaatiNot": "OKUL TEMELLİ PLANLAMA*  (2 ders saati)",
     "uniteTema": "OKUL TEMELLİ PLANLAMA*  (2 ders saati)",
     "konu": "OKUL TEMELLİ PLANLAMA*  (2 ders saati)",
@@ -494,7 +494,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": null
   },
-  "34": {
+  "37": {
     "dersSaatiNot": "2",
     "uniteTema": "9. ÜNİTE:\nYEŞİL DÖNÜŞÜM, DİJİTAL DÖNÜŞÜM VE İKİZ DÖNÜŞÜM",
     "konu": "Dijital Dönüşüm\n\nGeleceğin Meslekleri ve İkiz Dönüşüm",
@@ -509,7 +509,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 9
   },
-  "35": {
+  "38": {
     "dersSaatiNot": "2",
     "uniteTema": "10. ÜNİTE:\nFİNANSAL OKURYAZARLIK",
     "konu": "Bireysel Finansal Yönetim\n\nGirişimcilik Finansmanı",
@@ -524,7 +524,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 10
   },
-  "36": {
+  "39": {
     "dersSaatiNot": "2",
     "uniteTema": "10. ÜNİTE:\nFİNANSAL OKURYAZARLIK",
     "konu": "İşletme Finansmanı ve Sürdürülebilirlik\nFinansal Karar Verme",
@@ -539,7 +539,7 @@ const YILLIK_PLAN_MAARIF_MG9_VERI = {
     "okulTemelliPlanlama": "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Söz konusu çalışmalar için ayrılan süre, eğitim öğretim yılı başında planlanır ve yıllık planlarda ifade edilir. Eğitim öğretim yılı başında yapılması kararlaştırılan çalışmalar; okulun, öğrencinin ve çevrenin ihtiyaçları dikkate alınarak yıl içerisinde güncellenebilir.",
     "uniteNo": 10
   },
-  "37": {
+  "40": {
     "dersSaatiNot": "SOSYAL ETKİNLİK",
     "uniteTema": "SOSYAL ETKİNLİK",
     "konu": "SOSYAL ETKİNLİK",

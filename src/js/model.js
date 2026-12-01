@@ -515,6 +515,23 @@ function normalizeState(s) {
       mg2.haftaIcerik = JSON.parse(JSON.stringify(YILLIK_PLAN_MAARIF_MG9_VERI));
     }
   }
+  // Bulunan hata: içerik dosyası haftaları 1'den 37'ye kadar SIRA numarasıyla
+  // (tatil haftaları hiç sayılmadan) anahtarlanmıştı, ama ekran/PDF/Word/Excel
+  // her zaman GERÇEK takvim hafta numarasıyla (S.akademikTakvim.haftalar[].no)
+  // arıyor. Üç tatil haftasından (1. dönem ara tatil, yarıyıl tatili, 2. dönem
+  // ara tatil) sonraki HER hafta bu yüzden bir öncekinin içeriğini gösteriyordu
+  // ve son 3 hafta (07-11/14-18/21-25 Haziran) tamamen BOŞ kalıyordu. İçerik
+  // dosyası artık gerçek takvim numarasıyla anahtarlı olarak yeniden üretildi;
+  // bir kereliğine üzerine yazıyoruz.
+  if (!s.meslekiGelisimHaftaNumaralariDuzeltildi2026) {
+    s.meslekiGelisimHaftaNumaralariDuzeltildi2026 = true;
+    const mg3 = s.yillikPlanlar.find(p =>
+      (p.ders || "").toLocaleLowerCase("tr-TR") === "mesleki gelişim atölyesi" &&
+      (p.sinif || "").toLocaleLowerCase("tr-TR") === "amp 9a" && p.sistem === "maarif");
+    if (mg3 && typeof YILLIK_PLAN_MAARIF_MG9_VERI !== "undefined") {
+      mg3.haftaIcerik = JSON.parse(JSON.stringify(YILLIK_PLAN_MAARIF_MG9_VERI));
+    }
+  }
   if (!s.normKadro || typeof s.normKadro !== "object") s.normKadro = {};
   if (!s.normKadro.ogrenciSayilari || typeof s.normKadro.ogrenciSayilari !== "object") s.normKadro.ogrenciSayilari = {};
   if (!Array.isArray(s.normKadro.koordinatorlukSatirlari)) s.normKadro.koordinatorlukSatirlari = [];
