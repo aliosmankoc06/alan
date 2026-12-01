@@ -9653,7 +9653,9 @@ function yeniOgretimYilinaGec() {
       `• ${bumpOlacak} sınıf bir üst sınıfa geçecek (örn. 10-A → 11-A). Bu sınıfların DERS ATAMALARI sıfırlanacak — yeni yılın müfredatı farklı olduğu için Ders Programı'ndan yeniden atama yapmanız gerekecek.\n` +
       `• ${mezunOlacak} sınıf (12. sınıflar) MEZUN olup aktif çalışmadan çıkacak.\n` +
       `• Öğrenci Listesi'ndeki sınıfları da otomatik güncellenecek, mezunlar listeden çıkacak.\n` +
-      `• Staj Yerleştirme'de planladığınız (eski 11. sınıf, şimdi gerçekten 12. olan) öğrenciler "Stajda Olan Öğrenciler" modülüne taşınacak; eski 12. sınıf (mezun olan) stajyer kayıtları o modülden çıkacak.\n\n` +
+      `• Staj Yerleştirme'de planladığınız (eski 11. sınıf, şimdi gerçekten 12. olan) öğrenciler "Stajda Olan Öğrenciler" modülüne taşınacak; eski 12. sınıf (mezun olan) stajyer kayıtları o modülden çıkacak.\n` +
+      `• Performans kayıtlarındaki sınıflar da aynı şekilde bir üst sınıfa taşınacak, mezun olanlar aktif listeden çıkacak.\n` +
+      `• Yıllık Plan ve Günlük Plan'a DOKUNULMAYACAK — buradaki içerik sınıfa değil o sınıf seviyesinin müfredatına ait, gelecek yıl aynı adla açacağınız yeni sınıf için olduğu gibi kalacak.\n\n` +
       `Devam edilsin mi?`,
       () => gerceklestirYeniOgretimYiliGecisi(yeniYil.trim())
     );
@@ -9715,6 +9717,17 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
   S.ogrenciListesi = S.ogrenciListesi
     .filter(o => sinifAdiGradeCikar(o.sinif) !== 12)
     .map(o => { const yeni = sinifAdiBirUstSinifaBump(o.sinif); if (yeni) o.sinif = yeni; return o; });
+
+  // Performans kayıtları: bunlar müfredat değil, o fiziksel sınıf/öğrenci
+  // grubunun takibi — Sınıflar/Öğrenci Listesi ile aynı mantıkla bir üst
+  // sınıfa taşınır, mezun olan (12.) kayıtlar aktif listeden çıkar (zaten
+  // yukarıdaki tam kopyayla Dönem Arşivi'nde saklı kalıyor). Yıllık/Günlük
+  // Plan'a KASITLI OLARAK dokunulmuyor — oradaki içerik sınıfa değil o
+  // sınıf SEVİYESİNİN müfredatına ait, gelecek yıl aynı adla açılacak yeni
+  // sınıf için olduğu gibi yeniden kullanılması gerekiyor.
+  S.performansKayitlari = S.performansKayitlari
+    .filter(k => sinifAdiGradeCikar(k.sinif) !== 12)
+    .map(k => { const yeni = sinifAdiBirUstSinifaBump(k.sinif); if (yeni) k.sinif = yeni; return k; });
 
   ensureAkademikTakvim();
   S.akademikTakvim.ogretimYili = yeniYil;
