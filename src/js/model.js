@@ -532,6 +532,41 @@ function normalizeState(s) {
       mg3.haftaIcerik = JSON.parse(JSON.stringify(YILLIK_PLAN_MAARIF_MG9_VERI));
     }
   }
+  // Teknik Resim (AMP 9A) için de gerçek Türkiye Yüzyılı Maarif Modeli
+  // (2026) yıllık planı hazır — Mesleki Gelişim Atölyesi'nde kurulan AYNI
+  // desenle: resmi Ders Bilgi Formu'nun 5 öğrenme birimi/modül süre
+  // tablosuna göre (4+5+16+7+5=37 hafta) haftalara dağıtılmış içerik,
+  // Ölçme-Değerlendirme resmi paragraftan ünite başına bölünmüş, Ders
+  // Saati resmi belgedeki "Haftalık 2 Ders Saati"ne göre düzeltilmiş
+  // (eski veride yanlışlıkla "3 SAAT" yazılıydı).
+  if (!s.teknikResimMaarifModeleGecti2026) {
+    s.teknikResimMaarifModeleGecti2026 = true;
+    const tr = s.yillikPlanlar.find(p =>
+      (p.ders || "").toLocaleLowerCase("tr-TR") === "teknik resim" &&
+      (p.sinif || "").toLocaleLowerCase("tr-TR") === "amp 9a");
+    if (tr && typeof YILLIK_PLAN_MAARIF_TR9_VERI !== "undefined") {
+      tr.sistem = "maarif";
+      tr.kaynakSayfaAdi = "";
+      tr.dersSaati = "2 SAAT";
+      tr.haftaIcerik = JSON.parse(JSON.stringify(YILLIK_PLAN_MAARIF_TR9_VERI));
+    }
+  }
+  // Temel İmalat İşlemleri (AMP 9A) — aynı desen, resmi Ders Bilgi
+  // Formu'nun 8 öğrenme birimi/modül süre tablosuna göre (1+2+8+3+2+2+9+10=37
+  // hafta) dağıtılmış içerik. Ders Saati resmi belgedeki "Haftalık 8 Ders
+  // Saati"ne göre düzeltilmiş (eski veride yanlışlıkla "6 SAAT" yazılıydı).
+  if (!s.temelImalatMaarifModeleGecti2026) {
+    s.temelImalatMaarifModeleGecti2026 = true;
+    const tii = s.yillikPlanlar.find(p =>
+      (p.ders || "").toLocaleLowerCase("tr-TR") === "temel imalat işlemleri" &&
+      (p.sinif || "").toLocaleLowerCase("tr-TR") === "amp 9a");
+    if (tii && typeof YILLIK_PLAN_MAARIF_TII9_VERI !== "undefined") {
+      tii.sistem = "maarif";
+      tii.kaynakSayfaAdi = "";
+      tii.dersSaati = "8 SAAT";
+      tii.haftaIcerik = JSON.parse(JSON.stringify(YILLIK_PLAN_MAARIF_TII9_VERI));
+    }
+  }
   if (!s.normKadro || typeof s.normKadro !== "object") s.normKadro = {};
   if (!s.normKadro.ogrenciSayilari || typeof s.normKadro.ogrenciSayilari !== "object") s.normKadro.ogrenciSayilari = {};
   if (!Array.isArray(s.normKadro.koordinatorlukSatirlari)) s.normKadro.koordinatorlukSatirlari = [];
