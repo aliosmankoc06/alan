@@ -3375,52 +3375,65 @@ function dersGunuDersProgramindan(sinif, ders) {
 function efektifDersGunu(p) {
   return dersGunuDersProgramindan(p.sinif, p.ders) || p.dersGunu || "";
 }
-function renderGunlukHaftaTablosu(p) {
-  const haftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
-  if (!haftalar.length) {
+// Eski Sistem Günlük Plan — eskiden 9-10 dar sütunlu bir tabloydu (Giriş/
+// Gelişme/Sonuç dahil 8 alan tek satıra sıkışıyordu, okunması zordu).
+// Maarif kartlarıyla AYNI görsel dil (renkli Giriş/Gelişme/Sonuç bölümleri)
+// kullanılır, tek farkla: Konu/Kazanım burada Yıllık Plan'dan canlı değil,
+// doğrudan kendi (p.haftaIcerik) alanından gelir — eski sistemde Günlük
+// Plan ayrı girilir, istenirse "Yıllıktan Kopyala" ile elle senkron edilir.
+function renderGunlukHaftaKartlariEski(p, seciliHaftaNo) {
+  const tumHaftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
+  if (!tumHaftalar.length) {
     return `<div class="card small no-print" style="text-align:center;padding:24px 16px;">
-      Önce <b>Yıllık Plan → Çalışma Yılı</b> sekmesinden haftalık ders takvimini oluşturun — bu tablo oradaki haftaları otomatik kullanacak.
+      Önce <b>Yıllık Plan → Çalışma Yılı</b> sekmesinden haftalık ders takvimini oluşturun — bu akış oradaki haftaları otomatik kullanacak.
     </div>`;
   }
-  const alanlar = [
-    ["konu", "Konu"], ["kazanim", "Kazanım"], ["giris", "Giriş"], ["gelisme", "Gelişme"],
-    ["sonuc", "Sonuç"], ["yontem", "Yöntem ve Teknikler"], ["arac", "Araç ve Gereçler"], ["olcme", "Ölçme-Değerlendirme"]
-  ];
+  if (!seciliHaftaNo) {
+    return `<div class="card small no-print" style="text-align:center;padding:24px 16px;color:var(--ink-2,#666);">
+      Yukarıdan bir hafta seçin — o haftanın günlük ders planı burada görünecek.
+    </div>`;
+  }
+  const haftalar = seciliHaftaNo === "ALL" ? tumHaftalar : tumHaftalar.filter(h => h.no === seciliHaftaNo);
   const eslesenYillik = yillikPlanEslesenBul(p);
-  // Bu tablo 9-10 sütun taşıyor (Tarih + 8 içerik alanı, + varsa no-print
-  // "Yıllıktan Kopyala" sütunu) — sütun genişlikleri tahmine bırakılırsa
-  // (table-layout:auto) yazdırmada dar bir sayfaya sığmayan sütunlar
-  // (Yöntem/Araç/Ölçme) sayfa dışına taşıp tamamen kayboluyordu. Diğer
-  // sabit genişlikli tablolarla aynı desen: table-layout:fixed + açık
-  // <colgroup> yüzdeleri (bkz. CLAUDE.md).
-  const tarihPct = eslesenYillik ? 8 : 9;
-  const kopyalaPct = eslesenYillik ? 6 : 0;
-  const kalanPct = 100 - tarihPct - kopyalaPct;
-  const perField = Math.floor(kalanPct / alanlar.length);
-  const fazla = kalanPct - perField * alanlar.length;
-  const fieldWidths = alanlar.map((_, i) => perField + (i < fazla ? 1 : 0));
-  const colgroupHtml = `<colgroup><col style="width:${tarihPct}%">${eslesenYillik ? `<col style="width:${kopyalaPct}%">` : ""}${fieldWidths.map(w => `<col style="width:${w}%">`).join("")}</colgroup>`;
-  const alan = (h, field) => {
+  const alanBlok = (h, field, label, rows, renk) => {
     const ic = p.haftaIcerik[h.no] || {};
-    return `<td><textarea class="no-print" rows="3" style="width:100%;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="updateGunlukHaftaIcerik('${p.id}',${h.no},'${field}',this.value)" onblur="save()">${escHtml(ic[field] || "")}</textarea><div class="print-only">${nlToBr(ic[field] || "")}</div></td>`;
+    const deger = ic[field] || "";
+    return `<div style="margin-bottom:8px;">
+      <div class="small no-print" style="font-weight:700;margin-bottom:2px;color:${renk};">${escHtml(label)}</div>
+      <textarea class="no-print" rows="${rows}" style="width:100%;font-family:inherit;font-size:12.5px;border:1px solid ${renk}55;background:${renk}0d;border-radius:6px;padding:6px;resize:vertical;" oninput="updateGunlukHaftaIcerik('${p.id}',${h.no},'${field}',this.value)" onblur="save()">${escHtml(deger)}</textarea>
+      <div class="print-only" style="font-size:12.5px;"><b style="color:${renk};">${escHtml(label)}:</b><br>${nlToBr(deger)}</div>
+    </div>`;
   };
-  const rows = haftalar.map(h => {
+  const parcalar = haftalar.map(h => {
     if (h.tatilMi) {
-      return `<tr>
-        <td style="white-space:nowrap;">${escHtml(h.tarihAraligi)}</td>
-        <td colspan="${alanlar.length + (eslesenYillik ? 1 : 0)}" style="text-align:center;font-weight:600;background:var(--panel-2);">${escHtml(h.tatilAdi || "TATİL")}</td>
-      </tr>`;
+      return `<div class="card print-no-break small" style="text-align:center;font-weight:600;background:var(--panel-2);padding:8px;margin-bottom:10px;">${escHtml(h.tarihAraligi)} — ${escHtml(h.tatilAdi || "TATİL")}</div>`;
     }
-    return `<tr>
-      <td style="white-space:nowrap;">${escHtml(h.tarihAraligi)}</td>
-      ${eslesenYillik ? `<td class="no-print" style="white-space:nowrap;"><button class="btn" style="font-size:10.5px;padding:3px 6px;" title="Konu/Kazanım/Yöntem/Araç/Ölçme'yi Yıllık Plan'ın bu haftasından kopyala" onclick="gunlukHaftayiYilliktanKopyala('${p.id}',${h.no})">↺ Yıllıktan Kopyala</button></td>` : ""}
-      ${alanlar.map(([field]) => alan(h, field)).join("")}
-    </tr>`;
-  }).join("");
-  return `<div class="card" style="overflow-x:auto;">
-    <table class="gunluk-eski-tablo" style="width:100%;">${colgroupHtml}<thead><tr><th>Tarih</th>${eslesenYillik ? "<th></th>" : ""}${alanlar.map(([, label]) => `<th>${label}</th>`).join("")}</tr></thead>
-    <tbody>${rows}</tbody></table>
-  </div>`;
+    const ic = p.haftaIcerik[h.no] || {};
+    return `
+    <div class="card print-no-break" style="margin-bottom:12px;">
+      <div class="small" style="border-bottom:1px solid var(--border,#ddd);padding-bottom:6px;margin-bottom:8px;">
+        ${eslesenYillik ? `<button class="btn no-print" style="float:right;font-size:10.5px;padding:3px 6px;" title="Konu/Kazanım/Yöntem/Araç/Ölçme'yi Yıllık Plan'ın bu haftasından kopyala" onclick="gunlukHaftayiYilliktanKopyala('${p.id}',${h.no})">↺ Yıllıktan Kopyala</button>` : ""}
+        <b>${escHtml(h.tarihAraligi)}</b>
+      </div>
+      ${alanBlok(h, "konu", "Konu", 2, "#0a7a3d")}
+      ${alanBlok(h, "kazanim", "Kazanım", 3, "#0a7a3d")}
+      <table style="width:100%;table-layout:fixed;border:none;border-collapse:separate;border-spacing:8px 0;margin-bottom:0;"><colgroup><col style="width:33.33%"><col style="width:33.33%"><col style="width:33.34%"></colgroup>
+        <tr>
+          <td style="border:none;padding:0;vertical-align:top;">${alanBlok(h, "giris", "Derse Giriş (Hatırlatma + Güdüleme)", 5, "#8a5a00")}</td>
+          <td style="border:none;padding:0;vertical-align:top;">${alanBlok(h, "gelisme", "Dersin İşlenişi (Uygulama)", 5, "#1d4ed8")}</td>
+          <td style="border:none;padding:0;vertical-align:top;">${alanBlok(h, "sonuc", "Dersin Sonu (Pekiştirme)", 5, "#7c1d6f")}</td>
+        </tr>
+      </table>
+      <table style="width:100%;table-layout:fixed;border:none;border-collapse:separate;border-spacing:8px 0;margin-bottom:0;"><colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup>
+        <tr>
+          <td style="border:none;padding:0;vertical-align:top;">${alanBlok(h, "yontem", "Yöntem ve Teknikler", 2, "#555")}</td>
+          <td style="border:none;padding:0;vertical-align:top;">${alanBlok(h, "arac", "Araç ve Gereçler", 2, "#555")}</td>
+          <td style="border:none;padding:0;vertical-align:top;">${alanBlok(h, "olcme", "Ölçme-Değerlendirme", 2, "#555")}</td>
+        </tr>
+      </table>
+    </div>`;
+  });
+  return parcalar.join("");
 }
 function renderGunlukPlanTable(p) {
   // Ders Günü artık zorunlu değil — Tarih sütunu (Yıllık Plan'daki gibi)
@@ -3447,7 +3460,8 @@ function renderGunlukPlanTable(p) {
   <div class="print-only" style="margin-bottom:10px;">
     <b>Ders:</b> ${escHtml(p.ders)} · <b>Alan/Dal:</b> ${escHtml(p.alanDal || "-")} · <b>Sınıf:</b> ${escHtml(p.sinif)} · <b>Öğretmen:</b> ${escHtml(p.ogretmen || "-")} · <b>Ders Saati:</b> ${escHtml(p.dersSaati || "-")} · <b>Ders Günü:</b> ${escHtml(dersGunu || "-")}
   </div>
-  ${renderGunlukHaftaTablosu(p)}
+  ${renderGunlukHaftaSecici(p.id, (S.akademikTakvim && S.akademikTakvim.haftalar) || [], gunlukSeciliHaftalar[p.id])}
+  ${renderGunlukHaftaKartlariEski(p, gunlukSeciliHaftalar[p.id])}
   ${renderGunlukImzaBlogu(p.ogretmen)}`;
 }
 // Yazdırılan/indirilen içerikte display:flex kullanılmaz (Word'ün eski HTML
@@ -3470,6 +3484,36 @@ function renderGunlukImzaBlogu(ogretmenAdi) {
     </tr></table>
   </div>`;
 }
+/* ---- Günlük Plan: hafta seçici ----
+   37-40 haftanın tamamını art arda kart kart göstermek (eskiden böyleydi)
+   ekranı gereksiz kalabalık ediyor ve sürekli kaydırma gerektiriyordu —
+   kullanıcı talebi: "bütün günlük planların çıkmasına gerek yok, hangi
+   haftanın günlük planını istediğimi seçeyim, sadece o açılsın". Seçim
+   plan kaydı bazında tutulur (bir derste seçili hafta, başka derse
+   geçilince sıfırlanmaz ama her ders kendi seçimini hatırlar); "Tüm
+   Haftalar" seçeneği tam yıllık bir çıktı/yazdırma gerektiğinde eski
+   davranışı (hepsi tek dokümanda) geri getirir. */
+let gunlukSeciliHaftalar = {};
+function setGunlukSeciliHafta(planId, deger) {
+  gunlukSeciliHaftalar[planId] = deger === "ALL" ? "ALL" : (deger ? Number(deger) : null);
+  renderMain();
+}
+function renderGunlukHaftaSecici(planId, haftalar, secili) {
+  const secenekler = haftalar.filter(h => !h.tatilMi).map(h =>
+    `<option value="${h.no}" ${secili === h.no ? "selected" : ""}>${escHtml(h.tarihAraligi)}</option>`
+  ).join("");
+  return `<div class="card no-print" style="margin-bottom:12px;">
+    <div class="row small" style="flex-wrap:wrap;gap:10px;align-items:center;">
+      <b>Hafta:</b>
+      <select onchange="setGunlukSeciliHafta('${planId}',this.value)" style="min-width:200px;">
+        <option value="" ${!secili ? "selected" : ""}>— Hafta seçin —</option>
+        <option value="ALL" ${secili === "ALL" ? "selected" : ""}>Tüm Haftalar (tam yıl çıktısı)</option>
+        ${secenekler}
+      </select>
+      ${!secili ? `<span style="color:var(--ink-2,#666);">Bir hafta seçince sadece o haftanın günlük planı görünür/yazdırılır.</span>` : ""}
+    </div>
+  </div>`;
+}
 /* ---- Günlük Plan: Maarif Model ----
    İçerik AYRI girilmez — eşleşen Yıllık Plan'ın (aynı ders+sınıf) haftalık
    içeriğinden CANLI okunur ve yazılır (tek kaynak: Yıllık Plan, bkz.
@@ -3486,17 +3530,23 @@ function renderGunlukImzaBlogu(ogretmenAdi) {
    NOT: Kartlar içinde display:flex/grid KULLANILMAZ (Word uyumluluğu,
    bkz. CLAUDE.md) — yan yana gereken hiçbir şey yok, her alan kendi
    satırında dikey akar. */
-function renderGunlukHaftaKartlariMaarif(gp, yp) {
-  const haftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
-  if (!haftalar.length) {
+function renderGunlukHaftaKartlariMaarif(gp, yp, seciliHaftaNo) {
+  const tumHaftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
+  if (!tumHaftalar.length) {
     return `<div class="card small no-print" style="text-align:center;padding:24px 16px;">
       Önce <b>Yıllık Plan → Çalışma Yılı</b> sekmesinden haftalık ders takvimini oluşturun — bu akış oradaki haftaları otomatik kullanacak.
     </div>`;
   }
-  const ekler = maarifUniteEkleriniHesapla(yp, haftalar);
+  if (!seciliHaftaNo) {
+    return `<div class="card small no-print" style="text-align:center;padding:24px 16px;color:var(--ink-2,#666);">
+      Yukarıdan bir hafta seçin — o haftanın günlük ders planı burada görünecek.
+    </div>`;
+  }
+  const haftalar = seciliHaftaNo === "ALL" ? tumHaftalar : tumHaftalar.filter(h => h.no === seciliHaftaNo);
+  const ekler = maarifUniteEkleriniHesapla(yp, tumHaftalar);
   const ekNoByUniteNo = new Map(ekler.map((ek, i) => [ek.uniteNo, i + 1]));
   const sonHaftaNoByUniteNo = new Map();
-  haftalar.forEach(h => {
+  tumHaftalar.forEach(h => {
     if (h.tatilMi) return;
     const ic = yp.haftaIcerik[h.no] || {};
     if (ic.uniteNo != null) sonHaftaNoByUniteNo.set(ic.uniteNo, h.no);
@@ -3616,7 +3666,8 @@ function renderGunlukPlanTableMaarif(p) {
   <div class="print-only" style="margin-bottom:10px;">
     <b>Ders:</b> ${escHtml(p.ders)} · <b>Alan/Dal:</b> ${escHtml(p.alanDal || "-")} · <b>Sınıf:</b> ${escHtml(p.sinif)} · <b>Öğretmen:</b> ${escHtml(p.ogretmen || "-")} · <b>Ders Saati:</b> ${escHtml(p.dersSaati || "-")} · <b>Ders Günü:</b> ${escHtml(dersGunu || "-")}
   </div>
-  ${renderGunlukHaftaKartlariMaarif(p, yp)}
+  ${renderGunlukHaftaSecici(p.id, (S.akademikTakvim && S.akademikTakvim.haftalar) || [], gunlukSeciliHaftalar[p.id])}
+  ${renderGunlukHaftaKartlariMaarif(p, yp, gunlukSeciliHaftalar[p.id])}
   ${renderGunlukImzaBlogu(p.ogretmen)}`;
 }
 /* Yıllık/Günlük Plan'ın "sinif" alanı serbest metin (ör. "AMP 10-A") — bu
