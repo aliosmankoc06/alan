@@ -3197,10 +3197,7 @@ function extractGunlukPlanForExcel(p) {
     const haftalar = (Array.isArray(t.haftalar) ? t.haftalar : []).map(h => {
       if (h.tatilMi) return { tatilMi: true, tatilAdi: h.tatilAdi || "TATİL", tarihAraligi: h.tarihAraligi || "" };
       const ic = (yp && yp.haftaIcerik[h.no]) || {};
-      // Yıllık Plan'ın "tarih aralığı"ndan farklı olarak Günlük Plan burada
-      // Ders Günü'ne göre hesaplanan TEK bir günü gösterir (bkz.
-      // renderGunlukHaftaTablosuMaarif'teki aynı gunlukTarihHesapla çağrısı).
-      const maarif = { tatilMi: false, uniteNo: ic.uniteNo != null ? ic.uniteNo : null, tarih: gunlukTarihHesapla(h.pazartesi, meta.dersGunu) };
+      const maarif = { tatilMi: false, uniteNo: ic.uniteNo != null ? ic.uniteNo : null, tarihAraligi: h.tarihAraligi || "" };
       MAARIF_YILLIK_ALANLAR.forEach(([field]) => { maarif[field] = ic[field] || ""; });
       return maarif;
     });
@@ -3227,7 +3224,11 @@ async function indirGunlukPlanExcel(dosyaAdi) {
   if (!belge) { alert("Excel olarak indirme için bu özellik yüklenemedi — internet bağlantını kontrol et."); return; }
   const p = S.gunlukPlanlar.find(x => x.id === activePlanEntryId.gunluk);
   if (!p) { alert("Önce bir ders seçin."); return; }
-  if (!efektifDersGunu(p)) { alert("Önce 'Bilgileri Düzenle' ile bu dersin haftada hangi gün işlendiğini seçin (ya da Ders Programı'na işleyin)."); return; }
+  // Maarif Model Excel'i (sıfırdan üretilen) artık Ders Günü'ne ihtiyaç
+  // duymuyor — Tarih sütunu hafta aralığını gösteriyor. Eski sistemin
+  // şablon tabanlı Excel'inde ise Tarih hâlâ orijinal dosyanın kendi
+  // formülüyle (Ders Günü'ne göre) hesaplanıyor, o yüzden orada zorunlu.
+  if (p.sistem !== "maarif" && !efektifDersGunu(p)) { alert("Önce 'Bilgileri Düzenle' ile bu dersin haftada hangi gün işlendiğini seçin (ya da Ders Programı'na işleyin)."); return; }
   const payload = extractGunlukPlanForExcel(p);
   try {
     const path = await belge.exportGunlukPlanExcel(guvenliDosyaAdi(dosyaAdi) + ".xlsx", payload);
@@ -3242,17 +3243,6 @@ const GUNLUK_GUNLER_SIRASI = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "
 function gunlukDersGunuSecici(id, secili, onchange) {
   return `<select id="${id}" ${onchange ? `onchange="${onchange}"` : ""}><option value="">Seçin</option>${GUNLUK_GUNLER_SIRASI.map(g =>
     `<option value="${g}" ${g === secili ? "selected" : ""}>${g}</option>`).join("")}</select>`;
-}
-// Bir haftanın Pazartesi'sinden, seçilen ders gününe karşılık gelen tarihi
-// hesaplar — orijinal dosyadaki =TAKVİM!$B$xx+(MATCH(dersGunu,...)-1)
-// formülüyle birebir aynı mantık.
-function gunlukTarihHesapla(pazartesiStr, dersGunu) {
-  const pzt = parseTrTarih(pazartesiStr);
-  const idx = GUNLUK_GUNLER_SIRASI.indexOf(dersGunu);
-  if (!pzt || idx < 0) return "";
-  const d = new Date(pzt);
-  d.setDate(d.getDate() + idx);
-  return formatTrTarih(d) + " (" + dersGunu + ")";
 }
 // Ders Günü artık mümkünse elle seçilmiyor — Ders Programı'nda (S.schedule)
 // aynı sınıf+ders eşleşmesi bulunursa oradaki gün otomatik kullanılır, o
@@ -3302,7 +3292,7 @@ function renderGunlukHaftaTablosu(p) {
       </tr>`;
     }
     return `<tr>
-      <td style="white-space:nowrap;">${escHtml(gunlukTarihHesapla(h.pazartesi, efektifDersGunu(p)))}</td>
+      <td style="white-space:nowrap;">${escHtml(h.tarihAraligi)}</td>
       ${eslesenYillik ? `<td class="no-print" style="white-space:nowrap;"><button class="btn" style="font-size:10.5px;padding:3px 6px;" title="Konu/Kazanım/Yöntem/Araç/Ölçme'yi Yıllık Plan'ın bu haftasından kopyala" onclick="gunlukHaftayiYilliktanKopyala('${p.id}',${h.no})">↺ Yıllıktan Kopyala</button></td>` : ""}
       ${alanlar.map(([field]) => alan(h, field)).join("")}
     </tr>`;
@@ -3313,18 +3303,12 @@ function renderGunlukHaftaTablosu(p) {
   </div>`;
 }
 function renderGunlukPlanTable(p) {
+  // Ders Günü artık zorunlu değil — Tarih sütunu (Yıllık Plan'daki gibi)
+  // haftanın tarih aralığını gösteriyor, Ders Programı'na işlenmemiş ya da
+  // elle seçilmemiş bir ders de Günlük Plan'ı kullanabilsin diye. Ders
+  // Günü burada sadece bilgi amaçlı, isteğe bağlı bir not.
   const otomatikGun = dersGunuDersProgramindan(p.sinif, p.ders);
   const dersGunu = otomatikGun || p.dersGunu || "";
-  if (!dersGunu) {
-    return `<div class="card no-print">
-      <div class="row small" style="flex-wrap:wrap;gap:14px;align-items:center;">
-        <span><b>Ders:</b> ${escHtml(p.ders)}</span>
-        <span><b>Sınıf:</b> ${escHtml(p.sinif)}</span>
-        <button class="btn" onclick="editPlanEntryMeta('gunluk','${p.id}')">Bilgileri Düzenle</button>
-      </div>
-      <p class="small" style="margin-top:10px;">Bu ders Ders Programı'nda henüz yerleşmemiş. Ya Ders Programı'na işleyin, ya da "Bilgileri Düzenle" ile haftada hangi gün işlendiğini elle seçin — tarihler ondan sonra otomatik hesaplanacak.</p>
-    </div>`;
-  }
   const dersGunuHtml = otomatikGun
     ? escHtml(otomatikGun)
     : gunlukDersGunuSecici("gp-dersgunu-" + p.id, p.dersGunu, `setGunlukDersGunu('${jsq(p.id)}',this.value)`);
@@ -3382,7 +3366,6 @@ function renderGunlukHaftaTablosuMaarif(gp, yp) {
   }
   const ekler = maarifUniteEkleriniHesapla(yp, haftalar);
   const ekNoByUniteNo = new Map(ekler.map((ek, i) => [ek.uniteNo, i + 1]));
-  const dersGunu = efektifDersGunu(gp);
   const alan = (h, field) => {
     const ic = yp.haftaIcerik[h.no] || {};
     const deger = ic[field] || "";
@@ -3397,7 +3380,7 @@ function renderGunlukHaftaTablosuMaarif(gp, yp) {
       </tr>`;
     }
     return `<tr>
-      <td style="white-space:nowrap;">${escHtml(dersGunu ? gunlukTarihHesapla(h.pazartesi, dersGunu) : h.tarihAraligi)}</td>
+      <td style="white-space:nowrap;">${escHtml(h.tarihAraligi)}</td>
       ${MAARIF_YILLIK_ALANLAR.map(([field]) => alan(h, field)).join("")}
     </tr>`;
   }).join("");
@@ -3418,18 +3401,12 @@ function renderGunlukPlanTableMaarif(p) {
       <p class="small" style="margin-top:10px;">Bu ders Maarif Model olarak işaretli ama aynı ders+sınıfla eşleşen bir Maarif Model Yıllık Plan bulunamadı — önce Yıllık Plan'da bu ders ve sınıfı Maarif Model olarak oluşturun.</p>
     </div>`;
   }
+  // Ders Günü artık zorunlu değil — Tarih sütunu (Yıllık Plan'daki gibi)
+  // haftanın tarih aralığını gösteriyor, Ders Programı'na işlenmemiş ya da
+  // elle seçilmemiş bir ders de Günlük Plan'ı kullanabilsin diye. Ders
+  // Günü burada sadece bilgi amaçlı, isteğe bağlı bir not.
   const otomatikGun = dersGunuDersProgramindan(p.sinif, p.ders);
   const dersGunu = otomatikGun || p.dersGunu || "";
-  if (!dersGunu) {
-    return `<div class="card no-print">
-      <div class="row small" style="flex-wrap:wrap;gap:14px;align-items:center;">
-        <span><b>Ders:</b> ${escHtml(p.ders)}</span>
-        <span><b>Sınıf:</b> ${escHtml(p.sinif)}</span>
-        <button class="btn" onclick="editPlanEntryMeta('gunluk','${p.id}')">Bilgileri Düzenle</button>
-      </div>
-      <p class="small" style="margin-top:10px;">Bu ders Ders Programı'nda henüz yerleşmemiş. Ya Ders Programı'na işleyin, ya da "Bilgileri Düzenle" ile haftada hangi gün işlendiğini elle seçin — tarihler ondan sonra otomatik hesaplanacak.</p>
-    </div>`;
-  }
   const dersGunuHtml = otomatikGun
     ? escHtml(otomatikGun)
     : gunlukDersGunuSecici("gp-dersgunu-" + p.id, p.dersGunu, `setGunlukDersGunu('${jsq(p.id)}',this.value)`);

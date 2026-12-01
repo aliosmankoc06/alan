@@ -463,7 +463,7 @@ async function webExportGunlukPlanMaarifExcel(defaultName, payload) {
       mergeRow(r, 2, NCOLS);
       cell(r, 2, h.tatilAdi || "TATİL", { alignment: { horizontal: "center", vertical: "middle" } });
     } else {
-      cell(r, 1, h.tarih || "");
+      cell(r, 1, h.tarihAraligi || "");
       MAARIF_ALANLAR.forEach(([field], i) => {
         let val = h[field] || "";
         if (field === "uniteTema" && h.uniteNo != null && ekNoByUniteNo.has(h.uniteNo)) val += ` (EK ${ekNoByUniteNo.get(h.uniteNo)})`;
