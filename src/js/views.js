@@ -3511,25 +3511,66 @@ function renderGunlukHaftaKartlariMaarif(gp, yp) {
       <div class="print-only" style="${stil}"><b class="no-print">${escHtml(label)}:</b> ${nlToBr(deger)}</div>
     </div>`;
   };
+  // Dersin fiilen NASIL işleneceğine dair kişisel/uygulamalı kısım — Yıllık
+  // Plan'ın resmi/stratejik alanlarından (Konu, Öğrenme Çıktıları vb.) FARKLI
+  // bir veri kaynağından (gp.haftaIcerik, updateGunlukHaftaIcerik ile)
+  // okunur/yazılır; Yıllık Plan'daki metni tekrar etmenin öğretmene hiçbir
+  // katkısı olmadığı belirtildi (kullanıcı talebi) — bu yüzden ayrı,
+  // kendi başına dolu bir alan.
+  const gunlukAlanBlok = (h, field, label, rows, renk) => {
+    const gic = gp.haftaIcerik[h.no] || {};
+    const deger = gic[field] || "";
+    return `<div style="margin-bottom:8px;">
+      <div class="small no-print" style="font-weight:700;margin-bottom:2px;color:${renk};">${escHtml(label)}</div>
+      <textarea class="no-print" rows="${rows}" style="width:100%;font-family:inherit;font-size:12.5px;border:1px solid ${renk}55;background:${renk}0d;border-radius:6px;padding:6px;resize:vertical;" oninput="updateGunlukHaftaIcerik('${gp.id}',${h.no},'${field}',this.value)" onblur="save()">${escHtml(deger)}</textarea>
+      <div class="print-only" style="font-size:12.5px;"><b style="color:${renk};">${escHtml(label)}:</b><br>${nlToBr(deger)}</div>
+    </div>`;
+  };
   const parcalar = haftalar.map(h => {
     if (h.tatilMi) {
       return `<div class="card print-no-break small" style="text-align:center;font-weight:600;background:var(--panel-2);padding:8px;margin-bottom:10px;">${escHtml(h.tarihAraligi)} — ${escHtml(h.tatilAdi || "TATİL")}</div>`;
     }
     const ic = yp.haftaIcerik[h.no] || {};
+    const gic = gp.haftaIcerik[h.no] || {};
     const ekNo = (ic.uniteNo != null && ekNoByUniteNo.has(ic.uniteNo)) ? ekNoByUniteNo.get(ic.uniteNo) : null;
     let kart = `
     <div class="card print-no-break" style="margin-bottom:12px;">
       <div class="small" style="border-bottom:1px solid var(--border,#ddd);padding-bottom:6px;margin-bottom:8px;">
         <b>${escHtml(h.tarihAraligi)}</b> · Ders Saati: ${escHtml(ic.dersSaatiNot || "-")}${ekNo ? ` · <b>EK ${ekNo}</b>` : ""}
       </div>
-      <div class="small" style="color:var(--ink-2,#666);margin-bottom:2px;">${escHtml((ic.uniteTema || "").replace(/\n/g, " "))}</div>
-      ${alanBlok(h, "konu", "Konu", 2, { vurgulu: true })}
-      ${alanBlok(h, "ogrenmeCiktilari", "Öğrenme Çıktıları", 3)}
-      ${alanBlok(h, "surecBilesenleri", "Süreç Bileşenleri (Dersin İşlenişi)", 4)}
-      ${alanBlok(h, "sdb", "Sosyal-Duygusal Öğrenme Becerileri", 2)}
-      ${alanBlok(h, "degerler", "Değerler", 2)}
-      ${alanBlok(h, "okuryazarlik", "Okuryazarlık Becerileri", 2)}
-      ${alanBlok(h, "belirliGunHafta", "Belirli Gün ve Haftalar", 1)}
+      <div class="small" style="color:var(--ink-2,#666);margin-bottom:2px;">${escHtml((ic.uniteTema || "").replace(/\n/g, " "))} — <b>${escHtml(ic.konu || "")}</b></div>
+      ${gunlukAlanBlok(h, "kazanim", "Bu Derste Hedeflenen", 2, "#0a7a3d")}
+      <table style="width:100%;table-layout:fixed;border:none;border-collapse:separate;border-spacing:8px 0;margin-bottom:0;"><colgroup><col style="width:33.33%"><col style="width:33.33%"><col style="width:33.34%"></colgroup>
+        <tr>
+          <td style="border:none;padding:0;vertical-align:top;">${gunlukAlanBlok(h, "giris", "Derse Giriş (Hatırlatma + Güdüleme)", 5, "#8a5a00")}</td>
+          <td style="border:none;padding:0;vertical-align:top;">${gunlukAlanBlok(h, "gelisme", "Dersin İşlenişi (Uygulama)", 5, "#1d4ed8")}</td>
+          <td style="border:none;padding:0;vertical-align:top;">${gunlukAlanBlok(h, "sonuc", "Dersin Sonu (Pekiştirme)", 5, "#7c1d6f")}</td>
+        </tr>
+      </table>
+      <table style="width:100%;table-layout:fixed;border:none;border-collapse:separate;border-spacing:8px 0;margin-bottom:8px;"><colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup>
+        <tr>
+          <td style="border:none;padding:0;vertical-align:top;">${gunlukAlanBlok(h, "yontem", "Yöntem ve Teknikler", 2, "#555")}</td>
+          <td style="border:none;padding:0;vertical-align:top;">${gunlukAlanBlok(h, "arac", "Araç ve Gereçler", 2, "#555")}</td>
+          <td style="border:none;padding:0;vertical-align:top;">${gunlukAlanBlok(h, "olcme", "Bugünkü Kontrol / Değerlendirme", 2, "#555")}</td>
+        </tr>
+      </table>
+      <details class="no-print" style="margin-top:4px;">
+        <summary class="small" style="cursor:pointer;color:var(--ink-2,#666);">Yıllık Plan referansı (Öğrenme Çıktıları, Süreç Bileşenleri, SDB, Değerler, Okuryazarlık, Belirli Gün)</summary>
+        <div style="margin-top:8px;">
+          ${alanBlok(h, "ogrenmeCiktilari", "Öğrenme Çıktıları", 3)}
+          ${alanBlok(h, "surecBilesenleri", "Süreç Bileşenleri", 4)}
+          ${alanBlok(h, "sdb", "Sosyal-Duygusal Öğrenme Becerileri", 2)}
+          ${alanBlok(h, "degerler", "Değerler", 2)}
+          ${alanBlok(h, "okuryazarlik", "Okuryazarlık Becerileri", 2)}
+          ${alanBlok(h, "belirliGunHafta", "Belirli Gün ve Haftalar", 1)}
+        </div>
+      </details>
+      <div class="print-only" style="font-size:11px;color:#555;margin-top:4px;">
+        <b>Öğrenme Çıktıları:</b> ${nlToBr(ic.ogrenmeCiktilari || "")}<br>
+        <b>Süreç Bileşenleri:</b> ${nlToBr(ic.surecBilesenleri || "")}<br>
+        <b>SDB:</b> ${nlToBr(ic.sdb || "")} · <b>Değerler:</b> ${nlToBr(ic.degerler || "")} · <b>Okuryazarlık:</b> ${nlToBr(ic.okuryazarlik || "")}
+        ${ic.belirliGunHafta ? `<br><b>Belirli Gün ve Haftalar:</b> ${nlToBr(ic.belirliGunHafta)}` : ""}
+      </div>
     </div>`;
     const ekBurada = ic.uniteNo != null && sonHaftaNoByUniteNo.get(ic.uniteNo) === h.no
       ? ekler.find(ek => ek.uniteNo === ic.uniteNo) : null;
