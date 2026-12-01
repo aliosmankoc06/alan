@@ -708,6 +708,11 @@ function webBuildWordHtml(innerHtml, landscape) {
      koca bir sayfa). */
   .maarif-yillik-tablo { table-layout: fixed; font-size: 7.5pt; }
   .maarif-yillik-tablo td, .maarif-yillik-tablo th { padding: 2pt 3pt; }
+  /* Eski Sistem Günlük Plan tablosu da (9-10 sütun) aynı nedenle sabit
+     düzen gerektiriyor — yoksa Word'de sondaki sütunlar (Yöntem/Araç/
+     Ölçme-Değerlendirme) sayfa dışına taşar. */
+  .gunluk-eski-tablo { table-layout: fixed; font-size: 7.5pt; }
+  .gunluk-eski-tablo td, .gunluk-eski-tablo th { padding: 2pt 3pt; }
   .maarif-meta-tablo { table-layout: fixed; }
   input, textarea, select, button { display: none; }
 </style>

@@ -379,6 +379,16 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      font bunu neredeyse hep önlüyor, ama garanti olsun diye satır
      içindeki metin kutusu da aşırı uzamasın diye sıkıştırıldı. */
   .maarif-yillik-tablo .print-only{margin:0;}
+  /* Eski Sistem Günlük Plan tablosu 9-10 sütun taşıyor (Tarih + 8 içerik
+     alanı, + varsa no-print "Yıllıktan Kopyala" sütunu) — aynı nedenle
+     (bkz. .maarif-yillik-tablo yukarıda) table-layout:fixed şart, yoksa
+     Yöntem/Araç/Ölçme-Değerlendirme gibi sondaki sütunlar sayfa dışına
+     taşıp yazdırmada tamamen kayboluyordu. Genişlikler views.js'teki
+     <colgroup> ile açıkça veriliyor. */
+  .gunluk-eski-tablo{table-layout:fixed;font-size:7.5px;line-height:1.25;}
+  .gunluk-eski-tablo td,.gunluk-eski-tablo th{overflow-wrap:break-word;word-break:break-word;padding:2px 3px;}
+  .gunluk-eski-tablo th{font-size:7.5px;}
+  .gunluk-eski-tablo .print-only{margin:0;}
   a[href]:after{content:"";}
   .print-page-break{page-break-before:always;}
   .sched-print-page{min-height:182mm;display:flex;flex-direction:column;justify-content:center;}

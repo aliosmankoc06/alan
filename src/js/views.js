@@ -3280,6 +3280,19 @@ function renderGunlukHaftaTablosu(p) {
     ["sonuc", "Sonuç"], ["yontem", "Yöntem ve Teknikler"], ["arac", "Araç ve Gereçler"], ["olcme", "Ölçme-Değerlendirme"]
   ];
   const eslesenYillik = yillikPlanEslesenBul(p);
+  // Bu tablo 9-10 sütun taşıyor (Tarih + 8 içerik alanı, + varsa no-print
+  // "Yıllıktan Kopyala" sütunu) — sütun genişlikleri tahmine bırakılırsa
+  // (table-layout:auto) yazdırmada dar bir sayfaya sığmayan sütunlar
+  // (Yöntem/Araç/Ölçme) sayfa dışına taşıp tamamen kayboluyordu. Diğer
+  // sabit genişlikli tablolarla aynı desen: table-layout:fixed + açık
+  // <colgroup> yüzdeleri (bkz. CLAUDE.md).
+  const tarihPct = eslesenYillik ? 8 : 9;
+  const kopyalaPct = eslesenYillik ? 6 : 0;
+  const kalanPct = 100 - tarihPct - kopyalaPct;
+  const perField = Math.floor(kalanPct / alanlar.length);
+  const fazla = kalanPct - perField * alanlar.length;
+  const fieldWidths = alanlar.map((_, i) => perField + (i < fazla ? 1 : 0));
+  const colgroupHtml = `<colgroup><col style="width:${tarihPct}%">${eslesenYillik ? `<col style="width:${kopyalaPct}%">` : ""}${fieldWidths.map(w => `<col style="width:${w}%">`).join("")}</colgroup>`;
   const alan = (h, field) => {
     const ic = p.haftaIcerik[h.no] || {};
     return `<td><textarea class="no-print" rows="3" style="width:100%;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="updateGunlukHaftaIcerik('${p.id}',${h.no},'${field}',this.value)" onblur="save()">${escHtml(ic[field] || "")}</textarea><div class="print-only">${nlToBr(ic[field] || "")}</div></td>`;
@@ -3298,7 +3311,7 @@ function renderGunlukHaftaTablosu(p) {
     </tr>`;
   }).join("");
   return `<div class="card" style="overflow-x:auto;">
-    <table style="width:100%;"><thead><tr><th style="width:110px;">Tarih</th>${eslesenYillik ? "<th></th>" : ""}${alanlar.map(([, label]) => `<th>${label}</th>`).join("")}</tr></thead>
+    <table class="gunluk-eski-tablo" style="width:100%;">${colgroupHtml}<thead><tr><th>Tarih</th>${eslesenYillik ? "<th></th>" : ""}${alanlar.map(([, label]) => `<th>${label}</th>`).join("")}</tr></thead>
     <tbody>${rows}</tbody></table>
   </div>`;
 }
@@ -3536,7 +3549,7 @@ function viewPlanModule() {
   <div class="card no-print">
     <h2>${title}</h2>
     <p class="small">${aciklama}</p>
-    ${activeEntry ? `<div class="row no-print" style="margin-top:8px;"><button class="btn danger" onclick="deletePlanEntry('${kind}','${activeEntry.id}')">Bu Planı Sil</button></div>${belgeAracCubugu(dosyaAdi, activeEntry.sistem === "maarif", "indirGunlukPlanExcel")}` : ""}
+    ${activeEntry ? `<div class="row no-print" style="margin-top:8px;"><button class="btn danger" onclick="deletePlanEntry('${kind}','${activeEntry.id}')">Bu Planı Sil</button></div>${belgeAracCubugu(dosyaAdi, true, "indirGunlukPlanExcel")}` : ""}
   </div>
   ${listHtml}
   <div class="print-area">
