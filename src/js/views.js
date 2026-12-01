@@ -2321,10 +2321,11 @@ function renderOnemliGunlerTablosu(onemliGunler) {
   const colgroup = `<colgroup><col style="width:62%"><col style="width:38%"></colgroup>`;
   const satir = (etiketler, degerler) => etiketler.map((etiket, i) => `<tr><td>${escHtml(etiket)}</td><td>${escHtml(degerler[i] || '-')}</td></tr>`).join("");
   return `
-  <div class="grid2 print-no-break" style="margin-top:10px;">
-    <table style="table-layout:fixed;">${colgroup}<thead><tr><th colspan="2">1. DÖNEM ÖNEMLİ GÜN VE HAFTALAR</th></tr></thead><tbody>${satir(ONEMLI_GUNLER_D1_ETIKETLERI, og.d1 || [])}</tbody></table>
-    <table style="table-layout:fixed;">${colgroup}<thead><tr><th colspan="2">2. DÖNEM ÖNEMLİ GÜN VE HAFTALAR</th></tr></thead><tbody>${satir(ONEMLI_GUNLER_D2_ETIKETLERI, og.d2 || [])}</tbody></table>
-  </div>`;
+  <table class="print-no-break" style="table-layout:fixed;width:100%;border:none;margin-top:10px;"><colgroup><col style="width:50%"><col style="width:2%"><col style="width:48%"></colgroup><tr>
+    <td style="border:none;padding:0;vertical-align:top;"><table style="table-layout:fixed;">${colgroup}<thead><tr><th colspan="2">1. DÖNEM ÖNEMLİ GÜN VE HAFTALAR</th></tr></thead><tbody>${satir(ONEMLI_GUNLER_D1_ETIKETLERI, og.d1 || [])}</tbody></table></td>
+    <td style="border:none;padding:0;"></td>
+    <td style="border:none;padding:0;vertical-align:top;"><table style="table-layout:fixed;">${colgroup}<thead><tr><th colspan="2">2. DÖNEM ÖNEMLİ GÜN VE HAFTALAR</th></tr></thead><tbody>${satir(ONEMLI_GUNLER_D2_ETIKETLERI, og.d2 || [])}</tbody></table></td>
+  </tr></table>`;
 }
 // Haftalık plan tablosu artık S.akademikTakvim.haftalar'ı (Çalışma Yılı
 // sekmesindeki tek doğru kaynağı) doğrudan okuyarak satırları üretir —
@@ -2537,15 +2538,15 @@ function renderYillikImzaBlogu() {
   // her kişinin adının ÜSTÜNDE boş bir imza alanı ve satırlar arasında
   // daha geniş boşluk bırakıyoruz.
   const grupHtml = gruplar.map(grup => `
-    <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:24px;margin-top:48px;">
+    <table style="table-layout:fixed;width:100%;border:none;margin-top:48px;"><tr>
       ${grup.map(e => `
-        <div style="text-align:center;min-width:180px;">
+        <td style="border:none;text-align:center;width:${Math.floor(100 / grup.length)}%;padding:0 12px;">
           <div style="height:46px;border-bottom:1px solid #999;margin-bottom:8px;"></div>
           <div style="font-weight:700;">${escHtml(e.ad)}</div>
           <div style="font-size:11px;">${escHtml(kb.alanAdi || "")}</div>
           <div style="font-size:11px;">${escHtml(e.unvan || "—")}</div>
-        </div>`).join("")}
-    </div>`).join("");
+        </td>`).join("")}
+    </tr></table>`).join("");
   return `<div class="card print-no-break">
     <div class="row no-print" style="justify-content:flex-end;">
       <button class="btn" onclick="editYillikImzaModal()">İmza Bilgilerini Düzenle</button>
@@ -2592,11 +2593,11 @@ function renderYillikPlanIcerik(p) {
       <button class="btn" onclick="editPlanEntryMeta('yillik','${p.id}')">Bilgileri Düzenle</button>
     </div>
   </div>
-  <div class="print-only" style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin:6px 0 14px;">
-    ${kb.mebLogo ? `<img src="${kb.mebLogo}" style="height:66px;width:auto;object-fit:contain;">` : "<div></div>"}
-    <div style="flex:1;text-align:center;font-size:19px;font-weight:700;letter-spacing:.5px;">YILLIK DERS PLANI</div>
-    ${kb.logo ? `<img src="${kb.logo}" style="height:66px;width:auto;object-fit:contain;">` : "<div></div>"}
-  </div>
+  <table class="print-only" style="margin:6px 0 14px;border:none;"><tr>
+    <td style="width:90px;border:none;">${kb.mebLogo ? `<img src="${kb.mebLogo}" style="height:66px;width:auto;object-fit:contain;">` : ""}</td>
+    <td style="text-align:center;font-size:19px;font-weight:700;letter-spacing:.5px;border:none;">YILLIK DERS PLANI</td>
+    <td style="width:90px;text-align:right;border:none;">${kb.logo ? `<img src="${kb.logo}" style="height:66px;width:auto;object-fit:contain;">` : ""}</td>
+  </tr></table>
   ${p.sistem === "maarif" ? `<table class="print-only maarif-meta-tablo print-no-break" style="margin-bottom:10px;width:100%;">
     <colgroup><col style="width:10%"><col style="width:23.33%"><col style="width:10%"><col style="width:23.33%"><col style="width:10%"><col style="width:23.34%"></colgroup>
     <tr><td><b>EĞİTİM-ÖĞRETİM YILI</b></td><td>${escHtml(ogretimYili || "-")}</td><td><b>OKUL</b></td><td>${escHtml(kb.okulAdi)}</td><td><b>ALAN/DAL</b></td><td>${escHtml(p.alanDal || "-")}</td></tr>

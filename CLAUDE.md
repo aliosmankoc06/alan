@@ -30,6 +30,18 @@ her yeni oturumda hatırlanması gereken kalıcı kuralları tutar.
   piksel ölçümü, gerçek Word HTML'i tarayıcıda açıp ekran görüntüsü)
   doğrulanmadan "düzeldi" denmemeli — bu projede birkaç kez yanlışlıkla
   "zaten düzgün görünüyor" denip kullanıcıyı haklı çıkarmıştık.
+- **Yazdırılan/indirilen içerikte `display:flex` ve `display:grid`
+  KULLANILMAZ.** Word'ün (`webBuildWordHtml` ile üretilen `.doc` HTML'i)
+  eski HTML render motoru bu iki CSS layout modunu desteklemiyor — ekranda
+  ve PDF'te (Chromium) doğru görünse bile Word'de bozuk/üst üste biner.
+  Yan yana/ızgara görünümü gereken her yerde (logo-başlık-logo satırı,
+  iki sütunlu tablo çiftleri, imza blokları gibi) bunun yerine gerçek
+  `<table>` + `<colgroup>` kullanılır — tablo hem tarayıcıda hem PDF'te
+  hem Word'de aynı görünür. (Bkz. `renderYillikPlanIcerik`'teki başlık
+  satırı, `renderOnemliGunlerTablosu`, `renderYillikImzaBlogu`.) Bir
+  düzeltmenin gerçekten işe yaradığını doğrulamak için SADECE PDF yetmez —
+  `webBuildWordHtml()` çıktısını gerçek bir sayfada açıp ekran görüntüsü
+  almadan "Word'de de düzeldi" denmemeli.
 
 ## Maarif Model yıllık plan hazırlama deseni
 
