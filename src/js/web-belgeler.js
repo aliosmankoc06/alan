@@ -179,8 +179,173 @@ function webFillYillikPlanDersSayfasi(ws, payload) {
   });
   ws.getCell("A92").value = payload.mudurAdi || "";
 }
+/* ---- Yıllık Plan (Maarif Model — sıfırdan üretilen, şablona bağlı
+   olmayan sayfa). Orijinal YILLIK_PLANLAR.xlsx şablonu sadece eski
+   sistemin 19 dersine göre hazırlanmış sayfalar içeriyor; Maarif Model
+   dersleri (9 alanlı ızgara + EKLER) o sayfalarda yer almadığı için
+   burada aynı veriyle (extractYillikPlanForExcel) sıfırdan, ExcelJS ile
+   biçimlendirilmiş bir sayfa üretiyoruz — ekrandaki/PDF'teki ile aynı
+   içerik, tablo düzeni Excel'in kendi çalışma-sayfası mantığına uyarlanmış
+   (imza bloğu burada sayfa-düzeni değil, sade bir liste olarak çıkar). */
+async function webExportYillikPlanMaarifExcel(defaultName, payload) {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Yıllık Plan", { pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+  const meta = payload.meta || {};
+  const sinav = payload.sinav || {};
+  const og = payload.onemliGunler || { d1: [], d2: [] };
+  const ekler = payload.ekler || [];
+  const ekNoByUniteNo = new Map(ekler.map((ek, i) => [ek.uniteNo, i + 1]));
+  const thin = { style: "thin", color: { argb: "FF999999" } };
+  const borderAll = { top: thin, bottom: thin, left: thin, right: thin };
+  const headerFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF4F6FA" } };
+  const MAARIF_ALANLAR = [
+    ["dersSaatiNot", "Ders Saati"], ["uniteTema", "Ünite / Tema"], ["konu", "Konu"],
+    ["ogrenmeCiktilari", "Öğrenme Çıktıları"], ["surecBilesenleri", "Süreç Bileşenleri"],
+    ["sdb", "Sosyal-Duygusal Öğrenme Becerileri"], ["degerler", "Değerler"],
+    ["okuryazarlik", "Okuryazarlık Becerileri"], ["belirliGunHafta", "Belirli Gün ve Haftalar"]
+  ];
+  const NCOLS = 1 + MAARIF_ALANLAR.length;
+  const COL_WIDTHS = [14, 9, 22, 22, 26, 26, 20, 16, 20, 18];
+  COL_WIDTHS.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+
+  function cell(r, c, value, opts) {
+    const cl = ws.getCell(r, c);
+    cl.value = value;
+    cl.font = Object.assign({ size: 10 }, (opts && opts.font) || {});
+    cl.alignment = Object.assign({ vertical: "top", horizontal: "left", wrapText: true }, (opts && opts.alignment) || {});
+    if (!opts || opts.border !== false) cl.border = borderAll;
+    if (opts && opts.fill) cl.fill = headerFill;
+    return cl;
+  }
+  function mergeRow(r, c1, c2) { try { ws.mergeCells(r, c1, r, c2); } catch (e) {} }
+
+  let r = 1;
+  mergeRow(r, 1, NCOLS);
+  cell(r, 1, "YILLIK DERS PLANI", { font: { bold: true, size: 16 }, alignment: { horizontal: "center" }, border: false });
+  r += 2;
+
+  cell(r, 1, "EĞİTİM-ÖĞRETİM YILI", { font: { bold: true }, fill: true }); cell(r, 2, meta.ogretimYili || "-");
+  cell(r, 3, "OKUL", { font: { bold: true }, fill: true }); cell(r, 4, meta.okulAdi || "-");
+  cell(r, 5, "ALAN/DAL", { font: { bold: true }, fill: true }); cell(r, 6, meta.alanDal || "-");
+  r += 1;
+  cell(r, 1, "DERS", { font: { bold: true }, fill: true }); cell(r, 2, meta.ders || "-");
+  cell(r, 3, "DERS SAATİ", { font: { bold: true }, fill: true }); cell(r, 4, meta.dersSaati || "-");
+  cell(r, 5, "SINIF", { font: { bold: true }, fill: true }); cell(r, 6, meta.sinif || "-");
+  r += 2;
+
+  if (sinav.d1s1 || sinav.d1s2 || sinav.d2s1 || sinav.d2s2) {
+    cell(r, 1, "1.Dönem 1.Sınav Tarihi", { font: { bold: true }, fill: true }); cell(r, 2, sinav.d1s1 || "-");
+    cell(r, 3, "1.Dönem 2.Sınav Tarihi", { font: { bold: true }, fill: true }); cell(r, 4, sinav.d1s2 || "-");
+    cell(r, 5, "2.Dönem 1.Sınav Tarihi", { font: { bold: true }, fill: true }); cell(r, 6, sinav.d2s1 || "-");
+    cell(r, 7, "2.Dönem 2.Sınav Tarihi", { font: { bold: true }, fill: true }); cell(r, 8, sinav.d2s2 || "-");
+    r += 2;
+  }
+
+  const d1 = og.d1 || [], d2 = og.d2 || [];
+  if (d1.length || d2.length) {
+    cell(r, 1, "1. DÖNEM ÖNEMLİ GÜN VE HAFTALAR", { font: { bold: true }, fill: true, border: false });
+    cell(r, 4, "2. DÖNEM ÖNEMLİ GÜN VE HAFTALAR", { font: { bold: true }, fill: true, border: false });
+    r += 1;
+    const n = Math.max(d1.length, d2.length);
+    for (let i = 0; i < n; i++) {
+      if (d1[i]) { cell(r, 1, d1[i].label, { font: { bold: true } }); cell(r, 2, d1[i].value || "-"); }
+      if (d2[i]) { cell(r, 4, d2[i].label, { font: { bold: true } }); cell(r, 5, d2[i].value || "-"); }
+      r += 1;
+    }
+    r += 1;
+  }
+
+  cell(r, 1, "Tarih", { font: { bold: true }, fill: true });
+  MAARIF_ALANLAR.forEach(([, label], i) => cell(r, 2 + i, label, { font: { bold: true }, fill: true }));
+  r += 1;
+  (payload.haftalar || []).forEach(h => {
+    if (h.tatilMi) {
+      cell(r, 1, h.tarihAraligi || "");
+      mergeRow(r, 2, NCOLS);
+      cell(r, 2, h.tatilAdi || "TATİL", { alignment: { horizontal: "center", vertical: "middle" } });
+    } else {
+      cell(r, 1, h.tarihAraligi || "");
+      MAARIF_ALANLAR.forEach(([field], i) => {
+        let val = h[field] || "";
+        if (field === "uniteTema" && h.uniteNo != null && ekNoByUniteNo.has(h.uniteNo)) val += ` (EK ${ekNoByUniteNo.get(h.uniteNo)})`;
+        cell(r, 2 + i, val);
+      });
+    }
+    r += 1;
+  });
+  r += 1;
+
+  if (ekler.length) {
+    mergeRow(r, 1, NCOLS);
+    cell(r, 1, "EKLER — ÖLÇME VE DEĞERLENDİRME / FARKLILAŞTIRMA", { font: { bold: true, size: 12 }, border: false });
+    r += 1;
+    ekler.forEach((ek, i) => {
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, `EK ${i + 1} · ${(ek.tema || "").replace(/\n/g, " ")}`, { font: { bold: true }, border: false });
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, "Ait olduğu hafta(lar): " + (ek.tarihler || []).join(" · "), { border: false });
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, "Ölçme ve Değerlendirme:", { font: { bold: true }, border: false });
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, ek.olcmeDegerlendirme || "");
+      ws.getRow(r).height = 60;
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, "Farklılaştırma:", { font: { bold: true }, border: false });
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, ek.farklilastirma || "");
+      ws.getRow(r).height = 60;
+      r += 2;
+    });
+  }
+
+  if (payload.okulTemelliPlanlama) {
+    mergeRow(r, 1, NCOLS);
+    cell(r, 1, "Okul Temelli Planlama", { font: { bold: true, size: 12 }, border: false });
+    r += 1;
+    mergeRow(r, 1, NCOLS);
+    cell(r, 1, payload.okulTemelliPlanlama);
+    ws.getRow(r).height = 50;
+    r += 2;
+  }
+
+  const teachers = payload.teachers || [];
+  if (teachers.length) {
+    mergeRow(r, 1, NCOLS);
+    cell(r, 1, "İmza", { font: { bold: true, size: 12 }, border: false });
+    r += 1;
+    cell(r, 1, "Ad Soyad", { font: { bold: true }, fill: true });
+    cell(r, 2, "Alan", { font: { bold: true }, fill: true });
+    cell(r, 3, "Unvan", { font: { bold: true }, fill: true });
+    r += 1;
+    teachers.forEach(t => {
+      cell(r, 1, t.ad || "");
+      cell(r, 2, t.brans || "");
+      cell(r, 3, t.unvan || "-");
+      r += 1;
+    });
+    r += 1;
+  }
+  mergeRow(r, 1, NCOLS);
+  cell(r, 1, "UYGUNDUR", { font: { bold: true }, alignment: { horizontal: "center" }, border: false });
+  r += 1;
+  mergeRow(r, 1, NCOLS);
+  cell(r, 1, payload.mudurAdi || "", { font: { bold: true }, alignment: { horizontal: "center" }, border: false });
+  r += 1;
+  mergeRow(r, 1, NCOLS);
+  cell(r, 1, "OKUL MÜDÜRÜ", { alignment: { horizontal: "center" }, border: false });
+
+  const buf = await wb.xlsx.writeBuffer();
+  webDosyaIndir(new Blob([buf], { type: "application/octet-stream" }), defaultName);
+  return defaultName;
+}
 async function webExportYillikPlanExcel(defaultName, payload) {
   if (typeof ExcelJS === "undefined") { alert("Excel kütüphanesi yüklenemedi — internet bağlantını kontrol et."); return null; }
+  if (payload.sistem === "maarif") return webExportYillikPlanMaarifExcel(defaultName, payload);
   if (!payload.kaynakSayfaAdi) throw new Error("Bu ders, orijinal Excel şablonundaki 19 dersten biri değil — henüz Excel'e aktarılamıyor.");
   const buf = await webSablonYukle("YILLIK_PLANLAR.xlsx");
   const twb = new ExcelJS.Workbook();

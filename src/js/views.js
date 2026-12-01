@@ -2629,7 +2629,7 @@ function extractYillikPlanForExcel(p) {
     if (h.tatilMi) return { tarihAraligi: h.tarihAraligi, tatilMi: true, tatilAdi: h.tatilAdi || "TATİL" };
     const ic = p.haftaIcerik[h.no] || {};
     if (p.sistem === "maarif") {
-      const maarif = { tarihAraligi: h.tarihAraligi, tatilMi: false };
+      const maarif = { tarihAraligi: h.tarihAraligi, tatilMi: false, uniteNo: ic.uniteNo != null ? ic.uniteNo : null };
       MAARIF_YILLIK_ALANLAR.forEach(([field]) => { maarif[field] = ic[field] || ""; });
       return maarif;
     }
@@ -2639,7 +2639,12 @@ function extractYillikPlanForExcel(p) {
       yontem: ic.yontem || "", arac: ic.arac || "", degerlendirme: ic.degerlendirme || ""
     };
   });
+  const ekler = p.sistem === "maarif" ? maarifUniteEkleriniHesapla(p, (Array.isArray(t.haftalar) ? t.haftalar : [])) : [];
+  const okulTemelliPlanlama = p.sistem === "maarif"
+    ? ((Object.values(p.haftaIcerik).find(ic => ic.okulTemelliPlanlama) || {}).okulTemelliPlanlama || "")
+    : "";
   return {
+    sistem: p.sistem || "eski",
     kaynakSayfaAdi: p.kaynakSayfaAdi || "",
     meta: { ogretimYili, okulAdi: kb.okulAdi, ders: p.ders, sinif: p.sinif, alanDal: p.alanDal || "", dersSaati: p.dersSaati || "" },
     logos: { meb: kb.mebLogo || null, okul: kb.logo || null },
@@ -2650,6 +2655,8 @@ function extractYillikPlanForExcel(p) {
     },
     isguluTakvimi: isguluTakvimiOlustur(ogretimYili),
     haftalar,
+    ekler,
+    okulTemelliPlanlama,
     teachers: S.yillikPlanImzaListesi.map(e => ({ ad: e.ad, brans: kb.alanAdi || "", unvan: e.unvan || "" })),
     mudurAdi: kb.mudurAdi || ""
   };
