@@ -2879,12 +2879,20 @@ function renderYillikHaftaTablosu(p) {
 // çıkarılıp, gerçek MEB örneklerinde olduğu gibi tablonun altına EKLER
 // bölümüne (ünite başına bir kez) taşınıyor; ızgaradaki Ünite/Tema
 // hücresi "(EK n)" ile o bölüme işaret ediyor.
+// Kullanıcının resmi eğitimde gördüğü MEB Maarif Model şablonuyla birebir
+// aynı sütun sırası: Ölçme-Değerlendirme ve Farklılaştırma artık ayrı bir
+// EKLER bölümünde değil, doğrudan haftalık ızgarada (her haftanın kendi
+// hücresinde) gösteriliyor — veri zaten her haftada tutuluyordu (bkz.
+// updateYillikUniteEki, bir ünitenin tüm haftalarına aynı anda yazıyor),
+// burada sadece SUNUM değişti.
 const MAARIF_YILLIK_ALANLAR = [
   ["dersSaatiNot", "Ders Saati"], ["uniteTema", "Ünite / Tema"], ["konu", "Konu"],
   ["ogrenmeCiktilari", "Öğrenme Çıktıları"], ["surecBilesenleri", "Süreç Bileşenleri"],
+  ["olcmeDegerlendirme", "Ölçme ve Değerlendirme"],
   ["sdb", "Sosyal-Duygusal Öğrenme Becerileri"],
   ["degerler", "Değerler"], ["okuryazarlik", "Okuryazarlık Becerileri"],
-  ["belirliGunHafta", "Belirli Gün ve Haftalar"]
+  ["belirliGunHafta", "Belirli Gün ve Haftalar"],
+  ["farklilastirma", "Farklılaştırma"]
 ];
 const MAARIF_YILLIK_EK_ALANLAR = [
   ["olcmeDegerlendirme", "Ölçme ve Değerlendirme"], ["farklilastirma", "Farklılaştırma"]
@@ -2924,13 +2932,19 @@ function renderYillikHaftaTablosuMaarif(p) {
       Önce <b>Çalışma Yılı</b> sekmesinden haftalık ders takvimini oluşturun — bu tablo oradaki haftaları otomatik kullanacak.
     </div>`;
   }
-  const ekler = maarifUniteEkleriniHesapla(p, haftalar);
-  const ekNoByUniteNo = new Map(ekler.map((ek, i) => [ek.uniteNo, i + 1]));
+  // Ölçme-Değerlendirme/Farklılaştırma bir ünitenin TAMAMINA ait (tek bir
+  // haftaya değil) — bu yüzden bu iki alana buradan yapılan bir düzenleme
+  // updateYillikUniteEki ile o ünitenin BÜTÜN haftalarına birden yazılır
+  // (diğer alanlar gibi tek haftaya değil), yoksa aynı ünitenin farklı
+  // haftalarında farklı metinler birikir.
+  const EK_ALANLAR = new Set(MAARIF_YILLIK_EK_ALANLAR.map(([f]) => f));
   const alan = (h, field) => {
     const ic = p.haftaIcerik[h.no] || {};
     const deger = ic[field] || "";
-    const ekNo = (field === "uniteTema" && ic.uniteNo != null && ekNoByUniteNo.has(ic.uniteNo)) ? ekNoByUniteNo.get(ic.uniteNo) : null;
-    return `<td><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="updateYillikHaftaIcerik('${p.id}',${h.no},'${field}',this.value)" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}${ekNo ? ` <b>(EK ${ekNo})</b>` : ""}</div></td>`;
+    const onInput = EK_ALANLAR.has(field) && ic.uniteNo != null
+      ? `updateYillikUniteEki('${p.id}',${ic.uniteNo},'${field}',this.value)`
+      : `updateYillikHaftaIcerik('${p.id}',${h.no},'${field}',this.value)`;
+    return `<td><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="${onInput}" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}</div></td>`;
   };
   const rows = haftalar.map(h => {
     if (h.tatilMi) {
@@ -2959,14 +2973,14 @@ function updateYillikUniteEki(planId, uniteNo, field, value) {
     if (ic.uniteNo === uniteNo) ic[field] = value;
   });
 }
-function renderYillikPlanMaarifEkleri(p) {
-  const haftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
-  const ekler = maarifUniteEkleriniHesapla(p, haftalar);
-  if (!ekler.length) return "";
-  const okulTemelliMetni = (Object.values(p.haftaIcerik).find(ic => ic.okulTemelliPlanlama)) || {};
-  const ekKartlari = ekler.map((ek, i) => `
+// Tek bir EK kartı (bir ünitenin Ölçme-Değerlendirme/Farklılaştırma'sı) —
+// hem Yıllık Plan'ın toplu EKLER bölümünde (aşağıda) hem de Günlük
+// Plan'ın haftalık kart akışında (bkz. renderGunlukHaftaKartlariMaarif,
+// ilgili ünitenin son haftasının hemen ardından) AYNEN kullanılır.
+function renderMaarifEkKarti(p, ek, ekNo) {
+  return `
     <div class="card print-no-break" style="margin-bottom:10px;">
-      <div style="font-weight:700;margin-bottom:4px;">EK ${i + 1} · ${escHtml(ek.tema.replace(/\n/g, " "))}</div>
+      <div style="font-weight:700;margin-bottom:4px;">EK ${ekNo} · ${escHtml(ek.tema.replace(/\n/g, " "))}</div>
       <div class="small" style="margin-bottom:8px;color:var(--ink-2,#666);">Ait olduğu hafta(lar): ${ek.tarihler.map(escHtml).join(" · ")}</div>
       ${MAARIF_YILLIK_EK_ALANLAR.map(([field, label]) => `
         <div style="margin-bottom:8px;">
@@ -2974,17 +2988,19 @@ function renderYillikPlanMaarifEkleri(p) {
           <textarea class="no-print" rows="5" style="width:100%;font-family:inherit;font-size:12px;" oninput="updateYillikUniteEki('${p.id}',${ek.uniteNo},'${field}',this.value)" onblur="save()">${escHtml(ek[field] || "")}</textarea>
           <div class="print-only"><b>${escHtml(label)}:</b> ${nlToBr(ek[field] || "")}</div>
         </div>`).join("")}
-    </div>`).join("");
-  return `<div class="print-page-break"></div>
-  <h3 class="no-print" style="margin-top:14px;">Ekler — Ölçme ve Değerlendirme / Farklılaştırma</h3>
-  <h3 class="print-only" style="text-align:center;">EKLER — ÖLÇME VE DEĞERLENDİRME / FARKLILAŞTIRMA</h3>
-  <p class="small">Aşağıdaki alanlar, özet tablodaki Ünite/Tema hücresinde yer alan (EK n) işaretiyle eşleşir — tabloyu sadeleştirmek için buraya alınmıştır.</p>
-  ${ekKartlari}
-  ${okulTemelliMetni.okulTemelliPlanlama ? `<div class="card print-no-break">
+    </div>`;
+}
+function maarifOkulTemelliMetniBul(p) {
+  return (Object.values(p.haftaIcerik).find(ic => ic.okulTemelliPlanlama)) || {};
+}
+function renderMaarifOkulTemelliKarti(p) {
+  const okulTemelliMetni = maarifOkulTemelliMetniBul(p);
+  if (!okulTemelliMetni.okulTemelliPlanlama) return "";
+  return `<div class="card print-no-break">
     <div style="font-weight:700;margin-bottom:4px;">Okul Temelli Planlama</div>
     <div class="print-only">${nlToBr(okulTemelliMetni.okulTemelliPlanlama)}</div>
     <div class="no-print small">${escHtml(okulTemelliMetni.okulTemelliPlanlama)}</div>
-  </div>` : ""}`;
+  </div>`;
 }
 // İmza bloğu — S.teachers'dan (ders programı öğretmen listesi) BAĞIMSIZ,
 // kendi listesi (S.yillikPlanImzaListesi): alandaki öğretmen sayısı
@@ -3116,7 +3132,7 @@ function renderYillikPlanIcerik(p) {
   ${sinavHtml}
   ${renderIsguluTakvimi(ogretimYili)}
   ${p.sistem === "maarif" ? renderYillikHaftaTablosuMaarif(p) : renderYillikHaftaTablosu(p)}
-  ${p.sistem === "maarif" ? renderYillikPlanMaarifEkleri(p) : ""}
+  ${p.sistem === "maarif" ? renderMaarifOkulTemelliKarti(p) : ""}
   ${renderYillikImzaBlogu()}`;
 }
 // Yıllık Plan'ın Excel çıktısı için, HTML'i düz metne çevirmek yerine
@@ -3191,7 +3207,7 @@ function extractGunlukPlanForExcel(p) {
     alanDal: p.alanDal || "", dersSaati: p.dersSaati || "", dersGunu: efektifDersGunu(p)
   };
   if (p.sistem === "maarif") {
-    // İçerik Yıllık Plan'dan canlı okunur (bkz. renderGunlukHaftaTablosuMaarif)
+    // İçerik Yıllık Plan'dan canlı okunur (bkz. renderGunlukHaftaKartlariMaarif)
     // — Excel çıktısı da aynı kaynaktan üretilir, ayrı bir veri yok.
     const yp = yillikPlanEslesenBul(p);
     const haftalar = (Array.isArray(t.haftalar) ? t.haftalar : []).map(h => {
@@ -3367,40 +3383,69 @@ function renderGunlukImzaBlogu(ogretmenAdi) {
    İçerik AYRI girilmez — eşleşen Yıllık Plan'ın (aynı ders+sınıf) haftalık
    içeriğinden CANLI okunur ve yazılır (tek kaynak: Yıllık Plan, bkz.
    yillikPlanEslesenBul). Böylece iki yerde aynı şeyi yazmaktan kurtulunur;
-   biri değişince öbürü de kendiliğinden güncellenir. Tek günlük-plana-özgü
-   fark: Tarih sütunu haftanın tamamı değil, dersin işlendiği GÜN
-   (efektifDersGunu) olarak gösterilir. */
-function renderGunlukHaftaTablosuMaarif(gp, yp) {
+   biri değişince öbürü de kendiliğinden güncellenir.
+   Yıllık Plan'ın özet TABLOSUNDAN farklı olarak (orası 37 haftayı tek
+   tabloda, sütun sütun özetler) Günlük Plan burada her haftayı KENDİ
+   KARTI olan, gerçek bir "günün ders planı" gibi okunan bir akış hâlinde
+   gösterir — kullanıcı isteği: "günlük plan daha anlamlı ve kullanılır
+   olsun". Bir ünitenin EK'i (Ölçme-Değerlendirme/Farklılaştırma) artık
+   dokümanın sonunda toplu değil, o ünitenin SON haftasının hemen
+   ardından, bağlamında gösterilir. İçerik/düzenleme hâlâ aynı Yıllık
+   Plan alanlarına yazıyor — sadece sunum farklı.
+   NOT: Kartlar içinde display:flex/grid KULLANILMAZ (Word uyumluluğu,
+   bkz. CLAUDE.md) — yan yana gereken hiçbir şey yok, her alan kendi
+   satırında dikey akar. */
+function renderGunlukHaftaKartlariMaarif(gp, yp) {
   const haftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
   if (!haftalar.length) {
     return `<div class="card small no-print" style="text-align:center;padding:24px 16px;">
-      Önce <b>Yıllık Plan → Çalışma Yılı</b> sekmesinden haftalık ders takvimini oluşturun — bu tablo oradaki haftaları otomatik kullanacak.
+      Önce <b>Yıllık Plan → Çalışma Yılı</b> sekmesinden haftalık ders takvimini oluşturun — bu akış oradaki haftaları otomatik kullanacak.
     </div>`;
   }
   const ekler = maarifUniteEkleriniHesapla(yp, haftalar);
   const ekNoByUniteNo = new Map(ekler.map((ek, i) => [ek.uniteNo, i + 1]));
-  const alan = (h, field) => {
+  const sonHaftaNoByUniteNo = new Map();
+  haftalar.forEach(h => {
+    if (h.tatilMi) return;
+    const ic = yp.haftaIcerik[h.no] || {};
+    if (ic.uniteNo != null) sonHaftaNoByUniteNo.set(ic.uniteNo, h.no);
+  });
+  const alanBlok = (h, field, label, rows, opts) => {
     const ic = yp.haftaIcerik[h.no] || {};
     const deger = ic[field] || "";
-    const ekNo = (field === "uniteTema" && ic.uniteNo != null && ekNoByUniteNo.has(ic.uniteNo)) ? ekNoByUniteNo.get(ic.uniteNo) : null;
-    return `<td><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="updateYillikHaftaIcerik('${yp.id}',${h.no},'${field}',this.value)" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}${ekNo ? ` <b>(EK ${ekNo})</b>` : ""}</div></td>`;
+    const stil = (opts && opts.vurgulu) ? "font-weight:700;font-size:14px;" : "font-size:12.5px;";
+    return `<div style="margin-bottom:8px;">
+      <div class="small no-print" style="font-weight:600;margin-bottom:2px;color:var(--ink-2,#666);">${escHtml(label)}</div>
+      <textarea class="no-print" rows="${rows}" style="width:100%;font-family:inherit;${stil}border:1px solid var(--border,#ddd);border-radius:6px;padding:6px;resize:vertical;" oninput="updateYillikHaftaIcerik('${yp.id}',${h.no},'${field}',this.value)" onblur="save()">${escHtml(deger)}</textarea>
+      <div class="print-only" style="${stil}"><b class="no-print">${escHtml(label)}:</b> ${nlToBr(deger)}</div>
+    </div>`;
   };
-  const rows = haftalar.map(h => {
+  const parcalar = haftalar.map(h => {
     if (h.tatilMi) {
-      return `<tr>
-        <td style="white-space:nowrap;">${escHtml(h.tarihAraligi)}</td>
-        <td colspan="${MAARIF_YILLIK_ALANLAR.length}" style="text-align:center;font-weight:600;background:var(--panel-2);">${escHtml(h.tatilAdi || "TATİL")}</td>
-      </tr>`;
+      return `<div class="card print-no-break small" style="text-align:center;font-weight:600;background:var(--panel-2);padding:8px;margin-bottom:10px;">${escHtml(h.tarihAraligi)} — ${escHtml(h.tatilAdi || "TATİL")}</div>`;
     }
-    return `<tr>
-      <td style="white-space:nowrap;">${escHtml(h.tarihAraligi)}</td>
-      ${MAARIF_YILLIK_ALANLAR.map(([field]) => alan(h, field)).join("")}
-    </tr>`;
-  }).join("");
-  return `<div class="card" style="overflow-x:auto;">
-    <table class="maarif-yillik-tablo" style="width:100%;"><thead><tr><th style="width:110px;">Tarih</th>${MAARIF_YILLIK_ALANLAR.map(([, label]) => `<th>${escHtml(label)}</th>`).join("")}</tr></thead>
-    <tbody>${rows}</tbody></table>
-  </div>`;
+    const ic = yp.haftaIcerik[h.no] || {};
+    const ekNo = (ic.uniteNo != null && ekNoByUniteNo.has(ic.uniteNo)) ? ekNoByUniteNo.get(ic.uniteNo) : null;
+    let kart = `
+    <div class="card print-no-break" style="margin-bottom:12px;">
+      <div class="small" style="border-bottom:1px solid var(--border,#ddd);padding-bottom:6px;margin-bottom:8px;">
+        <b>${escHtml(h.tarihAraligi)}</b> · Ders Saati: ${escHtml(ic.dersSaatiNot || "-")}${ekNo ? ` · <b>EK ${ekNo}</b>` : ""}
+      </div>
+      <div class="small" style="color:var(--ink-2,#666);margin-bottom:2px;">${escHtml((ic.uniteTema || "").replace(/\n/g, " "))}</div>
+      ${alanBlok(h, "konu", "Konu", 2, { vurgulu: true })}
+      ${alanBlok(h, "ogrenmeCiktilari", "Öğrenme Çıktıları", 3)}
+      ${alanBlok(h, "surecBilesenleri", "Süreç Bileşenleri (Dersin İşlenişi)", 4)}
+      ${alanBlok(h, "sdb", "Sosyal-Duygusal Öğrenme Becerileri", 2)}
+      ${alanBlok(h, "degerler", "Değerler", 2)}
+      ${alanBlok(h, "okuryazarlik", "Okuryazarlık Becerileri", 2)}
+      ${alanBlok(h, "belirliGunHafta", "Belirli Gün ve Haftalar", 1)}
+    </div>`;
+    const ekBurada = ic.uniteNo != null && sonHaftaNoByUniteNo.get(ic.uniteNo) === h.no
+      ? ekler.find(ek => ek.uniteNo === ic.uniteNo) : null;
+    if (ekBurada) kart += renderMaarifEkKarti(yp, ekBurada, ekNoByUniteNo.get(ekBurada.uniteNo));
+    return kart;
+  });
+  return parcalar.join("") + renderMaarifOkulTemelliKarti(yp);
 }
 function renderGunlukPlanTableMaarif(p) {
   const yp = yillikPlanEslesenBul(p);
@@ -3439,8 +3484,7 @@ function renderGunlukPlanTableMaarif(p) {
   <div class="print-only" style="margin-bottom:10px;">
     <b>Ders:</b> ${escHtml(p.ders)} · <b>Alan/Dal:</b> ${escHtml(p.alanDal || "-")} · <b>Sınıf:</b> ${escHtml(p.sinif)} · <b>Öğretmen:</b> ${escHtml(p.ogretmen || "-")} · <b>Ders Saati:</b> ${escHtml(p.dersSaati || "-")} · <b>Ders Günü:</b> ${escHtml(dersGunu || "-")}
   </div>
-  ${renderGunlukHaftaTablosuMaarif(p, yp)}
-  ${renderYillikPlanMaarifEkleri(yp)}
+  ${renderGunlukHaftaKartlariMaarif(p, yp)}
   ${renderGunlukImzaBlogu(p.ogretmen)}`;
 }
 /* Yıllık/Günlük Plan'ın "sinif" alanı serbest metin (ör. "AMP 10-A") — bu

@@ -52,14 +52,24 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
    programı PDF'i) BAŞTAN SONA okunur — sadece ilk birkaç sayfası değil,
    her ünitenin Öğrenme Çıktıları/Süreç Bileşenleri, Öğrenme Kanıtları
    (Ölçme ve Değerlendirme) ve Farklılaştırma bölümleri dahil.
-2. Haftalık ızgara 9 alan taşır: Ders Saati, Ünite/Tema, Konu, Öğrenme
-   Çıktıları, Süreç Bileşenleri, Sosyal-Duygusal Öğrenme Becerileri,
-   Değerler, Okuryazarlık Becerileri, Belirli Gün ve Haftalar.
-3. **Ölçme-Değerlendirme ve Farklılaştırma haftalık ızgaraya KONMAZ** —
-   bunlar bir ünite boyunca hep aynı metni taşıdığı için ızgarayı şişirir.
-   Bunun yerine tablonun altında "EKLER" bölümünde ünite başına BİR kez
-   yazılır; ızgaradaki Ünite/Tema hücresi "(EK n)" ile oraya işaret eder
-   (bkz. `maarifUniteEkleriniHesapla`, `renderYillikPlanMaarifEkleri`).
+2. Haftalık ızgara 11 alan taşır (+ Tarih): Ders Saati, Ünite/Tema, Konu,
+   Öğrenme Çıktıları, Süreç Bileşenleri, **Ölçme ve Değerlendirme**,
+   Sosyal-Duygusal Öğrenme Becerileri, Değerler, Okuryazarlık Becerileri,
+   Belirli Gün ve Haftalar, **Farklılaştırma**.
+3. **(2026 Aralık'ta değişti) Ölçme-Değerlendirme ve Farklılaştırma ARTIK
+   HAFTALIK IZGARAYA DAHİL** — kullanıcı resmi MEB/Maarif eğitiminde
+   gördüğü gerçek şablonun (ekran görüntüsü örnek olarak gönderildi) bunları
+   ayrı bir EKLER bölümünde değil, doğrudan her haftanın kendi satırında
+   (ünite boyunca aynı metin tekrar ederek) gösterdiğini belirtti — eski
+   "EKLER'e ayır, ızgarayı şişirme" kararı bu yüzden TERS ÇEVRİLDİ. Veri
+   zaten her haftada tutuluyordu (bkz. `updateYillikUniteEki`, bir ünitenin
+   TÜM haftalarına aynı anda yazar) — bu yalnızca bir SUNUM değişikliği,
+   veri modeli aynı kaldı. `renderYillikPlanMaarifEkleri` (ayrı EKLER
+   bölümü) ve onun tetiklediği "neredeyse boş sayfa" / aşırı yer kaplama
+   şikâyeti bu yüzden kaldırıldı; `renderMaarifEkKarti`/
+   `maarifUniteEkleriniHesapla` yardımcıları yalnızca Günlük Plan'ın
+   haftalık kart akışında (ünitenin son haftasından hemen sonra, bağlamında)
+   kullanılmaya devam ediyor.
 4. **Farklılaştırma örnekleri Makine ve Tasarım Teknolojisi alanına özgü
    yazılır** — resmi belgedeki genel örnekler (müşteri, ofis vb.) atölye/
    tezgah/CNC/bakım-onarım/usta-çırak senaryolarına uyarlanır. Ölçme-
