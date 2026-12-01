@@ -1780,7 +1780,7 @@ function printCurrentView(landscape) {
 }
 function guvenliDosyaAdi(dosyaAdi) { return dosyaAdi.replace(/[\\/:*?"<>|]/g, "-"); }
 async function exportCurrentViewAsPdf(dosyaAdi, landscape) {
-  if (!window.desktop || !window.desktop.isElectron) { window.print(); return; }
+  if (!window.desktop || !window.desktop.isElectron) { printCurrentView(landscape); return; }
   // Electron'un printToPDF({landscape:true}) parametresi güvenilir çalışmıyor;
   // bunun yerine sayfaya geçici bir "@page{size:A4 landscape}" kuralı enjekte
   // edip main sürecin preferCSSPageSize ile onu okumasını sağlıyoruz.

@@ -186,7 +186,7 @@ a:hover{text-decoration:underline;}
    Gerçekten geniş tablolar (ders programı ızgarası, sınav listeleri)
    zaten kendi overflow-x:auto kartlarında kayarak gösteriliyor. */
 .content{flex:1;min-width:0;display:flex;flex-direction:column;}
-.content main{max-width:1180px;width:100%;margin:0 auto;padding:26px 28px 48px;}
+.content main{max-width:1180px;width:100%;min-width:0;margin:0 auto;padding:26px 28px 48px;}
 
 h2{font-family:var(--serif);font-size:16px;font-weight:700;margin:0 0 9px;letter-spacing:.005em;color:var(--heading);}
 h3{font-family:var(--serif);font-size:13.5px;font-weight:700;margin:0 0 8px;color:var(--heading);}
