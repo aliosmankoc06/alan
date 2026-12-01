@@ -1777,10 +1777,13 @@ function setPrintOrientationOverride(on) {
   return style;
 }
 function printCurrentView(landscape) {
-  if (!landscape) { window.print(); return; }
-  setPrintOrientationOverride(true);
-  const cleanup = () => { setPrintOrientationOverride(false); window.removeEventListener("afterprint", cleanup); };
-  window.addEventListener("afterprint", cleanup);
+  // Yön artık belgeAracCubugu() her render olduğunda zaten doğru
+  // ayarlanmış oluyor (bkz. o fonksiyondaki açıklama) — burada ayrıca
+  // ayarlayıp yazdırma bitince GERİ ALMIYORUZ: geri alma, aynı ekranda
+  // ikinci kez (ör. Ctrl+P ile) yazdırmaya çalışıldığında yönü yanlışlıkla
+  // dikeye döndürüyordu. Bir sonraki ekran render olduğunda zaten kendi
+  // doğru yönünü kuruyor.
+  setPrintOrientationOverride(!!landscape);
   window.print();
 }
 function guvenliDosyaAdi(dosyaAdi) { return dosyaAdi.replace(/[\\/:*?"<>|]/g, "-"); }
@@ -1921,6 +1924,13 @@ document.addEventListener("click", (e) => {
   }
 });
 function belgeAracCubugu(dosyaAdi, landscape, ozelExcelFn) {
+  // Sadece "Yazdır" butonuna tıklanınca yön ayarlamak, kullanıcı tarayıcının
+  // kendi Ctrl+P / Yazdır menüsünü kullanırsa (bizim butonumuza hiç
+  // dokunmadan) hep eski/varsayılan (dikey) ayarda kalıyordu. Bu araç
+  // çubuğu HER render edildiğinde (yani bu belge ekrandayken) sayfa
+  // yönünü de hemen ayarlıyoruz — böylece yazdırma nasıl tetiklenirse
+  // tetiklensin (buton, Ctrl+P, tarayıcı menüsü) her zaman doğru yönde.
+  setPrintOrientationOverride(!!landscape);
   return `<div class="row no-print" style="margin-top:10px;">
     <button class="btn primary" onclick="printCurrentView(${landscape ? "true" : "false"})">Yazdır</button>
     <div class="indir-dropdown">
