@@ -2535,7 +2535,7 @@ function renderYillikImzaBlogu() {
           <div style="font-size:11px;">${escHtml(e.unvan || "—")}</div>
         </div>`).join("")}
     </div>`).join("");
-  return `<div class="card">
+  return `<div class="card print-no-break">
     <div class="row no-print" style="justify-content:flex-end;">
       <button class="btn" onclick="editYillikImzaModal()">İmza Bilgilerini Düzenle</button>
     </div>
@@ -2562,6 +2562,7 @@ function renderYillikPlanIcerik(p) {
     </div>
   </div>
   ${p.sistem === "maarif" ? `<table class="print-only maarif-meta-tablo print-no-break" style="margin-bottom:10px;width:100%;">
+    <colgroup><col style="width:9%"><col style="width:16%"><col style="width:9%"><col style="width:16%"><col style="width:9%"><col style="width:16%"><col style="width:9%"><col style="width:16%"></colgroup>
     <tr><td><b>1.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d1s1 || "-")}</td><td><b>1.Dönem 2.Sınav Tarihi</b></td><td>${escHtml(st.d1s2 || "-")}</td><td><b>2.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d2s1 || "-")}</td><td><b>2.Dönem 2.Sınav Tarihi</b></td><td>${escHtml(st.d2s2 || "-")}</td></tr>
   </table>` : `<table class="print-only" style="margin-bottom:10px;">
     <tr><td><b>1.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d1s1 || "-")}</td><td><b>2.Dönem 1.Sınav Tarihi</b></td><td>${escHtml(st.d2s1 || "-")}</td></tr>
@@ -2585,6 +2586,7 @@ function renderYillikPlanIcerik(p) {
     ${kb.logo ? `<img src="${kb.logo}" style="height:66px;width:auto;object-fit:contain;">` : "<div></div>"}
   </div>
   ${p.sistem === "maarif" ? `<table class="print-only maarif-meta-tablo print-no-break" style="margin-bottom:10px;width:100%;">
+    <colgroup><col style="width:10%"><col style="width:23.33%"><col style="width:10%"><col style="width:23.33%"><col style="width:10%"><col style="width:23.34%"></colgroup>
     <tr><td><b>EĞİTİM-ÖĞRETİM YILI</b></td><td>${escHtml(ogretimYili || "-")}</td><td><b>OKUL</b></td><td>${escHtml(kb.okulAdi)}</td><td><b>ALAN/DAL</b></td><td>${escHtml(p.alanDal || "-")}</td></tr>
     <tr><td><b>DERS</b></td><td>${escHtml(p.ders)}</td><td><b>DERS SAATİ</b></td><td>${escHtml(p.dersSaati || "-")}</td><td><b>SINIF</b></td><td>${escHtml(p.sinif)}</td></tr>
   </table>` : `<table class="print-only" style="margin-bottom:10px;">
