@@ -2978,6 +2978,11 @@ function renderYillikHaftaTablosuMaarif(p) {
       i = j;
     }
   }
+  // Kısa/tekil değerler (Ders Saati gibi) ortalanır; Konu/Öğrenme Çıktıları/
+  // Süreç Bileşenleri/Ölçme-Değerlendirme gibi uzun paragraf metinleri
+  // OKUNABİLİRLİK için sola yaslı kalır — uzun metni ortalamak satırları
+  // dalgalandırıp okumayı zorlaştırır (kullanıcıyla konuşulup karar verildi).
+  const ORTALANACAK_ALANLAR = new Set(["dersSaatiNot"]);
   const alan = (h, field) => {
     if (EK_ALANLAR.has(field) && blokIciAtlanacak.has(h.no)) return ""; // üstteki hücreden rowspan ile devam ediyor
     const ic = p.haftaIcerik[h.no] || {};
@@ -2986,17 +2991,18 @@ function renderYillikHaftaTablosuMaarif(p) {
       ? `updateYillikUniteEki('${p.id}',${ic.uniteNo},'${field}',this.value)`
       : `updateYillikHaftaIcerik('${p.id}',${h.no},'${field}',this.value)`;
     const rowspanAttr = EK_ALANLAR.has(field) ? ` rowspan="${blokUzunlugu.get(h.no) || 1}"` : "";
-    return `<td${rowspanAttr} style="vertical-align:middle;"><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="${onInput}" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}</div></td>`;
+    const ortaliStil = ORTALANACAK_ALANLAR.has(field) ? "text-align:center;" : "";
+    return `<td${rowspanAttr} style="vertical-align:middle;${ortaliStil}"><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;${ortaliStil}" oninput="${onInput}" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}</div></td>`;
   };
   const rows = haftalar.map(h => {
     if (h.tatilMi) {
       return `<tr>
-        <td style="white-space:nowrap;">${escHtml(h.tarihAraligi)}</td>
+        <td style="white-space:nowrap;text-align:center;">${escHtml(h.tarihAraligi)}</td>
         <td colspan="${MAARIF_YILLIK_ALANLAR.length}" style="text-align:center;font-weight:600;background:var(--panel-2);">${escHtml(h.tatilAdi || "TATİL")}</td>
       </tr>`;
     }
     return `<tr>
-      <td style="white-space:nowrap;">${escHtml(h.tarihAraligi)}</td>
+      <td style="white-space:nowrap;text-align:center;">${escHtml(h.tarihAraligi)}</td>
       ${MAARIF_YILLIK_ALANLAR.map(([field]) => alan(h, field)).join("")}
     </tr>`;
   }).join("");
