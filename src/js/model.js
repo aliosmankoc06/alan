@@ -484,15 +484,21 @@ function normalizeState(s) {
       });
     }
   }
-  // MEB reformu kademeli: 9. sınıflar "Maarif Model" sanılıp otomatik o
-  // sisteme atanıyordu, ama bu henüz gerçek yeni müfredat içeriği değil —
-  // mevcut/eski plan verisiydi. Bir kereliğine bütün planları "Eski
-  // Sistem"e geri alıyoruz; kullanıcı gerçek Maarif Model planlarını
-  // hazırladığında ilgili sekmedeyken elle ekleyip/yükleyecek.
-  if (!s.eskiSistemeYenidenSiniflandirildi) {
-    s.eskiSistemeYenidenSiniflandirildi = true;
-    s.yillikPlanlar.forEach(p => { if (p.sistem === "maarif") p.sistem = "eski"; });
-    s.gunlukPlanlar.forEach(p => { if (p.sistem === "maarif") p.sistem = "eski"; });
+  // Mesleki Gelişim Atölyesi (AMP 9A) için gerçek Türkiye Yüzyılı Maarif
+  // Modeli (2026) yıllık planı hazır — bu dersi bir kereliğine "Maarif
+  // Model"e taşıyıp gerçek içerikle dolduruyoruz. Diğer tüm dersler ve
+  // "Eski Sistem" hiçbir şekilde etkilenmiyor; kullanıcı Teknik Resim ve
+  // Temel İmalat için içerik hazırladığında aynı desenle eklenecek.
+  if (!s.meslekiGelisimMaarifModeleGecti2026) {
+    s.meslekiGelisimMaarifModeleGecti2026 = true;
+    const mg = s.yillikPlanlar.find(p =>
+      (p.ders || "").toLocaleLowerCase("tr-TR") === "mesleki gelişim atölyesi" &&
+      (p.sinif || "").toLocaleLowerCase("tr-TR") === "amp 9a");
+    if (mg && typeof YILLIK_PLAN_MAARIF_MG9_VERI !== "undefined") {
+      mg.sistem = "maarif";
+      mg.kaynakSayfaAdi = "";
+      mg.haftaIcerik = JSON.parse(JSON.stringify(YILLIK_PLAN_MAARIF_MG9_VERI));
+    }
   }
   if (!s.normKadro || typeof s.normKadro !== "object") s.normKadro = {};
   if (!s.normKadro.ogrenciSayilari || typeof s.normKadro.ogrenciSayilari !== "object") s.normKadro.ogrenciSayilari = {};

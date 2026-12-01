@@ -69,6 +69,11 @@ let multiSelectMode = false;
 let selectedTeacherCells = new Set();
 let activeOffTeacherId = null;
 let activePlanSistem = "eski";
+function setActivePlanSistem(v) {
+  activePlanSistem = v;
+  activePlanDal.yillik = null; activePlanSinif.yillik = null; activePlanEntryId.yillik = null;
+  renderMain();
+}
 let activePlanEntryId = { yillik: null, gunluk: null };
 
 /* ---- Sol Menü: Aktif Dal süzgeci ----
@@ -1973,10 +1978,26 @@ function escHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g
 function nlToBr(s) { return escHtml(s).replace(/\n/g, "<br>"); }
 
 function selectPlanEntry(kind, id) { activePlanEntryId[kind] = id; renderMain(); }
+// Eski Sistem'in 5 alanlı (kazanım/konu/yöntem/araç/değerlendirme) şekliyle
+// Maarif Model'in 12 alanlı (ünite-tema/konu/öğrenme çıktıları/süreç
+// bileşenleri/ölçme-değerlendirme/SDB/değerler/okuryazarlık/belirli gün ve
+// haftalar/farklılaştırma/okul temelli planlama + haftalık ders saati notu)
+// şekli birbirinden tamamen ayrı — hangi plan hangi sisteme aitse o şekli
+// kullanır, eski planlar hiçbir şekilde etkilenmez.
+function bosYillikHaftaIcerik(sistem) {
+  if (sistem === "maarif") {
+    return {
+      dersSaatiNot: "", uniteTema: "", konu: "", ogrenmeCiktilari: "", surecBilesenleri: "",
+      olcmeDegerlendirme: "", sdb: "", degerler: "", okuryazarlik: "", belirliGunHafta: "",
+      farklilastirma: "", okulTemelliPlanlama: ""
+    };
+  }
+  return { kazanimlar: "", konular: "", yontem: "", arac: "", degerlendirme: "" };
+}
 function updateYillikHaftaIcerik(id, haftaNo, field, value) {
   const p = S.yillikPlanlar.find(x => x.id === id);
   if (!p) return;
-  if (!p.haftaIcerik[haftaNo]) p.haftaIcerik[haftaNo] = { kazanimlar: "", konular: "", yontem: "", arac: "", degerlendirme: "" };
+  if (!p.haftaIcerik[haftaNo]) p.haftaIcerik[haftaNo] = bosYillikHaftaIcerik(p.sistem);
   p.haftaIcerik[haftaNo][field] = value;
 }
 function updateGunlukHaftaIcerik(id, haftaNo, field, value) {
@@ -2002,6 +2023,7 @@ function gunlukHaftayiYilliktanKopyala(gunlukId, haftaNo) {
   if (!gp) return;
   const yp = yillikPlanEslesenBul(gp);
   if (!yp) { alert('Bu ders + sınıf için eşleşen bir Yıllık Plan bulunamadı — önce Yıllık Plan\'da aynı ders ve sınıfı oluşturun.'); return; }
+  if (yp.sistem === "maarif") { alert("Bu dersin Yıllık Planı Maarif Model yapısında — Günlük Plan'a kopyalama şu an sadece Eski Sistem planlarda destekleniyor."); return; }
   const yic = yp.haftaIcerik[haftaNo];
   if (!yic || !(yic.konular || yic.kazanimlar || yic.yontem || yic.arac || yic.degerlendirme)) {
     alert("Yıllık Plan'da bu haftaya ait içerik henüz girilmemiş.");
@@ -2322,6 +2344,47 @@ function renderYillikHaftaTablosu(p) {
     <tbody>${rows}</tbody></table>
   </div>`;
 }
+// Türkiye Yüzyılı Maarif Modeli'nin yeni yıllık plan şablonu — 12 içerik
+// alanı (bkz. bosYillikHaftaIcerik). Tarih/tatil bilgisi Eski Sistem'le
+// aynı şekilde S.akademikTakvim'den canlı okunur, sadece içerik alanları
+// farklı. Sütun sayısı fazla olduğu için (13) sayfa yatay kaydırılabilir —
+// app genelindeki otomatik yatay kaydırma butonları burada da çalışır.
+const MAARIF_YILLIK_ALANLAR = [
+  ["dersSaatiNot", "Ders Saati"], ["uniteTema", "Ünite / Tema"], ["konu", "Konu"],
+  ["ogrenmeCiktilari", "Öğrenme Çıktıları"], ["surecBilesenleri", "Süreç Bileşenleri"],
+  ["olcmeDegerlendirme", "Ölçme ve Değerlendirme"], ["sdb", "Sosyal-Duygusal Öğrenme Becerileri"],
+  ["degerler", "Değerler"], ["okuryazarlik", "Okuryazarlık Becerileri"],
+  ["belirliGunHafta", "Belirli Gün ve Haftalar"], ["farklilastirma", "Farklılaştırma"],
+  ["okulTemelliPlanlama", "Okul Temelli Planlama"]
+];
+function renderYillikHaftaTablosuMaarif(p) {
+  const haftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
+  if (!haftalar.length) {
+    return `<div class="card small no-print" style="text-align:center;padding:24px 16px;">
+      Önce <b>Çalışma Yılı</b> sekmesinden haftalık ders takvimini oluşturun — bu tablo oradaki haftaları otomatik kullanacak.
+    </div>`;
+  }
+  const alan = (h, field) => {
+    const ic = p.haftaIcerik[h.no] || {};
+    return `<td><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="updateYillikHaftaIcerik('${p.id}',${h.no},'${field}',this.value)" onblur="save()">${escHtml(ic[field] || "")}</textarea><div class="print-only">${nlToBr(ic[field] || "")}</div></td>`;
+  };
+  const rows = haftalar.map(h => {
+    if (h.tatilMi) {
+      return `<tr>
+        <td style="white-space:nowrap;">${escHtml(h.tarihAraligi)}</td>
+        <td colspan="${MAARIF_YILLIK_ALANLAR.length}" style="text-align:center;font-weight:600;background:var(--panel-2);">${escHtml(h.tatilAdi || "TATİL")}</td>
+      </tr>`;
+    }
+    return `<tr>
+      <td style="white-space:nowrap;">${escHtml(h.tarihAraligi)}</td>
+      ${MAARIF_YILLIK_ALANLAR.map(([field]) => alan(h, field)).join("")}
+    </tr>`;
+  }).join("");
+  return `<div class="card" style="overflow-x:auto;">
+    <table style="width:100%;"><thead><tr><th style="width:90px;">Tarih</th>${MAARIF_YILLIK_ALANLAR.map(([, label]) => `<th>${escHtml(label)}</th>`).join("")}</tr></thead>
+    <tbody>${rows}</tbody></table>
+  </div>`;
+}
 // İmza bloğu — S.teachers'dan (ders programı öğretmen listesi) BAĞIMSIZ,
 // kendi listesi (S.yillikPlanImzaListesi): alandaki öğretmen sayısı
 // zamanla artıp azalsa da, imza sirkülerini (kurumun onay/imza
@@ -2438,7 +2501,7 @@ function renderYillikPlanIcerik(p) {
   </table>
   ${sinavHtml}
   ${renderIsguluTakvimi(ogretimYili)}
-  ${renderYillikHaftaTablosu(p)}
+  ${p.sistem === "maarif" ? renderYillikHaftaTablosuMaarif(p) : renderYillikHaftaTablosu(p)}
   ${renderYillikImzaBlogu()}`;
 }
 // Yıllık Plan'ın Excel çıktısı için, HTML'i düz metne çevirmek yerine
@@ -2456,6 +2519,11 @@ function extractYillikPlanForExcel(p) {
   const haftalar = (Array.isArray(t.haftalar) ? t.haftalar : []).map(h => {
     if (h.tatilMi) return { tarihAraligi: h.tarihAraligi, tatilMi: true, tatilAdi: h.tatilAdi || "TATİL" };
     const ic = p.haftaIcerik[h.no] || {};
+    if (p.sistem === "maarif") {
+      const maarif = { tarihAraligi: h.tarihAraligi, tatilMi: false };
+      MAARIF_YILLIK_ALANLAR.forEach(([field]) => { maarif[field] = ic[field] || ""; });
+      return maarif;
+    }
     return {
       tarihAraligi: h.tarihAraligi, tatilMi: false,
       kazanimlar: ic.kazanimlar || "", konular: ic.konular || "",
@@ -2774,23 +2842,37 @@ function renderCalismaYiliTab() {
   </div>
   ${renderAkademikTakvimKarti()}`;
 }
+function renderYillikPlanSistemSekmeleri() {
+  const sekmeler = [
+    { id: "eski", label: "Eski Sistem" },
+    { id: "maarif", label: "Maarif Model" }
+  ];
+  return `<div class="card no-print">
+    <div class="small" style="margin-bottom:6px;font-weight:600;">Yıllık Plan Sistemi</div>
+    <div class="row">
+      ${sekmeler.map(s => `<button class="btn ${activePlanSistem === s.id ? 'primary' : ''}" onclick="setActivePlanSistem('${s.id}')">${s.label}</button>`).join("")}
+    </div>
+  </div>`;
+}
 function renderYillikPlanSecTab() {
-  const entries = planGirdileriniFiltrele(S.yillikPlanlar.slice().sort((a, b) => (a.sinif + a.ders).localeCompare(b.sinif + b.ders, "tr")));
+  const tumEntries = S.yillikPlanlar.filter(p => (p.sistem || "eski") === activePlanSistem);
+  const entries = planGirdileriniFiltrele(tumEntries.slice().sort((a, b) => (a.sinif + a.ders).localeCompare(b.sinif + b.ders, "tr")));
   const { listHtml, activeEntry } = planKademeliSeciciVeAktifGirdi("yillik", entries);
 
   const contentHtml = activeEntry ? renderYillikPlanIcerik(activeEntry) : `<div class="card small no-print" style="text-align:center;padding:30px 20px;">
-      ${entries.length === 0 ? "Henüz yüklenmiş bir yıllık plan yok." : "Devam etmek için yukarıdan Dal, Sınıf ve Ders seçin."}
+      ${entries.length === 0 ? "Bu sistemde henüz yüklenmiş bir yıllık plan yok." : "Devam etmek için yukarıdan Dal, Sınıf ve Ders seçin."}
     </div>`;
 
   const dosyaAdi = activeEntry ? ("Yıllık Plan - " + activeEntry.sinif + " - " + activeEntry.ders) : "Yıllık Plan";
 
   return `
+  ${renderYillikPlanSistemSekmeleri()}
   ${activeEntry ? `
   <div class="card no-print">
     <div class="row no-print">
       <button class="btn danger" onclick="deletePlanEntry('yillik','${activeEntry.id}')">Bu Planı Sil</button>
     </div>
-    ${belgeAracCubugu(dosyaAdi, false, "indirYillikPlanExcel")}
+    ${belgeAracCubugu(dosyaAdi, activePlanSistem === "maarif", "indirYillikPlanExcel")}
   </div>` : ""}
   ${listHtml}
   <div class="print-area">
