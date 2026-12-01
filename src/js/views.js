@@ -69,11 +69,6 @@ let multiSelectMode = false;
 let selectedTeacherCells = new Set();
 let activeOffTeacherId = null;
 let activePlanSistem = "eski";
-function setActivePlanSistem(v) {
-  activePlanSistem = v;
-  activePlanDal.yillik = null; activePlanSinif.yillik = null; activePlanEntryId.yillik = null;
-  renderMain();
-}
 let activePlanEntryId = { yillik: null, gunluk: null };
 
 /* ---- Sol Menü: Aktif Dal süzgeci ----
@@ -2842,37 +2837,29 @@ function renderCalismaYiliTab() {
   </div>
   ${renderAkademikTakvimKarti()}`;
 }
-function renderYillikPlanSistemSekmeleri() {
-  const sekmeler = [
-    { id: "eski", label: "Eski Sistem" },
-    { id: "maarif", label: "Maarif Model" }
-  ];
-  return `<div class="card no-print">
-    <div class="small" style="margin-bottom:6px;font-weight:600;">Yıllık Plan Sistemi</div>
-    <div class="row">
-      ${sekmeler.map(s => `<button class="btn ${activePlanSistem === s.id ? 'primary' : ''}" onclick="setActivePlanSistem('${s.id}')">${s.label}</button>`).join("")}
-    </div>
-  </div>`;
-}
+// Dersler tek listede gösterilir — Eski Sistem/Maarif Model ayrımı
+// kullanıcıya hiçbir şekilde gösterilmez (iki ayrı "sistem" seçimi kafa
+// karıştırır). Her ders zaten hangi şablona aitse (p.sistem) onunla
+// render edilir (bkz. renderYillikPlanIcerik) — bir ders yeni müfredata
+// taşındığında (bkz. model.js'teki tek seferlik migrasyonlar) listede
+// otomatik olarak yeni şablonuyla görünür, eskisi kalmaz.
 function renderYillikPlanSecTab() {
-  const tumEntries = S.yillikPlanlar.filter(p => (p.sistem || "eski") === activePlanSistem);
-  const entries = planGirdileriniFiltrele(tumEntries.slice().sort((a, b) => (a.sinif + a.ders).localeCompare(b.sinif + b.ders, "tr")));
+  const entries = planGirdileriniFiltrele(S.yillikPlanlar.slice().sort((a, b) => (a.sinif + a.ders).localeCompare(b.sinif + b.ders, "tr")));
   const { listHtml, activeEntry } = planKademeliSeciciVeAktifGirdi("yillik", entries);
 
   const contentHtml = activeEntry ? renderYillikPlanIcerik(activeEntry) : `<div class="card small no-print" style="text-align:center;padding:30px 20px;">
-      ${entries.length === 0 ? "Bu sistemde henüz yüklenmiş bir yıllık plan yok." : "Devam etmek için yukarıdan Dal, Sınıf ve Ders seçin."}
+      ${entries.length === 0 ? "Henüz yüklenmiş bir yıllık plan yok." : "Devam etmek için yukarıdan Dal, Sınıf ve Ders seçin."}
     </div>`;
 
   const dosyaAdi = activeEntry ? ("Yıllık Plan - " + activeEntry.sinif + " - " + activeEntry.ders) : "Yıllık Plan";
 
   return `
-  ${renderYillikPlanSistemSekmeleri()}
   ${activeEntry ? `
   <div class="card no-print">
     <div class="row no-print">
       <button class="btn danger" onclick="deletePlanEntry('yillik','${activeEntry.id}')">Bu Planı Sil</button>
     </div>
-    ${belgeAracCubugu(dosyaAdi, activePlanSistem === "maarif", "indirYillikPlanExcel")}
+    ${belgeAracCubugu(dosyaAdi, activeEntry.sistem === "maarif", "indirYillikPlanExcel")}
   </div>` : ""}
   ${listHtml}
   <div class="print-area">
