@@ -178,3 +178,27 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
   tamamen boş kalıyordu. Yeni bir ders eklerken içerik üretim scriptinde
   haftaları DOĞRUDAN gerçek takvim no'suyla (tatil olmayan haftaların
   listesiyle, ör. `[1,2,...,9,11,...,19,21,...,24,26,...,40]`) anahtarla.
+
+- **Akademik Takvim'de `pazartesi` (gerçek tarih) vs `tarihAraligi` (metin)
+  uyuşmazlığı (2026 Aralık, düzeltildi):** `S.akademikTakvim.haftalar[].
+  tarihAraligi` kullanıcının kendi orijinal Excel'inden gelen, GÜVENİLİR
+  kaynaktır. `pazartesi` ise ayrı bir alan — eskiden öğretim yılı
+  başlangıcından SADECE hafta NUMARASINA göre doğrusal (+7 gün × no)
+  hesaplanıyordu (model.js, normalizeState). Bu, Yarıyıl Tatili'nin
+  GERÇEKTE 2 takvim haftası sürdüğü ("25-29 Ocak" VE "01-05 Şubat") ama
+  haftalar ızgarasında TEK hafta numarasıyla (no:20) temsil edildiği bir
+  yılda yanlış sonuç veriyordu: no:21'in `tarihAraligi`'si doğru şekilde
+  "08-12 Şubat" diyordu ama doğrusal hesap "01.02.2027"ye (bir hafta
+  GERİYE) düşüyordu — 21. haftadan itibaren YILIN GERİ KALANININ TAMAMI
+  (21-40, Şubat-Haziran) 1 takvim haftası kaymış `pazartesi` taşıyordu.
+  Ekranda/PDF'te sorun görünmüyordu çünkü gösterilen hep `tarihAraligi`
+  metniydi — ama `pazartesi`'ye dayanan HERHANGİ bir tarih hesaplaması
+  (örn. Devamsızlık'ın otomatik okul/tatil günü tespiti, bkz. yukarı)
+  sessizce yanlış hafta sınırını kullanıyordu. **Düzeltme:** `pazartesi`
+  artık HER ZAMAN `tarihAraligi` metninden türetiliyor (ilk gün + ay adı
+  ayrıştırılıp öğretim yılının doğru yarısına — Eylül-Aralık ilk yıl,
+  Ocak-Ağustos ikinci yıl — yerleştiriliyor), sadece ayrıştırılamazsa eski
+  doğrusal hesaba düşülüyor. Yeni bir öğretim yılı/takvim eklenirken
+  `tarihAraligi` metinlerinin biçimi ("DD-DD Ay" ya da "DD Ay - DD Ay")
+  bozulmamalı — ayrıştırıcı bu iki biçimi tanıyor, başka bir biçim
+  sessizce doğrusal hesaba düşer (yanlış ama fark edilmesi zor).
