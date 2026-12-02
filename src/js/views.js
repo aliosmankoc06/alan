@@ -9910,6 +9910,7 @@ function yeniOgretimYilinaGec() {
       `• ${mezunOlacak} sınıf (12. sınıflar) MEZUN olup aktif çalışmadan çıkacak.\n` +
       `• Öğrenci Listesi'ndeki sınıfları da otomatik güncellenecek, mezunlar listeden çıkacak.\n` +
       `• Staj Yerleştirme'de planladığınız (eski 11. sınıf, şimdi gerçekten 12. olan) öğrenciler "Stajda Olan Öğrenciler" modülüne taşınacak; eski 12. sınıf (mezun olan) stajyer kayıtları o modülden çıkacak.\n` +
+      `• Dal Yerleştirme listesi (bu yılın 9. sınıf dal çalışma kağıdı artık tamamlandığı için) temizlenecek — gelecek yılın yeni 9. sınıfları için baştan boş başlayacaksınız.\n` +
       `• Performans kayıtlarındaki sınıflar da aynı şekilde bir üst sınıfa taşınacak, mezun olanlar aktif listeden çıkacak.\n` +
       `• Yıllık Plan ve Günlük Plan'a DOKUNULMAYACAK — buradaki içerik sınıfa değil o sınıf seviyesinin müfredatına ait, gelecek yıl aynı adla açacağınız yeni sınıf için olduğu gibi kalacak.\n\n` +
       `Devam edilsin mi?`,
@@ -9932,6 +9933,18 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
   // doğru (bümlenmiş) hâliyle karşılaştırsın diye.
   S.stajdakiOgrenciler = S.stajdakiOgrenciler.filter(st => sinifAdiGradeCikar(st.sinif) !== 12);
   S.stajdakiOgrenciler.forEach(st => { const yeni = sinifAdiBirUstSinifaBump(st.sinif); if (yeni) st.sinif = yeni; });
+
+  // Dal Yerleştirme (9. sınıftan 10. sınıfa dal seçimi): bu, S.classes/
+  // S.students'ı OTOMATİK güncellemeyen, ayrı bir "bu yılın çalışma
+  // kağıdı" — alan şefi sonucu buradan görüp gelecek yılın sınıflarını
+  // elle oluştururken kullanıyor. Geçiş tamamlandığında bu yılın 9.
+  // sınıfları zaten 10. sınıfa taşınmış oluyor; bu listeye DOKUNULMAZSA
+  // eski (artık var olmayan "9-A" gibi bir sınıfa ait) kayıtlar yeni
+  // yılın henüz hiç yerleştirilmemiş 9. sınıflarıyla karışarak sonsuza
+  // kadar aktif listede kalırdı (denetimde bulundu, gerçek veriyle
+  // doğrulandı). Yukarıdaki donemArsiviKaydet ile zaten tam kopyası
+  // saklandığı için güvenle sıfırlanabilir.
+  S.dalYerlestirmeOgrencileri = [];
 
   // Staj Yerleştirme (S.students): eski 11. sınıf planlananlar şimdi
   // gerçekten 12. oldu -> Stajda Olan Öğrenciler'e taşı; eski 12. (mezun)
