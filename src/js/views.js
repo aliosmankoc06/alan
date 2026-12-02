@@ -4644,6 +4644,16 @@ function updateRehberlikAlan(raporId, field, value) {
   if (r) r[field] = value.trim();
   save();
 }
+/* Veli toplantı/yönlendirme sayıları serbest metin alanı — idareye
+   teslim edilen resmi raporda "-5"/"abc" gibi anlamsız girişler sessizce
+   basılmasın diye sadece GÖSTERİMDE negatif/sayısal-olmayan değerler
+   "—" ile değiştirilir (kullanıcının yazdığı ham değer silinmez/değiştirilmez,
+   sadece yazdırma/özet metninde süzülür). */
+function rehberlikSayiGoster(v) {
+  if (v === "" || v === null || v === undefined) return "—";
+  const n = Number(v);
+  return (isNaN(n) || n < 0) ? "—" : String(v).trim();
+}
 function renderRehberlikRaporuDetay(r) {
   const k = S.kurumBilgileri;
   const ayGruplari = [];
@@ -4671,7 +4681,7 @@ function renderRehberlikRaporuDetay(r) {
     <div><label class="small">Rehberlik Servisine Yönlendirilen Kız</label><input type="text" style="width:80px" value="${escHtml(r.yonlendirilenKizSayisi)}" onchange="updateRehberlikAlan('${r.id}','yonlendirilenKizSayisi',this.value)"></div>
     <div><label class="small">Erkek</label><input type="text" style="width:80px" value="${escHtml(r.yonlendirilenErkekSayisi)}" onchange="updateRehberlikAlan('${r.id}','yonlendirilenErkekSayisi',this.value)"></div>
   </div>
-  <p class="small">Yapılan Veli Toplantı Sayısı: ${escHtml(r.veliToplantiSayisi || '—')} &nbsp;&nbsp; Rehberlik Servisine Yönlendirilen Öğrenci Sayısı: Kız: ${escHtml(r.yonlendirilenKizSayisi || '—')} &nbsp; Erkek: ${escHtml(r.yonlendirilenErkekSayisi || '—')}</p>
+  <p class="small">Yapılan Veli Toplantı Sayısı: ${escHtml(rehberlikSayiGoster(r.veliToplantiSayisi))} &nbsp;&nbsp; Rehberlik Servisine Yönlendirilen Öğrenci Sayısı: Kız: ${escHtml(rehberlikSayiGoster(r.yonlendirilenKizSayisi))} &nbsp; Erkek: ${escHtml(rehberlikSayiGoster(r.yonlendirilenErkekSayisi))}</p>
   <p class="small" style="margin-top:10px;">Sınıf rehberlik planındaki çalışmalar yapılıp yazılacak. Her dönem sonunda idareye teslim edilecek. 4 hafta süren aylar için 4 hafta, 5 hafta süren aylar için 5 hafta doldurulacak.<br>
   ı) Sınıfıyla ilgili yürüttüğü rehberlik çalışmalarına ilişkin raporu her dönem sonunda eğitim kurumu müdürüne sunar. (Millî Eğitim Bakanlığı Rehberlik ve Psikolojik Danışma Hizmetleri Yönetmeliği, Sınıf Rehber Öğretmeninin Görevleri)</p>
   <table style="width:100%;border:none;margin-top:24px;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
@@ -4915,6 +4925,7 @@ function selectToplanti(id) { activeToplantiId = id; renderMain(); }
 function devamsizlikDurumHesapla(gun) {
   const n = parseFloat(String(gun).replace(",", "."));
   if (isNaN(n)) return "";
+  if (n < 0) return "—";
   if (n >= 30) return "SINIR AŞILDI";
   if (n >= 25) return "DİKKAT";
   if (n >= 20) return "TAKİPTE";
@@ -5113,7 +5124,7 @@ function viewOkulZumresi() {
     <div class="row"><button class="btn primary" onclick="addToplanti()">Yeni Toplantı Ekle</button>
       ${active ? `<button class="btn" onclick="toplantiYeniDonemeKopyala('${active.id}')" title="İçeriği koruyarak yeni bir dönem için kopyala, orijinali silinmez">Kopyala (Yeni Döneme)</button><button class="btn danger" onclick="deleteToplanti('${active.id}')">Bu Toplantıyı Sil</button>` : ""}
     </div>
-    ${belgeAracCubugu(dosyaAdi)}
+    ${active ? belgeAracCubugu(dosyaAdi) : ""}
   </div>
   ${listHtml}
   <div class="print-area">
@@ -6859,7 +6870,20 @@ function snOrtalama(vals) {
   const nums = vals.map(snSayi).filter(v => v !== null);
   return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
 }
-function snDonemOrt(d) { return snOrtalama([d.t1, d.t2, d.ih1, d.ih2, d.proje, d.deney]); }
+function snDonemOrt(d) {
+  // Resmi Dönem Not Fişi (renderNotFisiTek) dört ayrı kategori üzerinden
+  // ortalama alır: Temrin, İş-Hizmet, Proje, Deney. Temrin ve İş-Hizmet'in
+  // her biri aslında 2 alt ölçüm (t1/t2, ih1/ih2) — bunları düz 6 değerin
+  // içine katmak (eski hali) Temrin+İş-Hizmet'e fiilen 2 kat ağırlık
+  // verip Proje/Deney'i 1 kat bırakıyordu, aynı veriyle iki farklı "Dönem
+  // Ortalaması" üretiyordu (çizelge vs. Not Fişi). Artık ikisi de aynı
+  // dört-kategori ortalamasını kullanıyor.
+  const temrin = snOrtalama([d.t1, d.t2]);
+  const isHizmet = snOrtalama([d.ih1, d.ih2]);
+  const proje = snSayi(d.proje) || 0;
+  const deney = snSayi(d.deney) || 0;
+  return snOrtalama([temrin, isHizmet, proje, deney]);
+}
 function snIsDosyasiPuani(k) {
   if (k.isDosyasiTeslimEtmedi) return 0;
   return ["k1", "k2", "k3", "k4"].reduce((sum, f) => sum + (snSayi(k.isDosyasi[f]) || 0), 0);
@@ -7032,7 +7056,31 @@ function snRosterTablo(kind, kayitlar) {
   return `
   <p class="small no-print" style="margin:6px 0;">↔ Tablo geniş — sağa/sola kaydırarak diğer sütunları görebilirsiniz.</p>
   <div class="card" style="overflow-x:auto;">
-    <table style="width:100%;font-size:11px;">
+    <table class="sn-roster-tablo" style="width:100%;font-size:11px;">
+      <colgroup>
+        <col style="width:2.5%">
+        <col style="width:4%">
+        <col class="no-print">
+        <col class="no-print">
+        <col class="print-only-cell" style="width:9%">
+        <col class="no-print">
+        <col class="print-only-cell" style="width:2.5%">
+        <col style="width:3%"><col style="width:3%"><col style="width:3%"><col style="width:3%"><col style="width:3%"><col style="width:3%">
+        <col style="width:3%">
+        <col style="width:3%"><col style="width:3%"><col style="width:3%"><col style="width:3%"><col style="width:3%"><col style="width:3%">
+        <col style="width:3%">
+        <col style="width:3.5%">
+        <col style="width:2.5%"><col style="width:2.5%"><col style="width:2.5%"><col style="width:2.5%">
+        <col class="no-print">
+        <col style="width:3%">
+        <col style="width:3%">
+        <col style="width:3.5%">
+        <col style="width:3%">
+        <col style="width:6%">
+        <col style="width:8%">
+        <col class="no-print">
+        <col class="no-print">
+      </colgroup>
       <thead>
         <tr>
           <th rowspan="2">Sıra</th>
@@ -7529,9 +7577,9 @@ function renderSarfNotCizelgesi(kind, kayitlar, t, baslik) {
     siraNo++;
     return `<tr>
       <td>${siraNo}</td>
-      <td class="no-print"><input type="text" value="${escHtml(k.tckn)}" style="width:100px;" onchange="snGuncelleAlan('${kind}','${k.id}','tckn',this.value)"><span class="print-only-inline">${escHtml(k.tckn || '-')}</span></td>
+      <td><input class="no-print" type="text" value="${escHtml(k.tckn)}" style="width:100px;" onchange="snGuncelleAlan('${kind}','${k.id}','tckn',this.value)"><span class="print-only-inline">${escHtml(k.tckn || '-')}</span></td>
       <td>${escHtml(k.ad)} ${escHtml(k.soyad)}</td>
-      <td class="no-print"><input type="text" value="${escHtml(k.kagitAdedi)}" style="width:44px;text-align:center;" onchange="snGuncelleAlan('${kind}','${k.id}','kagitAdedi',this.value)"><span class="print-only-inline">${escHtml(k.kagitAdedi || '-')}</span></td>
+      <td><input class="no-print" type="text" value="${escHtml(k.kagitAdedi)}" style="width:44px;text-align:center;" onchange="snGuncelleAlan('${kind}','${k.id}','kagitAdedi',this.value)"><span class="print-only-inline">${escHtml(k.kagitAdedi || '-')}</span></td>
       <td>${escHtml(String(k.sinavPuani || '-'))}</td>
     </tr>`;
   }).join("");
@@ -7574,7 +7622,7 @@ function renderIsDosyasiDerecelendirme(kind, kayitlar, baslik) {
       <td>${escHtml(k.soyad)}</td>
       ${hucre("k1")}${hucre("k2")}${hucre("k3")}${hucre("k4")}
       <td style="font-weight:600;">${toplam}</td>
-      <td class="no-print"><input type="text" value="${escHtml(k.aciklama)}" style="width:110px;" onchange="snGuncelleAlan('${kind}','${k.id}','aciklama',this.value)"><span class="print-only-inline">${escHtml(k.aciklama)}</span></td>
+      <td><input class="no-print" type="text" value="${escHtml(k.aciklama)}" style="width:110px;" onchange="snGuncelleAlan('${kind}','${k.id}','aciklama',this.value)"><span class="print-only-inline">${escHtml(k.aciklama)}</span></td>
     </tr>`;
   }).join("");
   const n = kayitlar.length || 1;
@@ -7706,8 +7754,8 @@ function renderNotFisiTek(kind, k, donem) {
       <tbody><tr>
         <td>${escHtml(k.ogrenciNo)}</td><td>${escHtml(k.ad)} ${escHtml(k.soyad)}</td><td>${escHtml(DAL_LABELS[k.dal] || k.dal || '')}</td>
         <td>${temrin.toFixed(1)}</td><td>${isHizmet.toFixed(1)}</td><td>${proje}</td><td>${deney}</td>
-        <td class="no-print"><input type="text" value="${escHtml(k.telafiEgitimPuani)}" style="width:44px;text-align:center;" onchange="snGuncelleAlan('${kind}','${k.id}','telafiEgitimPuani',this.value)"><span class="print-only-inline">${escHtml(k.telafiEgitimPuani || '-')}</span></td>
-        <td class="no-print"><input type="text" value="${escHtml(k.beceriYarismaPuani)}" style="width:44px;text-align:center;" onchange="snGuncelleAlan('${kind}','${k.id}','beceriYarismaPuani',this.value)"><span class="print-only-inline">${escHtml(k.beceriYarismaPuani || '-')}</span></td>
+        <td><input class="no-print" type="text" value="${escHtml(k.telafiEgitimPuani)}" style="width:44px;text-align:center;" onchange="snGuncelleAlan('${kind}','${k.id}','telafiEgitimPuani',this.value)"><span class="print-only-inline">${escHtml(k.telafiEgitimPuani || '-')}</span></td>
+        <td><input class="no-print" type="text" value="${escHtml(k.beceriYarismaPuani)}" style="width:44px;text-align:center;" onchange="snGuncelleAlan('${kind}','${k.id}','beceriYarismaPuani',this.value)"><span class="print-only-inline">${escHtml(k.beceriYarismaPuani || '-')}</span></td>
         <td style="font-weight:600;">${donemOrt}</td><td>${sayiYaziIleTr(donemOrtTamsayi)}</td>
       </tr></tbody>
     </table>
@@ -9071,13 +9119,13 @@ function renderKagitDetay(kagit, kind) {
   const soruBlok = seciliSorular.map((q, i) => {
     if (q.tur === "test") {
       return `
-      <div style="margin-top:14px;">
+      <div style="margin-top:14px;page-break-inside:avoid;">
         <div><b>${i + 1}.</b> ${escHtml(q.soruMetni)} <span class="small">(${q.puan} puan)</span></div>
         ${q.secenekler.map(s => `<div style="margin-left:18px;">${escHtml(s.harf)}) ${escHtml(s.metin)}</div>`).join("")}
       </div>`;
     }
     return `
-    <div style="margin-top:14px;">
+    <div style="margin-top:14px;page-break-inside:avoid;">
       <div><b>${i + 1}.</b> ${escHtml(q.soruMetni)} <span class="small">(${q.puan} puan)</span></div>
       <div style="border-bottom:1px solid #ccc;height:22px;margin-top:8px;"></div>
       <div style="border-bottom:1px solid #ccc;height:22px;margin-top:8px;"></div>
@@ -9087,9 +9135,9 @@ function renderKagitDetay(kagit, kind) {
   const cevapBlok = seciliSorular.map((q, i) => {
     if (q.tur === "test") {
       const dogru = (q.secenekler || []).find(s => s.dogru);
-      return `<div style="margin-top:10px;"><b>${i + 1}.</b> ${dogru ? `${escHtml(dogru.harf)}) ${escHtml(dogru.metin)}` : '<i>Doğru seçenek işaretlenmemiş</i>'} <span class="small">(${q.puan} puan)</span></div>`;
+      return `<div style="margin-top:10px;page-break-inside:avoid;"><b>${i + 1}.</b> ${dogru ? `${escHtml(dogru.harf)}) ${escHtml(dogru.metin)}` : '<i>Doğru seçenek işaretlenmemiş</i>'} <span class="small">(${q.puan} puan)</span></div>`;
     }
-    return `<div style="margin-top:10px;"><b>${i + 1}.</b> ${q.cevapAnahtari ? nlToBr(q.cevapAnahtari) : '<i>Cevap anahtarı girilmedi</i>'} <span class="small">(${q.puan} puan)</span></div>`;
+    return `<div style="margin-top:10px;page-break-inside:avoid;"><b>${i + 1}.</b> ${q.cevapAnahtari ? nlToBr(q.cevapAnahtari) : '<i>Cevap anahtarı girilmedi</i>'} <span class="small">(${q.puan} puan)</span></div>`;
   }).join("");
 
   const belgeSeciciBar = `
@@ -9980,6 +10028,12 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
       if (yeniAd) c.name = yeniAd;
       c.grade += 1;
       c.assignments = [];
+      // assignments sıfırlanınca eski S.schedule hücreleri (eski
+      // ders/öğretmen atamalarına ait) yetim kalıyordu — isClassFree/
+      // isTeacherFreeAt bunları hâlâ "dolu" sayıp yeni yılın Otomatik
+      // Dağıt'ını ve o öğretmenin müsaitliğini bozuyordu (denetimde
+      // bulundu, gerçek geçişle doğrulandı).
+      clearClassSchedule(c.id);
     } else if (c.grade === 12) {
       mezunSinifIdleri.add(c.id);
     }

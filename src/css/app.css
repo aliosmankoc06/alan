@@ -371,6 +371,17 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      genişletip sayfanın sağından taşırıyor (yarım/kesik çıktı). Sabit
      düzenle bütün sütunlar sayfa genişliğini paylaşmak zorunda kalıyor,
      metin hücre içinde kelime kelime sarıyor — hiçbir şey kesilmiyor. */
+  /* Kalfalık-Ustalık/Beceri Sınavı değerlendirme çizelgesi (snRosterTablo,
+     views.js) ekranda ~35 sütun, yatay kaydırmalı bir düzenleme tablosu;
+     yazdırmada (no-print giriş alanları düşünce) ~29 sütuna iniyor ama
+     table-layout:auto bırakılırsa tarayıcı yine de her sütunu kendi
+     içeriğine göre genişletip sayfanın sağından taşırıyordu (Sınav Puanı,
+     Beceri Sınav Puanı, Yıl Sonu, Sonuç sütunları sayfa dışında kalıp
+     tamamen kayboluyordu). Sadece YAZDIRMADA sabit düzene geçiyoruz —
+     ekranda auto bırakılıyor ki geniş/kaydırmalı düzenleme deneyimi
+     bozulmasın. */
+  .sn-roster-tablo{table-layout:fixed;}
+  .sn-roster-tablo .pill{display:block;width:100%;box-sizing:border-box;text-align:center;overflow-wrap:break-word;white-space:normal;}
   .maarif-yillik-tablo{table-layout:fixed;font-size:7px;line-height:1.25;}
   .maarif-yillik-tablo td,.maarif-yillik-tablo th{overflow-wrap:break-word;word-break:break-word;padding:2px 3px;}
   .maarif-yillik-tablo th{font-size:7px;}
