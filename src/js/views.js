@@ -2451,16 +2451,33 @@ function extractProgramlarScheduleForExcel() {
     return { name: t.name, rows };
   });
 }
-async function exportCurrentViewAsExcel(dosyaAdi, stacked) {
-  const belge = belgeAraci();
-  if (!belge) { alert("Excel olarak indirme için bu özellik yüklenemedi — internet bağlantını kontrol et."); return; }
-  if (stacked) {
+// Programlar (Ders Dağıtım) ekranının KENDİ özel Excel çıktısı —
+// belgeAracCubugu'nun 3. parametresi (ozelExcelFn) ile çağrılır, tıpkı
+// indirGunlukPlanExcel/indirYillikPlanExcel/indirNormKadroExcel gibi.
+// ÖNEMLİ (gerçek hata, düzeltildi): bu özel dışa aktarma eskiden
+// exportCurrentViewAsExcel'in 2. parametresi ("stacked") ÜZERİNDEN,
+// belgeAracCubugu'ya YAZDIRMA YÖNÜ için verilen "landscape" bayrağı
+// yeniden kullanılarak tetikleniyordu. Devamsızlık, Dönem Not Fişi gibi
+// SADECE yazdırmayı yatay yapmak için `belgeAracCubugu(ad, true)` çağıran
+// (özel bir Excel fonksiyonu OLMAYAN) her ekran, bu yüzden "Excel Olarak
+// İndir"e tıklanınca kendi tablosu yerine YANLIŞLIKLA bu fonksiyonun
+// S.teachers/S.schedule'dan ürettiği Öğretmen Programı'nı indiriyordu —
+// kullanıcı Devamsızlık'ı indirmek isteyip Ders Programı dosyası aldı,
+// gerçek indirilen dosyada bulundu. Artık tamamen ayrı, kendi adıyla
+// çağrılan bir fonksiyon; "landscape" sadece yazdırma yönünü etkiliyor.
+function indirProgramlarScheduleExcel(dosyaAdi) {
+  (async () => {
+    const belge = belgeAraci();
+    if (!belge) { alert("Excel olarak indirme için bu özellik yüklenemedi — internet bağlantını kontrol et."); return; }
     const blocks = extractProgramlarScheduleForExcel();
     if (blocks.length === 0) { alert("Bu sayfada indirilecek bir tablo bulunamadı."); return; }
     const path = await belge.exportScheduleExcel(guvenliDosyaAdi(dosyaAdi) + ".xlsx", blocks);
     if (path) alert("Excel olarak kaydedildi:\n" + path);
-    return;
-  }
+  })();
+}
+async function exportCurrentViewAsExcel(dosyaAdi) {
+  const belge = belgeAraci();
+  if (!belge) { alert("Excel olarak indirme için bu özellik yüklenemedi — internet bağlantını kontrol et."); return; }
   const tables = extractPrintTables().filter(t => t.rows.length > 0);
   if (tables.length === 0) { alert("Bu sayfada indirilecek bir tablo bulunamadı."); return; }
   const sheets = tables.map((t, i) => ({ name: t.name || (tables.length > 1 ? "Tablo " + (i + 1) : "Sayfa1"), rows: t.rows }));
@@ -2506,7 +2523,7 @@ function runIndirOption(format) {
   if (format === "pdf") exportCurrentViewAsPdf(indirMenuDosyaAdi, indirMenuLandscape);
   else if (format === "excel") {
     if (indirMenuOzelExcelFn && typeof window[indirMenuOzelExcelFn] === "function") window[indirMenuOzelExcelFn](indirMenuDosyaAdi);
-    else exportCurrentViewAsExcel(indirMenuDosyaAdi, indirMenuLandscape);
+    else exportCurrentViewAsExcel(indirMenuDosyaAdi);
   }
   else if (format === "word") exportCurrentViewAsWord(indirMenuDosyaAdi, indirMenuLandscape);
 }
@@ -11552,7 +11569,7 @@ function viewProgramlar() {
     <p class="small">En yüksek ile en düşük genel toplam saat arasındaki fark şu an: <b>${spreadNow} saat</b> ${spreadNow <= 3 ? '(uygun)' : '(hedefin üzerinde — "Programı Yenile" ile yeniden dengelenebilir)'}</p>
     <table><tr><th>Öğretmen</th><th>Ders Saati</th><th>Koordinatörlük Saati</th><th>Genel Toplam</th><th>Hedef</th><th>Durum</th></tr>${teacherRows}</table>
   </div>
-  <div class="card no-print">${belgeAracCubugu(dosyaAdi, true)}</div>
+  <div class="card no-print">${belgeAracCubugu(dosyaAdi, true, "indirProgramlarScheduleExcel")}</div>
   <div class="print-area">${body}</div>`;
 }
 function toggleMultiSelectFor(teacherId) {
