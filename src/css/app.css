@@ -383,6 +383,14 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
   .staj-devam-tablo{table-layout:fixed;font-size:8.5px;}
   .staj-devam-tablo th,.staj-devam-tablo td{padding:1px 2px;}
   .staj-devam-isletme{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  /* Gün hücrelerindeki kısa etiket (YOK/S.Yok/ÖS.Yok/Okul/Tatil) — otomatik
+     okul/tatil doldurma eklendikçe bu etiketler artık neredeyse her hafta
+     basılıyor; dar gün sütununa (30-31 gün bir ayda ~16px) sığmayınca
+     inline span varsayılan olarak taşıp komşu hücrenin üzerine biniyordu
+     (gerçek PDF'te görüldü). display:block+overflow:hidden hücre
+     genişliğiyle sınırlar, taşma yerine kırpar — veri kaybı değil, sadece
+     görsel: tam metin ekran select'inde ve title tooltip'inde zaten var. */
+  .staj-devam-tablo td .print-only-inline{display:block;overflow:hidden;white-space:nowrap;}
   .sn-roster-tablo{table-layout:fixed;}
   .sn-roster-tablo .pill{display:block;width:100%;box-sizing:border-box;text-align:center;overflow-wrap:break-word;white-space:normal;}
   .maarif-yillik-tablo{table-layout:fixed;font-size:7px;line-height:1.25;}

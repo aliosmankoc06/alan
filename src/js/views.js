@@ -1082,6 +1082,16 @@ function setStajTakipIsletme(id, isletme) {
   if (st) st.isletme = isletme;
   save(); renderMain();
 }
+// İşletmenin Koordinatörlük'te birden fazla gün grubuna (psc/cpc/mesem)
+// ait olduğu durumlarda hangisini TAKİP ettiğini netleştirir — bkz.
+// stajTakipOtomatikDurum (Devamsızlık'ta okul günlerini otomatik basan
+// fonksiyon). Tek gruplu işletmelerde bu alan boş bırakılabilir, otomatik
+// olarak işletmenin tek grubu kullanılır.
+function setStajTakipGunGrubu(id, grup) {
+  const st = S.stajdakiOgrenciler.find(x => x.id === id);
+  if (st) st.gunGrubu = grup;
+  save(); renderMain();
+}
 function deleteStajTakipOgrenci(id) {
   if (!confirm("Bu öğrenci \"Stajda Olan Öğrenciler\" listesinden silinsin mi? (Devamsızlık kayıtları da silinir. Staj Yerleştirme'deki kaydı etkilenmez.)")) return;
   S.stajdakiOgrenciler = S.stajdakiOgrenciler.filter(x => x.id !== id);
@@ -1122,7 +1132,7 @@ function addStajTakipOgrenci() {
   const dal = document.getElementById("sdo-new-dal").value.trim();
   const isletme = document.getElementById("sdo-new-isletme").value;
   if (!ad) { alert("Öğrenci adı girin."); return; }
-  S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif, okulNo, ad, dal, isletme, sorumluOgretmenId: "", devamsizlik: {}, notFisi: {} });
+  S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif, okulNo, ad, dal, isletme, sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {} });
   save(); renderMain();
 }
 // Staj Yerleştirme'de (gelecek/planlama listesi) otomatik ya da elle
@@ -1142,7 +1152,7 @@ function stajYerlestirmedenAktarUygula() {
   let eklenen = 0;
   S.students.filter(s => s.isletme).forEach(s => {
     if (mevcutAnahtarlar.has(stajTakipEslesmeAnahtari(s))) return;
-    S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif: s.sinif || "", okulNo: s.okulNo || "", ad: s.ad, dal: s.dal || "", isletme: s.isletme || "", sorumluOgretmenId: "", devamsizlik: {}, notFisi: {} });
+    S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif: s.sinif || "", okulNo: s.okulNo || "", ad: s.ad, dal: s.dal || "", isletme: s.isletme || "", sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {} });
     mevcutAnahtarlar.add(stajTakipEslesmeAnahtari(s));
     eklenen++;
   });
@@ -1177,7 +1187,7 @@ function stajTakipListedenTopluEkleUygula() {
   let eklenen = 0;
   ogrencilerForSinif(sinif).forEach(o => {
     if (mevcut.has(o.okulNo)) return;
-    S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif, okulNo: o.okulNo, ad: (o.ad + " " + o.soyad).trim(), dal, isletme: "", sorumluOgretmenId: "", devamsizlik: {}, notFisi: {} });
+    S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif, okulNo: o.okulNo, ad: (o.ad + " " + o.soyad).trim(), dal, isletme: "", sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {} });
     eklenen++;
   });
   save(); closeModal(); renderMain();
@@ -1187,24 +1197,37 @@ function viewStajTakipOgrenciler() {
   const bySinif = stajTakipBySinif();
   const sinifKeys = Object.keys(bySinif).sort();
   const listHtml = sinifKeys.length ? sinifKeys.map(sinif => {
-    const rows = bySinif[sinif].map(st => `
+    const rows = bySinif[sinif].map(st => {
+      const isl = S.isletmeler.find(i => i.name === st.isletme);
+      const islGruplari = (isl && isl.groups) || [];
+      // İşletme tek bir gün grubuna aitse öğrencinin kendi seçimi gerekmez
+      // (Devamsızlık'ta otomatik o grup kullanılır) — birden fazla ya da hiç
+      // gruba ait değilse kullanıcı burada netleştirmezse Devamsızlık'ta o
+      // öğrenci için okul günü otomatik basılamaz, sadece bu durumda uyarılır.
+      const belirsiz = !st.gunGrubu && islGruplari.length !== 1;
+      const gunGrubuSecenekleri = `<option value="">${islGruplari.length === 1 ? "— (otomatik: " + GROUP_LABELS[islGruplari[0]] + ") —" : "— seçin —"}</option>`
+        + Object.keys(GROUP_LABELS).map(g => `<option value="${g}" ${st.gunGrubu === g ? "selected" : ""}>${GROUP_LABELS[g]}</option>`).join("");
+      return `
       <tr>
         <td>${st.okulNo || ''}</td>
         <td>${escHtml(st.ad)}</td>
         <td>${st.dal || ''}</td>
         <td class="no-print"><select onchange="setStajTakipIsletme('${st.id}', this.value)">${studentIsletmeOptions(st.isletme)}</select></td>
         <td class="print-only-cell">${escHtml(st.isletme || '—')}</td>
+        <td class="no-print"><select onchange="setStajTakipGunGrubu('${st.id}', this.value)" title="Devamsızlık'ta okul günlerinin otomatik 'Okulda' gösterilmesi için — bir işletme birden fazla gün grubu öğrencisi alıyorsa burada netleştirin.">${gunGrubuSecenekleri}</select>${belirsiz ? '<div class="small" style="color:var(--warn);">Gün grubu belirsiz, Devamsızlık otomatik dolmaz</div>' : ''}</td>
+        <td class="print-only-cell">${escHtml(st.gunGrubu ? GROUP_LABELS[st.gunGrubu] : (islGruplari.length === 1 ? GROUP_LABELS[islGruplari[0]] : '—'))}</td>
         <td class="no-print"><select onchange="setStajTakipSorumluOgretmen('${st.id}', this.value)">${stajTakipOgretmenOptions(st.sorumluOgretmenId)}</select></td>
         <td class="print-only-cell">${escHtml(st.sorumluOgretmenId ? ((teacherById(st.sorumluOgretmenId) || {}).name || '—') : '—')}</td>
         <td class="no-print"><div class="row" style="margin:0;"><button class="btn" onclick="editStajTakipOgrenci('${st.id}')">Düzenle</button><button class="btn danger" onclick="deleteStajTakipOgrenci('${st.id}')">Sil</button></div></td>
-      </tr>`).join("");
-    return `<div class="card" style="overflow-x:auto;"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th>Dal</th><th>İşletme</th><th>Sorumlu Öğretmen</th><th class="no-print"></th></tr>${rows}</table></div>`;
+      </tr>`;
+    }).join("");
+    return `<div class="card" style="overflow-x:auto;"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th>Dal</th><th>İşletme</th><th>Gün Grubu</th><th>Sorumlu Öğretmen</th><th class="no-print"></th></tr>${rows}</table></div>`;
   }).join("") : `<div class="card"><p class="small">Henüz öğrenci eklenmedi.</p></div>`;
 
   return `
   <div class="card no-print">
     <h2>Stajda Olan Öğrenciler</h2>
-    <p class="small">Bu yıl işletmede gerçekten staj yapan öğrencilerin listesi. Her öğrenciye bir işletme ve bir sorumlu öğretmen atayın — "Devamsızlık" sekmesinde sorumlu öğretmene göre süzebilirsiniz. ("Staj Yerleştirme" modülü ayrı bir listedir; gelecek yılın planlaması için kullanılır.)</p>
+    <p class="small">Bu yıl işletmede gerçekten staj yapan öğrencilerin listesi. Her öğrenciye bir işletme ve bir sorumlu öğretmen atayın — "Devamsızlık" sekmesinde sorumlu öğretmene göre süzebilirsiniz. Gün Grubu, Devamsızlık'ta okul günlerinin otomatik "Okulda" gösterilmesi içindir; işletme tek bir gün grubuna aitse boş bırakabilirsiniz (otomatik kullanılır), birden fazla gruba aitse burada seçin. ("Staj Yerleştirme" modülü ayrı bir listedir; gelecek yılın planlaması için kullanılır.)</p>
     ${belgeAracCubugu("Stajda Olan Öğrenciler")}
   </div>
   <div class="print-area">
@@ -1289,6 +1312,47 @@ function setStajTakipDevamOgretmenFiltre(id) {
 function ayGunSayisi(yil, ay) { return new Date(yil, ay, 0).getDate(); }
 function stajTakipTarihAnahtari(yil, ay, gun) { return yil + "-" + String(ay).padStart(2, "0") + "-" + String(gun).padStart(2, "0"); }
 function haftaSonuMu(yil, ay, gun) { const d = new Date(yil, ay - 1, gun).getDay(); return d === 0 || d === 6; }
+// Koordinatörlük'teki işletme gün grubu (psc/cpc/mesem, S.isletmeler[].groups)
+// İŞLETME günlerini tanımlıyor — okul günü bunun TAMAMLAYICISI: psc (işletme
+// Pzt-Salı-Çar) → okul Per-Cum; cpc (işletme Çar-Per-Cum) → okul Pzt-Salı;
+// mesem (işletme Pzt-Salı-Per-Cum) → okul sadece Çarşamba. getDay(): 1=Pzt..5=Cum.
+const KOORD_GRUP_OKUL_GUNLERI = { psc: [4, 5], cpc: [1, 2], mesem: [3] };
+// Bir öğrencinin belirli bir tarihte otomatik (kullanıcı hiç dokunmamışsa
+// gösterilecek) devamsızlık durumunu hesaplar: önce akademik takvimde o
+// hafta tatil mi (ör. ara tatil) bakılır, sonra işletmesinin Koordinatörlük
+// gün grubuna göre o gün okul günü mü bakılır. İkisi de değilse "" (Tam Gün
+// Var/işletmede) döner — kullanıcı isteği: "pazartesi salı okula gelenlerin
+// hepsini sabit okulda yap... ara tatili de tatil olarak yazabilirsin, bana
+// ekstra iş çıkarma" — bu yüzden her hafta/öğrenci için elle işaretlemeye
+// gerek kalmadan ekranda ve yazdırmada doğru durum kendiliğinden görünür.
+function stajTakipOtomatikDurum(st, yil, ay, gun) {
+  const t = S.akademikTakvim;
+  if (t && Array.isArray(t.haftalar)) {
+    const tarihD = new Date(yil, ay - 1, gun);
+    const hafta = t.haftalar.find(h => {
+      if (!h.pazartesi) return false;
+      const pzt = parseTrTarih(h.pazartesi);
+      if (!pzt) return false;
+      const fark = Math.round((tarihD - pzt) / 86400000);
+      return fark >= 0 && fark <= 4;
+    });
+    if (hafta && hafta.tatilMi) return "resmiTatil";
+  }
+  // Öğrencinin kendi gün grubu (Öğrenciler sekmesinde elle seçilmiş) varsa o
+  // esas alınır. Yoksa işletmenin tek bir gün grubuna ait olması hâlinde
+  // (çoğu işletme öyle) o grup kullanılır. Bir işletme BİRDEN FAZLA gruba
+  // aitse (bazı işletmeler hem Pzt-Salı-Çar hem Çar-Per-Cum öğrencisi
+  // alabiliyor, bkz. Koordinatörlük) hangi öğrencinin hangi grupta olduğu
+  // işletmeden belli olmaz — yanlış "Okulda" basmaktansa otomatik atlanır,
+  // öğrencinin kendi gunGrubu alanı elle seçilsin diye.
+  const isl = S.isletmeler.find(i => i.name === st.isletme);
+  const grup = st.gunGrubu || (isl && Array.isArray(isl.groups) && isl.groups.length === 1 ? isl.groups[0] : "");
+  if (grup && KOORD_GRUP_OKUL_GUNLERI[grup]) {
+    const gunIndex = new Date(yil, ay - 1, gun).getDay();
+    if (KOORD_GRUP_OKUL_GUNLERI[grup].includes(gunIndex)) return "okulda";
+  }
+  return "";
+}
 /* Hücreye her tıklamada sırayla ilerler: boş (Tam Gün Var) → Tam Gün Yok →
    Sabah Yok → Öğleden Sonra Yok → Okulda (işletme günü değil) → Resmi Tatil
    → tekrar boş. Hafta sonu günleri ayrıca otomatik gösterilir, tıklanamaz. */
@@ -1378,17 +1442,26 @@ function viewStajTakipDevamsizlik() {
         return `<td class="small" style="text-align:center;background:var(--panel-2);color:var(--ink-soft);" title="Hafta Sonu">—</td>`;
       }
       const tarih = stajTakipTarihAnahtari(yil, ay, g);
-      const durum = (st.devamsizlik || {})[tarih] || "";
+      const manuelDurum = (st.devamsizlik || {})[tarih];
+      const otomatikMi = !manuelDurum;
+      const durum = manuelDurum || stajTakipOtomatikDurum(st, yil, ay, g);
       const etiket = DEVAMSIZLIK_ETIKET[durum] || DEVAMSIZLIK_ETIKET[""];
       const renk = durum === "tamYok" || durum === "sabahYok" || durum === "ogledenSonraYok" ? "color:var(--warn);font-weight:600;"
         : durum === "okulda" ? "color:var(--accent-ink);"
         : durum === "resmiTatil" ? "color:var(--teal-ink);" : "";
+      const baslik = otomatikMi && durum ? etiket.ad + " (otomatik — gün grubuna/takvime göre, elle değiştirilebilir)" : etiket.ad;
       // Önceden tıklandıkça sırayla ilerliyordu (istenen durum son sıradaysa
       // 5 kez tıklamak gerekiyordu) — artık açılır listeden istenen durum
       // doğrudan, tek seferde seçilebiliyor.
       const secenekler = DEVAMSIZLIK_SIRASI.map(d => `<option value="${d}" ${d === durum ? "selected" : ""}>${DEVAMSIZLIK_ETIKET[d].kisa}</option>`).join("");
-      return `<td class="small" style="text-align:center;padding:1px;${renk}" title="${escHtml(etiket.ad)}">
-        <select class="no-print" style="width:100%;border:none;background:transparent;text-align:center;font-size:11px;${renk}" onchange="stajTakipDevamsizlikDurumSec('${st.id}','${tarih}',this.value)">${secenekler}</select>
+      // Native <select> oku (▾), varsayılan select{padding:6px 8px} kuralıyla
+      // (app.css) birleşince bu kadar dar bir hücrede (36px) seçili etiketin
+      // kendisine yer bırakmıyor, sadece ok görünüyordu (kullanıcı bulgusu) —
+      // appearance:none + sıfıra yakın padding ile seçili kısa etiket (YOK,
+      // Okul, Tatil vb.) artık ekranda da okunuyor, yazdırmada zaten
+      // .print-only-inline kullanılıyor (bu select no-print).
+      return `<td class="small" style="text-align:center;padding:1px;${renk}" title="${escHtml(baslik)}">
+        <select class="no-print" style="width:100%;border:none;background:transparent;text-align:center;font-size:11px;padding:1px 0;-webkit-appearance:none;-moz-appearance:none;appearance:none;${otomatikMi ? 'font-style:italic;' : ''}${renk}" onchange="stajTakipDevamsizlikDurumSec('${st.id}','${tarih}',this.value)">${secenekler}</select>
         <span class="print-only-inline">${etiket.kisa}</span>
       </td>`;
     }).join("");
@@ -1397,7 +1470,7 @@ function viewStajTakipDevamsizlik() {
   return `
   <div class="card no-print">
     <h2>Devamsızlık</h2>
-    <p class="small">İşletme gününe tıklayınca sırayla <b>Tam Gün Var → Tam Gün Yok → Sabah Yok → Öğleden Sonra Yok → Okulda → Resmi Tatil</b> arasında geçiş yapar (nokta = tam gün geldi). Hafta sonları otomatik gri gösterilir, işaretlenmez.</p>
+    <p class="small">Her günün açılır listesinden <b>Tam Gün Var / Tam Gün Yok / Sabah Yok / Öğleden Sonra Yok / Okulda / Resmi Tatil</b> doğrudan seçilir. Koordinatörlük'te işletmenin gün grubuna (Pzt-Salı-Çar / Çar-Per-Cum / MESEM) göre okul günleri ve akademik takvimdeki tatil haftaları (ör. ara tatil) <b>otomatik "Okulda"/"Resmi Tatil" olarak gösterilir</b> — elle işaretlemeniz gerekmez, istenirse yine de değiştirilebilir (italik yazı = otomatik, düz yazı = elle seçilmiş). Hafta sonları otomatik gri gösterilir, işaretlenmez.</p>
     <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;">
       <div><label class="small">Ay</label><select onchange="setStajTakipDevamDonem(${yil}, this.value)">${aySecenekleri}</select></div>
       <div><label class="small">Yıl</label><input type="number" value="${yil}" style="width:90px" onchange="setStajTakipDevamDonem(this.value, ${ay})"></div>
@@ -10104,7 +10177,7 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
       if (!(st.okulNo && mevcutOkulNolar.has(st.okulNo))) {
         S.stajdakiOgrenciler.push({
           id: uid("sdo"), sinif: sinifAdiBirUstSinifaBump(st.sinif) || st.sinif, okulNo: st.okulNo || "",
-          ad: st.ad || "", dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", devamsizlik: {}, notFisi: {}
+          ad: st.ad || "", dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {}
         });
         if (st.okulNo) mevcutOkulNolar.add(st.okulNo);
       }

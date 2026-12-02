@@ -313,6 +313,12 @@ function normalizeState(s) {
     // S.students düzeltmesiyle aynı neden.
     if (st.dal === "BMİ") st.dal = "BMI";
     if (typeof st.sorumluOgretmenId !== "string") st.sorumluOgretmenId = "";
+    // Devamsızlık'ta okul/işletme gününü otomatik belirlemek için — boş
+    // bırakılırsa işletmenin Koordinatörlük gün grubu (tek anlamlıysa) esas
+    // alınır, işletme birden fazla gruba aitse (bazı işletmeler hem
+    // Pzt-Salı-Çar hem Çar-Per-Cum öğrencisi alıyor) bu alan hangi grubu
+    // TAKİP ETTİĞİNİ netleştirir (bkz. stajTakipOtomatikDurum, views.js).
+    if (typeof st.gunGrubu !== "string") st.gunGrubu = "";
     if (!st.devamsizlik || typeof st.devamsizlik !== "object") st.devamsizlik = {};
     if (!st.notFisi || typeof st.notFisi !== "object") st.notFisi = {};
     ["1", "2"].forEach(d => {
@@ -1215,7 +1221,7 @@ function normalizeState(s) {
       if (st.okulNo && mevcutOkulNolar.has(st.okulNo)) return;
       s.stajdakiOgrenciler.push({
         id: uid("sdo"), sinif: st.sinif || "", okulNo: st.okulNo || "", ad: st.ad || "",
-        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", devamsizlik: {}, notFisi: {}
+        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {}
       });
       if (st.okulNo) mevcutOkulNolar.add(st.okulNo);
     });
@@ -1237,7 +1243,7 @@ function normalizeState(s) {
       if (st.okulNo && stajdakiOkulNolar.has(st.okulNo)) return false;
       s.stajdakiOgrenciler.push({
         id: uid("sdo"), sinif: st.sinif || "", okulNo: st.okulNo || "", ad: st.ad || "",
-        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", devamsizlik: {}, notFisi: {}
+        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {}
       });
       if (st.okulNo) stajdakiOkulNolar.add(st.okulNo);
       return false;
