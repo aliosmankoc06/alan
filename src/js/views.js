@@ -1358,7 +1358,7 @@ function stajTakipOtomatikDurum(st, yil, ay, gun) {
    → tekrar boş. Hafta sonu günleri ayrıca otomatik gösterilir, tıklanamaz. */
 const DEVAMSIZLIK_SIRASI = ["", "tamYok", "sabahYok", "ogledenSonraYok", "okulda", "resmiTatil"];
 const DEVAMSIZLIK_ETIKET = {
-  "": { kisa: "·", ad: "Tam Gün Var (işletmede)" },
+  "": { kisa: "Var", ad: "Tam Gün Var (işletmede)" },
   tamYok: { kisa: "YOK", ad: "Tam Gün Yok" },
   sabahYok: { kisa: "S.Yok", ad: "Sabah Yok" },
   ogledenSonraYok: { kisa: "ÖS.Yok", ad: "Öğleden Sonra Yok" },
@@ -1439,7 +1439,13 @@ function viewStajTakipDevamsizlik() {
     const esikAsildi = S.stajDevamsizlikEsigi && donemToplam.esdeger >= S.stajDevamsizlikEsigi;
     const gunler = Array.from({ length: gunSayisi }, (_, i) => i + 1).map(g => {
       if (haftaSonuMu(yil, ay, g)) {
-        return `<td class="small" style="text-align:center;background:var(--panel-2);color:var(--ink-soft);" title="Hafta Sonu">—</td>`;
+        // Kullanıcı isteği: hafta sonu "—" çizgisi yerine Resmi Tatil ile
+        // aynı "Tatil" etiketi ve rengiyle gösterilsin — ayrı bir "Hafta
+        // Sonu" kavramı tutulmasın, staj günü olmayan HER gün (resmi tatil
+        // de hafta sonu da) aynı görünsün. Yine de tıklanamaz/düzenlenemez
+        // (zaten hiçbir zaman işletme/okul günü olmadığı için elle
+        // değiştirilecek bir şey yok).
+        return `<td class="small" style="text-align:center;background:var(--panel-2);color:var(--teal-ink);overflow:hidden;white-space:nowrap;" title="Tatil (Hafta Sonu)">Tatil</td>`;
       }
       const tarih = stajTakipTarihAnahtari(yil, ay, g);
       const manuelDurum = (st.devamsizlik || {})[tarih];
@@ -1470,7 +1476,7 @@ function viewStajTakipDevamsizlik() {
   return `
   <div class="card no-print">
     <h2>Devamsızlık</h2>
-    <p class="small">Her günün açılır listesinden <b>Tam Gün Var / Tam Gün Yok / Sabah Yok / Öğleden Sonra Yok / Okulda / Resmi Tatil</b> doğrudan seçilir. Koordinatörlük'te işletmenin gün grubuna (Pzt-Salı-Çar / Çar-Per-Cum / MESEM) göre okul günleri ve akademik takvimdeki tatil haftaları (ör. ara tatil) <b>otomatik "Okulda"/"Resmi Tatil" olarak gösterilir</b> — elle işaretlemeniz gerekmez, istenirse yine de değiştirilebilir (italik yazı = otomatik, düz yazı = elle seçilmiş). Hafta sonları otomatik gri gösterilir, işaretlenmez.</p>
+    <p class="small">Her gün <b>otomatik olarak doldurulur</b> — staj/işletme günlerinde "Var", okul günlerinde (Koordinatörlük'teki gün grubuna göre) "Okul", hafta sonu ve akademik takvimdeki tatil haftalarında (ör. ara tatil) "Tatil" yazar; hiçbir şeye tıklamanıza gerek yoktur. Öğrenci gelmediyse SADECE o günü açılır listeden <b>Tam Gün Yok / Sabah Yok / Öğleden Sonra Yok</b> olarak değiştirin — bu devamsızlık olarak kaydedilir ve Toplam/Dönem Toplam'a yansır (italik yazı = otomatik dolan, düz yazı = sizin elle değiştirdiğiniz).</p>
     <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;">
       <div><label class="small">Ay</label><select onchange="setStajTakipDevamDonem(${yil}, this.value)">${aySecenekleri}</select></div>
       <div><label class="small">Yıl</label><input type="number" value="${yil}" style="width:90px" onchange="setStajTakipDevamDonem(this.value, ${ay})"></div>
@@ -1484,7 +1490,7 @@ function viewStajTakipDevamsizlik() {
     <div class="card" style="overflow-x:auto;">
       <table class="staj-devam-tablo">${devamColgroup}<thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${headerGunler}<th>Toplam</th><th title="Tüm dönem, tam gün eşdeğeri">Dönem Toplam</th></tr></thead>
       <tbody>${rows}</tbody></table>
-      <p class="small" style="margin-top:8px;">YOK: Tam Gün Yok · S.Yok: Sabah Yok · ÖS.Yok: Öğleden Sonra Yok · Okul: Okulda (işletme günü değil) · Tatil: Resmi Tatil · — : Hafta Sonu · · : Tam Gün Var</p>
+      <p class="small" style="margin-top:8px;">Var: Tam Gün Var (işletmede) · YOK: Tam Gün Yok (devamsızlık) · S.Yok: Sabah Yok (devamsızlık) · ÖS.Yok: Öğleden Sonra Yok (devamsızlık) · Okul: Okulda (işletme günü değil) · Tatil: Resmi Tatil / Hafta Sonu</p>
     </div>
   </div>`;
 }
