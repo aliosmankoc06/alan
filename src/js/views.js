@@ -9948,7 +9948,12 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
 
   // Staj Yerleştirme (S.students): eski 11. sınıf planlananlar şimdi
   // gerçekten 12. oldu -> Stajda Olan Öğrenciler'e taşı; eski 12. (mezun)
-  // tamamen çıkar; 9/10 ya da sınıf numarası ayrıştırılamayanlar dokunulmadan kalır.
+  // tamamen çıkar; 9/10. sınıflar S.classes/S.ogrenciListesi/
+  // S.performansKayitlari ile AYNI mantıkla bir üst sınıfa taşınır (bu,
+  // Dal Yerleştirme'de bulunanla BİREBİR aynı hatanın ikinci bir örneğiydi
+  // — denetimde bulundu: bu alan eskiden hiç bümlenmiyordu, kalan
+  // kayıtlar artık var olmayan bir sınıf adını taşıyordu). Sınıf numarası
+  // ayrıştırılamayanlar dokunulmadan kalır.
   const mevcutOkulNolar = new Set(S.stajdakiOgrenciler.map(st => st.okulNo).filter(Boolean));
   S.students = S.students.filter(st => {
     const grade = sinifAdiGradeCikar(st.sinif);
@@ -9963,6 +9968,7 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
       return false;
     }
     if (grade === 12) return false;
+    if (grade === 9 || grade === 10) { const yeni = sinifAdiBirUstSinifaBump(st.sinif); if (yeni) st.sinif = yeni; }
     return true;
   });
 
@@ -10056,6 +10062,17 @@ function anaSayfaUyarilari() {
   });
   if (dagitimEksik.length) {
     uyarilar.push({ metin: `${dagitimEksik.length} sınıfın ders dağıtımı tam değil: ${dagitimEksik.map(c => c.name).join(", ")}`, action: `setModule('ders-programi'); setTab('sinif'); activeClassId='${jsq(dagitimEksik[0].id)}';` });
+  }
+
+  // "Yeni Öğretim Yılına Geç" terfi eden sınıfların ders atamalarını
+  // (c.assignments) bilerek sıfırlıyor (yeni yılın müfredatı farklı
+  // olabileceği için) — ama bu durumda yukarıdaki "dagitimEksik" uyarısı
+  // hiç tetiklenmiyordu: totalHours=0 olduğu için koşul (totalHours>0)
+  // false dönüyor, sınıf sessizce atlanıyordu (denetimde bulundu). Geçiş
+  // sonrası en kritik durum görünmez kalmasın diye ayrı bir uyarı.
+  const atamasizSiniflar = S.classes.filter(c => c.grade > 0 && !c.excludeFromDistribution && c.id !== "cl-idari" && (c.assignments || []).length === 0);
+  if (atamasizSiniflar.length) {
+    uyarilar.push({ metin: `${atamasizSiniflar.length} sınıfın hiç ders ataması yok (yeni öğretim yılına geçişten sonra olabilir): ${atamasizSiniflar.map(c => c.name).join(", ")}`, action: `setModule('ders-programi'); setTab('sinif'); activeClassId='${jsq(atamasizSiniflar[0].id)}';` });
   }
 
   if (!S.donemArsivi.length) {
