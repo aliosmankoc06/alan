@@ -249,6 +249,27 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;}
 th{background:var(--panel-2);font-weight:600;color:var(--heading);letter-spacing:.01em;}
 tbody tr:nth-child(even){background:rgba(20,30,50,0.015);}
 
+/* Staj Devamsızlık: ekranda ~20-31 gün sütunu olduğu için yatay kaydırma
+   gerekiyor ("Sola/Sağa Kaydır") — sağa kaydırılınca Sınıf/Ad Soyad
+   sütunları da ekrandan çıkıp hangi satırın hangi öğrenciye ait olduğu
+   anlaşılmaz oluyordu (kullanıcı bulgusu, ekran görüntüsünde sadece gün
+   sütunları görünüyor, kimin satırı belli değildi). SADECE ekranda (print
+   zaten kaydırmasız tek sayfa/tablo düzeninde, @media print kendi sabit
+   colgroup yüzdesini kullanıyor) bu iki sütun sabit piksel genişliğe
+   alınıp position:sticky ile sola sabitleniyor — inline colgroup
+   style="width:%" (views.js) print için gerekli, ekranda !important ile
+   ezilmesi gerekiyor. */
+@media screen {
+  .staj-devam-tablo col:nth-child(1){width:52px !important;}
+  .staj-devam-tablo col:nth-child(2){width:130px !important;}
+  .staj-devam-tablo th:nth-child(1),.staj-devam-tablo td:nth-child(1),
+  .staj-devam-tablo th:nth-child(2),.staj-devam-tablo td:nth-child(2){position:sticky;z-index:2;}
+  .staj-devam-tablo th:nth-child(1),.staj-devam-tablo th:nth-child(2){z-index:3;}
+  .staj-devam-tablo td:nth-child(1),.staj-devam-tablo td:nth-child(2){background:var(--panel);}
+  .staj-devam-tablo th:nth-child(1),.staj-devam-tablo td:nth-child(1){left:0;}
+  .staj-devam-tablo th:nth-child(2),.staj-devam-tablo td:nth-child(2){left:52px;}
+}
+
 .pill{display:inline-block;padding:2.5px 9px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.01em;}
 .pill.ok{background:var(--teal-bg);color:var(--teal-ink);}
 .pill.warn{background:var(--warn-bg);color:var(--warn);}
