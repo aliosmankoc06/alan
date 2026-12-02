@@ -3755,7 +3755,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 10,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Bu, yeniden kullanma ilkesine örnektir. Yeniden kullanma, bir eşyayı atmak yerine farklı bir amaçla tekrar kullanmaktır.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -3763,7 +3763,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 10,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Bu, hava kirliliğine örnektir. Hava kirliliği, solunum yolu hastalıklarına yol açabilir.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -3771,7 +3771,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 10,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Geri dönüşen kâğıt yeniden üretimde kullanılır; böylece yeni kâğıt için ağaç kesimi ve ham madde maliyeti azalır. Bu da ekonomiye tasarruf sağlar.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -3779,7 +3779,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 15,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Bu malzemeler farklı geri dönüşüm işlemlerinden geçtiği için ayrı toplanır; böylece geri dönüşüm daha verimli ve kaliteli yapılabilir.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -3819,7 +3819,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 15,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Azaltma ilkesine örnektir. Azaltma, gereksiz tüketimi ve atık oluşumunu en baştan azaltmaktır.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -3827,7 +3827,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 10,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Toprak ve su kirliliğine yol açabilir. İlaçlar toprağa ve yeraltı suyuna karışarak bitki, hayvan ve insan sağlığına zarar verebilir.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -3835,7 +3835,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 10,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Yemek artıkları kompost yapılarak doğal gübreye dönüşür ve çöp miktarı azalır. Bu gübre toprağı besler.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -3843,7 +3843,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 10,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Kâğıt: karton kutu, gazete. Plastik: yoğurt kabı. Cam: kavanoz.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -3883,7 +3883,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 10,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Bu, geri dönüştürme ilkesine örnektir. Geri dönüştürme, atık malzemenin işlenerek yeni bir ürünün üretiminde tekrar kullanılmasıdır.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -3891,7 +3891,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 10,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Bu, su kirliliğine yol açar. Su kirliliği, suda yaşayan canlıların ölmesine ve içme suyunun kirlenmesine neden olabilir.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -3899,7 +3899,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 10,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Okulun çöp miktarı azalır ve öğrencilerde çevre bilinci gelişir. Ayrıca geri dönüştürülebilen malzemeler ekonomiye kazandırılmış olur.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -3907,7 +3907,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 15,
         "konu": "Çevre Koruma",
         "cevapAnahtari": "Geri dönüştürülebilir: gazete, plastik şişe. Organik: elma kabuğu, çay posası.",
-        "donem": "2. Dönem"
+        "donem": "1. Dönem"
       },
       {
         "tur": "klasik",
@@ -4147,6 +4147,174 @@ const SORU_HAVUZU_HAZIR_VERI = [
         "puan": 100,
         "konu": "Performans Ödevi",
         "cevapAnahtari": "Değerlendirme: Çevreye duyarlı iş fikri - ihtiyaç ve çevre boyutu (15p), işletmenin doğru ve tutarlı tanımlanması (15p), özgün marka adı ve logo fikri (15p), grup içi iş birliği/herkesin katkısı (15p), dosyanın düzeni ve sunumun açıklığı (20p), bireysel sözlü değerlendirme - 2 soru x 10 puan (20p). Örnek model cevap ('Yeni Sayfa' mini işletmesi): Öğrenciler uygun fiyatlı defter aradığı için atık kâğıttan geri dönüşümlü defter üretilir; marka adı ve yaprak şeklinde logo seçilirken başkası tarafından kullanılmadığı kontrol edilir ve tescil ettirilmesi planlanır; duyuru okul panoları ve sosyal medya üzerinden yapılır.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Bir atölyede usta, çırağına bir hatasını sert ve suçlayıcı bir üslupla söylerken; başka bir usta aynı hatayı sakin ve yapıcı bir dille açıklıyor. Bu iki iletişim tarzının çırağın öğrenme isteği ve iş motivasyonu üzerindeki olası etkilerini karşılaştırınız.",
+        "puan": 15,
+        "konu": "İletişim ve Kişisel Farkındalık",
+        "cevapAnahtari": "Sert/suçlayıcı üslup çırakta kaygı, savunmaya geçme ve öğrenme isteğinde azalmaya yol açabilir; sakin/yapıcı üslup ise çırağın hatasından ders çıkarmasını kolaylaştırır, güvenini ve motivasyonunu artırır.",
+        "donem": "1. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Gürültülü bir atölye ortamında ustanın verdiği sözlü talimatın çırak tarafından yanlış anlaşılması hangi iletişim engeline örnektir? Bu engeli azaltmak için hangi önlem alınabilir?",
+        "puan": 10,
+        "konu": "İletişim ve Kişisel Farkındalık",
+        "cevapAnahtari": "Bu, fiziksel/çevresel gürültü kaynaklı bir iletişim engelidir. Önlem olarak talimatın yazılı olarak da verilmesi, el işaretleri kullanılması veya göz teması kurularak tekrar ettirilmesi gürültünün etkisini azaltabilir.",
+        "donem": "1. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Yetiştirilmesi gereken acil bir sipariş nedeniyle stres altında çalışan bir çalışanın, bu stresini fark edip yönetmesi neden önemlidir? Bir stresle başa çıkma yöntemi öneriniz.",
+        "puan": 15,
+        "konu": "İletişim ve Kişisel Farkındalık",
+        "cevapAnahtari": "Yönetilmeyen stres dikkat dağınıklığına, hata yapma ve iş kazası riskinin artmasına yol açabilir. Öneri: kısa bir mola verip derin nefes almak veya işi küçük adımlara bölerek önceliklendirmek stresi azaltabilir.",
+        "donem": "1. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "İki çalışan arasında bir tezgahın kullanım sırası konusunda çıkan bir çatışmayı doğru yapılandırarak çözmek için hangi adımlar izlenmelidir?",
+        "puan": 15,
+        "konu": "İletişim ve Kişisel Farkındalık",
+        "cevapAnahtari": "Önce her iki tarafın da sakin bir ortamda dinlenmesi, sorunun net olarak tanımlanması, ortak bir çözüm (ör. nöbetleşe kullanım çizelgesi) üzerinde anlaşılması ve alınan kararın birlikte uygulanması gerekir.",
+        "donem": "1. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Bir atölyede konvansiyonel (manuel) bir torna tezgahının yerine CNC torna tezgahı kurulduğunda, geleneksel 'tornacı' iş rolü nasıl değişir? Yeni rol hangi yetkinlikleri gerektirir?",
+        "puan": 15,
+        "konu": "Teknolojik Gelişmeler ve Endüstriyel Dönüşüm",
+        "cevapAnahtari": "Tornacının rolü, parçayı elle işlemekten CNC programı hazırlama/çalıştırma ve tezgahı denetlemeye dönüşür. Yeni rol bilgisayar/CNC programlama bilgisi, ölçüm ve kalite kontrol yetkinliği gerektirir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Nesnelerin interneti (IoT) teknolojisi bir atölyedeki makinelerin durumunu uzaktan izlemeye nasıl katkı sağlar? Bir örnek veriniz.",
+        "puan": 10,
+        "konu": "Teknolojik Gelişmeler ve Endüstriyel Dönüşüm",
+        "cevapAnahtari": "IoT, makinelere yerleştirilen sensörlerle sıcaklık, titreşim gibi verilerin internete aktarılmasını sağlar; örneğin bir tezgahın arıza öncesi anormal titreşimi uzaktan fark edilip bakım planlanabilir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Hibrit (kısmen uzaktan, kısmen yüz yüze) çalışma modelinde dijital ortamda (e-posta, video konferans) iletişim kurarken hangi etik ilkelere dikkat edilmelidir?",
+        "puan": 10,
+        "konu": "Teknolojik Gelişmeler ve Endüstriyel Dönüşüm",
+        "cevapAnahtari": "Zamanında ve saygılı yanıt verme, paylaşılan bilgilerin gizliliğine uyma, doğru/yanıltıcı olmayan bilgi paylaşma ve toplantılara zamanında, hazırlıklı katılma gibi ilkelere dikkat edilmelidir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Endüstriyel dönüşümün getirdiği yeni iş rollerine (ör. robot teknisyenliği, CNC operatörlüğü) hazırlanmak isteyen bir öğrencinin hangi yetkinlikleri geliştirmesi gerekir?",
+        "puan": 15,
+        "konu": "Teknolojik Gelişmeler ve Endüstriyel Dönüşüm",
+        "cevapAnahtari": "Temel bilgisayar/dijital okuryazarlık, CNC/otomasyon sistemlerini okuma-yorumlama becerisi, sürekli öğrenmeye açıklık ve problem çözme yetkinliği geliştirmesi gerekir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Yapay zekâ destekli bir kalite kontrol sisteminin, bir atölyede hatalı üretilen parçaları tespit etmesi iş süreçlerine ne gibi bir katkı sağlar?",
+        "puan": 10,
+        "konu": "Teknolojik Gelişmeler ve Endüstriyel Dönüşüm",
+        "cevapAnahtari": "Hatalı parçalar daha erken ve daha tutarlı biçimde tespit edilir, insan gözüyle kaçabilecek küçük hatalar yakalanır, bu da fire oranını azaltıp üretim kalitesini artırır.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Bir çırağın yeni bir kaynak tekniğini öğrenirken yalnızca ustasını izlemesi (geleneksel yöntem) ile aynı zamanda konuyla ilgili bir video/simülasyon izlemesi (yenilikçi yöntem) arasındaki temel farkı açıklayınız.",
+        "puan": 10,
+        "konu": "Öğrenmede Yenilikçi Yaklaşımlar ve Bireysel Gelişim",
+        "cevapAnahtari": "Geleneksel yöntemde öğrenme ustanın anlık gösterimiyle sınırlıyken, yenilikçi yöntemde öğrenci videoyu istediği kadar tekrar izleyebilir, farklı açılardan görebilir ve kendi hızında öğrenebilir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Mesleki gelişim hedefleri doğrultusunda bir öğrencinin kendi eksik olduğu bir alanı (ör. ölçü aletleri kullanımı) fark edip bunu gidermek için bir eylem planı hazırlaması neden önemlidir?",
+        "puan": 15,
+        "konu": "Öğrenmede Yenilikçi Yaklaşımlar ve Bireysel Gelişim",
+        "cevapAnahtari": "Eksikliğini fark etmeyen biri onu gideremez; eylem planı hedefi somutlaştırır, hangi kaynaklarla (kurs, usta gözetimi, pratik) ve ne zaman geliştirileceğini netleştirerek gelişimi daha planlı ve kalıcı hâle getirir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Atölyede yeni bir beceriyi (ör. kumpas okuma) öğrenirken zamanı verimli kullanmak için hangi zaman yönetimi tekniği uygulanabilir? Kısaca açıklayınız.",
+        "puan": 10,
+        "konu": "Öğrenmede Yenilikçi Yaklaşımlar ve Bireysel Gelişim",
+        "cevapAnahtari": "Örneğin Pomodoro tekniği: kısa, odaklanılmış çalışma periyotları (ör. 25 dk) arasına kısa molalar koyarak dikkat dağılmadan tekrarlı pratik yapılabilir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Teknoloji destekli öğrenme (ör. bir CNC simülasyon yazılımı) kullanmanın, gerçek tezgahta doğrudan deneme yapmaya göre bir avantajı ve bir dezavantajı nedir?",
+        "puan": 15,
+        "konu": "Öğrenmede Yenilikçi Yaklaşımlar ve Bireysel Gelişim",
+        "cevapAnahtari": "Avantaj: hata yapma riski malzeme/makine kaybına yol açmadan denenebilir, güvenli ve tekrar tekrar pratik imkânı sunar. Dezavantaj: gerçek malzemenin direnci, sesi, titreşimi gibi fiziksel deneyimi tam yansıtmayabilir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Bir atölyenin 'yeşil dönüşüm' kapsamında enerji tüketimini azaltmak için alabileceği iki somut önlem yazınız.",
+        "puan": 10,
+        "konu": "Yeşil, Dijital ve İkiz Dönüşüm",
+        "cevapAnahtari": "Örnek önlemler: enerji tasarruflu (LED) aydınlatmaya geçmek, kullanılmayan makineleri bekleme modunda bırakmak yerine tamamen kapatmak, atık ısıyı geri kazanan sistemler kullanmak.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "'İkiz dönüşüm' kavramı neyi ifade eder? Bir atölyede dijital ve yeşil dönüşümün birlikte uygulandığı bir örnek veriniz.",
+        "puan": 15,
+        "konu": "Yeşil, Dijital ve İkiz Dönüşüm",
+        "cevapAnahtari": "İkiz dönüşüm, dijitalleşme ile çevresel sürdürülebilirliğin birlikte, birbirini destekleyerek yürütülmesidir. Örnek: sensörlerle (dijital) makinelerin enerji tüketiminin izlenip gereksiz tüketimin (yeşil) otomatik olarak azaltılması.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Bir üretim sürecinde karbon ayak izini azaltmak için malzeme seçiminde nelere dikkat edilebilir?",
+        "puan": 10,
+        "konu": "Yeşil, Dijital ve İkiz Dönüşüm",
+        "cevapAnahtari": "Geri dönüştürülmüş veya geri dönüştürülebilir malzemeler tercih edilebilir, gereksiz malzeme israfından kaçınılabilir, yerel/yakın tedarikçilerden malzeme temin edilerek taşıma kaynaklı karbon salımı azaltılabilir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Dijital dönüşümün getirdiği yeni meslekler (ör. veri analisti, otomasyon teknisyeni) ile geleneksel atölye meslekleri arasındaki ilişkiyi açıklayınız.",
+        "puan": 15,
+        "konu": "Yeşil, Dijital ve İkiz Dönüşüm",
+        "cevapAnahtari": "Dijital dönüşüm geleneksel meslekleri ortadan kaldırmaktan çok dönüştürür; örneğin bir makine bakım teknisyeni artık sensör verilerini de yorumlayabilmeli, bu da geleneksel mesleğin yeni yetkinliklerle zenginleşmesini gerektirir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Küçük bir bakım-onarım atölyesi açmayı planlayan bir girişimcinin, iş fikrinin finansal olarak uygulanabilir olup olmadığını değerlendirirken bakması gereken üç ölçütü yazınız.",
+        "puan": 15,
+        "konu": "Finansal Okuryazarlık",
+        "cevapAnahtari": "Yatırımın geri dönüş süresi, hedeflenen kâr marjı ve pazar potansiyeli (talep/müşteri sayısı) gibi ölçütlere bakılmalıdır.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Bir atölyenin aylık gideri (kira, malzeme, elektrik) 20.000 TL, aylık geliri ise 28.000 TL'dir. Bu atölyenin o ay kâr mı zarar mı ettiğini, ne kadar olduğunu hesaplayınız.",
+        "puan": 10,
+        "konu": "Finansal Okuryazarlık",
+        "cevapAnahtari": "28.000 - 20.000 = 8.000 TL kâr etmiştir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Bir işletmenin finansal sürdürülebilirliği için neden sadece kâr etmek değil, riskleri de yönetmesi gerekir? Bir örnek risk yazınız.",
+        "puan": 15,
+        "konu": "Finansal Okuryazarlık",
+        "cevapAnahtari": "Yüksek kâr eden ama öngörülmeyen bir risk (ör. ham madde fiyatlarının aniden artması, önemli bir müşterinin kaybı) karşısında hazırlıksız yakalanan bir işletme aniden zarara geçebilir; bu yüzden risklerin önceden belirlenip bir yedek plan (ör. alternatif tedarikçi bulma) yapılması gerekir.",
+        "donem": "2. Dönem"
+      },
+      {
+        "tur": "klasik",
+        "soruMetni": "Kişisel bütçe yapmanın (gelir-gider takibi) bir çırak/stajyer için mesleki hayata hazırlık açısından faydası nedir?",
+        "puan": 10,
+        "konu": "Finansal Okuryazarlık",
+        "cevapAnahtari": "Kazandığı parayı planlı harcamayı, tasarruf etmeyi ve gelecekteki hedefleri (ör. kendi atölyesini açma) için birikim yapmayı öğrenir; bu disiplin ileride işletme bütçesi yönetmesine de temel oluşturur.",
         "donem": "2. Dönem"
       }
     ]

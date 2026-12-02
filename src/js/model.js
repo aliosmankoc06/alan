@@ -1367,6 +1367,47 @@ function normalizeState(s) {
       });
     }
   }
+  // Mesleki Gelişim Atölyesi'nin Yıllık Planı bu oturumda baştan yazıldı
+  // (iletişim/kişisel farkındalık ünitesi en başa, finansal okuryazarlık/
+  // yeşil-dijital-ikiz dönüşüm/yenilikçi öğrenme üniteleri sona eklendi) —
+  // ama soruHavuzuHazirYuklendi bayrağı GERÇEK kullanıcılarda zaten true
+  // olduğu için soru-havuzu-hazir-veri.js'e eklenen yeni sorular onlara
+  // hiç ulaşmazdı. Bu, SADECE o yeni soruları (soruMetni ile zaten var mı
+  // kontrol edilerek, üst taraftaki ilk-yükleme migrasyonuyla BİREBİR aynı
+  // ders adı+sınıf seviyesi eşleştirmesiyle) ekler — mevcut hiçbir soru
+  // silinmez/değiştirilmez, tekrar çalıştırılmaz (bayrak).
+  if (!s.soruHavuzuMgaYillikPlanGuncellemesi) {
+    s.soruHavuzuMgaYillikPlanGuncellemesi = true;
+    if (typeof SORU_HAVUZU_HAZIR_VERI !== "undefined") {
+      const norm = v => String(v || "").trim().toLocaleLowerCase("tr-TR");
+      SORU_HAVUZU_HAZIR_VERI.forEach(hk => {
+        if (norm(hk.dersAdi) !== norm("Mesleki Gelişim Atölyesi") || hk.sinifGrade !== 9) return;
+        const dersler = s.courses.filter(c => c.grade === hk.sinifGrade && norm(c.name) === norm(hk.dersAdi));
+        dersler.forEach(course => {
+          const siniflar = s.classes.filter(cl => cl.grade === hk.sinifGrade && (cl.assignments || []).some(a => a.courseId === course.id));
+          siniflar.forEach(cls => {
+            const mevcutMetinler = new Set(s.sinavHavuzu.sorular.filter(q => q.classId === cls.id && q.courseId === course.id).map(q => q.soruMetni));
+            hk.sorular.forEach(hq => {
+              if (mevcutMetinler.has(hq.soruMetni)) return;
+              s.sinavHavuzu.sorular.push({
+                id: uid("sr"),
+                classId: cls.id,
+                courseId: course.id,
+                tur: hq.tur,
+                soruMetni: hq.soruMetni,
+                secenekler: (hq.secenekler || []).map(sc => ({ id: uid("sc"), harf: sc.harf, metin: sc.metin, dogru: !!sc.dogru })),
+                cevapAnahtari: hq.cevapAnahtari || "",
+                puan: hq.puan,
+                konu: hq.konu || "",
+                donem: hq.donem || ""
+              });
+              mevcutMetinler.add(hq.soruMetni);
+            });
+          });
+        });
+      });
+    }
+  }
   s.classes.forEach(cl => {
     cl.assignments.forEach(a => {
       if (!Array.isArray(a.eligibleTeacherIds)) a.eligibleTeacherIds = [];
