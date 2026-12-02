@@ -693,6 +693,9 @@ function webBuildWordHtml(innerHtml, landscape) {
      hücreyi 10.5pt'le, çok dar sütunlarda devasa kelime kelime satırlara
      sarıp satırları anlamsız derecede uzatıyor (neredeyse boş görünen
      koca bir sayfa). */
+  .staj-devam-tablo { table-layout: fixed; font-size: 7pt; }
+  .staj-devam-tablo th, .staj-devam-tablo td { padding: 1pt 2pt; }
+  .staj-devam-isletme { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sn-roster-tablo { table-layout: fixed; }
   .sn-roster-tablo .pill { display: block; width: 100%; box-sizing: border-box; text-align: center; overflow-wrap: break-word; white-space: normal; }
   .maarif-yillik-tablo { table-layout: fixed; font-size: 7.5pt; }

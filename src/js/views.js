@@ -953,7 +953,7 @@ function viewStajSonuc() {
   <div class="print-area">
     ${belgeYazdirmaBasligi("Staj Yerleştirme — Sonuç")}
     ${listHtml}
-    <table style="width:100%;border:none;margin-top:16px;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
+    <table class="print-no-break" style="width:100%;border:none;margin-top:16px;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
       <td style="border:none;">
         <div>.../…/....</div>
         <div style="margin-top:24px;font-weight:600;">${escHtml(k.alanSefiAdi)}</div>
@@ -1018,7 +1018,7 @@ function ogrenciListesindenGuncelBilgi(okulNo) {
   if (!okulNo) return null;
   const o = S.ogrenciListesi.find(x => x.okulNo === okulNo);
   if (!o) return null;
-  return { ad: (o.ad + " " + o.soyad).trim(), sinif: o.sinif, dal: dalForSinif(o.sinif) || "" };
+  return { ad: (o.ad + " " + o.soyad).replace(/\s+/g, " ").trim(), sinif: o.sinif, dal: dalForSinif(o.sinif) || "" };
 }
 function stajListesiniOgrenciListesiyleGuncelle() {
   let n = 0;
@@ -1261,7 +1261,7 @@ function viewStajTakipIsletmeler() {
     const rows = ogrenciler.length ? ogrenciler.map(st => `
       <tr><td>${escHtml(st.sinif || '')}</td><td>${escHtml(st.ad)}</td><td>${escHtml(st.sorumluOgretmenId ? ((teacherById(st.sorumluOgretmenId) || {}).name || '—') : '—')}</td></tr>`).join("")
       : `<tr><td colspan="3" class="small">Bu işletmede henüz öğrenci yok.</td></tr>`;
-    return `<div class="card"><h2 style="margin-top:0;">${escHtml(isletmeAdi)} <span class="small" style="font-weight:400;">(${ogrenciler.length} öğrenci)</span></h2><table><tr><th>Sınıf</th><th>Ad Soyad</th><th>Sorumlu Öğretmen</th></tr>${rows}</table></div>`;
+    return `<div class="card print-no-break"><h2 style="margin-top:0;">${escHtml(isletmeAdi)} <span class="small" style="font-weight:400;">(${ogrenciler.length} öğrenci)</span></h2><table><tr><th>Sınıf</th><th>Ad Soyad</th><th>Sorumlu Öğretmen</th></tr>${rows}</table></div>`;
   }).join("") || `<div class="card"><p class="small">Önce Koordinatörlük'ten işletme ekleyin ya da Öğrenciler sekmesinden işletme atayın.</p></div>`;
   return `
   <div class="card no-print">
@@ -1357,6 +1357,17 @@ function viewStajTakipDevamsizlik() {
   const headerGunler = Array.from({ length: gunSayisi }, (_, i) => i + 1)
     .map(g => `<th style="${haftaSonuMu(yil, ay, g) ? "background:var(--panel-2);color:var(--ink-soft);" : ""}min-width:36px;">${g}</th>`).join("");
   const colCount = 6 + gunSayisi;
+  // Sınıf+Ad Soyad+İşletme+Sorumlu Öğretmen+gün sayısı kadar gün+Toplam+Dönem
+  // Toplam = değişken sayıda (28-31 gün) sütun. colgroup olmadan yazdırmada
+  // tarayıcı her sütunü içeriğine göre genişletip tabloyu sayfa genişliğinin
+  // (ör. A4 yatay) 2-3 katına çıkarıyordu — son günler ve en kritik iki sütun
+  // (Toplam/Dönem Toplam, devamsızlık eşiği uyarısını taşıyor) sayfa kenarından
+  // kırpılıp tamamen kayboluyordu (denetimde bulundu, gerçek PDF'te doğrulandı).
+  // Gün sayısı aya göre değiştiği için colgroup JS'te dinamik üretiliyor.
+  const gunGenislik = (49 / gunSayisi).toFixed(3);
+  const devamColgroup = `<colgroup><col style="width:5%"><col style="width:11%"><col style="width:11%"><col style="width:9%">${
+    Array.from({ length: gunSayisi }, () => `<col style="width:${gunGenislik}%">`).join("")
+  }<col style="width:7%"><col style="width:8%"></colgroup>`;
   const rows = liste.length ? liste.map(st => {
     const ogretmenAdi = st.sorumluOgretmenId ? ((teacherById(st.sorumluOgretmenId) || {}).name || "—") : "—";
     const { tamYok, yarimYok } = stajTakipDevamsizlikOzet(st, yil, ay);
@@ -1381,7 +1392,7 @@ function viewStajTakipDevamsizlik() {
         <span class="print-only-inline">${etiket.kisa}</span>
       </td>`;
     }).join("");
-    return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td>${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${gunler}<td class="small" style="text-align:center;">${tamYok} tam<br>${yarimYok} yarım</td><td class="small" style="text-align:center;">${esikAsildi ? `<span class="pill warn" title="Dönem eşiği aşıldı">${donemToplam.esdeger}</span>` : donemToplam.esdeger}</td></tr>`;
+    return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(st.isletme || "")}">${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${gunler}<td class="small" style="text-align:center;">${tamYok} tam<br>${yarimYok} yarım</td><td class="small" style="text-align:center;">${esikAsildi ? `<span class="pill warn" title="Dönem eşiği aşıldı">${donemToplam.esdeger}</span>` : donemToplam.esdeger}</td></tr>`;
   }).join("") : `<tr><td colspan="${colCount}" class="small">Önce Öğrenciler sekmesinden öğrenci ekleyin.</td></tr>`;
   return `
   <div class="card no-print">
@@ -1398,7 +1409,7 @@ function viewStajTakipDevamsizlik() {
   <div class="print-area">
     ${belgeYazdirmaBasligi("Staj Devamsızlık Çizelgesi — " + ayAdlari[ay - 1] + " " + yil + baslikAciklama)}
     <div class="card" style="overflow-x:auto;">
-      <table><thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${headerGunler}<th>Toplam</th><th title="Tüm dönem, tam gün eşdeğeri">Dönem Toplam</th></tr></thead>
+      <table class="staj-devam-tablo">${devamColgroup}<thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${headerGunler}<th>Toplam</th><th title="Tüm dönem, tam gün eşdeğeri">Dönem Toplam</th></tr></thead>
       <tbody>${rows}</tbody></table>
       <p class="small" style="margin-top:8px;">YOK: Tam Gün Yok · S.Yok: Sabah Yok · ÖS.Yok: Öğleden Sonra Yok · Okul: Okulda (işletme günü değil) · Tatil: Resmi Tatil · — : Hafta Sonu · · : Tam Gün Var</p>
     </div>
@@ -4084,7 +4095,11 @@ function importOgrenciListesiFromWord() {
 function updateOgrenciListesi(id, field, value) {
   const o = S.ogrenciListesi.find(x => x.id === id);
   if (!o) return;
-  o[field] = value;
+  // Ad/Soyad'da baştaki/sondaki boşluk "Yeni Öğrenci Ekle" formunda zaten
+  // trim'leniyor (bkz. aşağıdaki ekleme formu) — buradaki elle düzeltme
+  // alanı da aynı kurala uymazsa Dal/Staj Yerleştirme'ye senkronlanırken
+  // ("Ahmet " + " Yılmaz" gibi) çift boşluklu isimler sızıyordu (denetimde bulundu).
+  o[field] = (field === "ad" || field === "soyad") ? value.trim() : value;
   save();
 }
 function deleteOgrenci(id) {
@@ -8059,7 +8074,7 @@ function renderDonemRaporDetay(tur, r) {
           ${dersSecenekleri.map(d => `<option value="${escHtml(d.name)}" ${s.ders === d.name ? "selected" : ""}>${escHtml(d.name)}</option>`).join("")}
           ${s.ders && !dersSecenekleri.some(d => d.name === s.ders) ? `<option value="${escHtml(s.ders)}" selected>${escHtml(s.ders)} (mevcut)</option>` : ""}
         </select>`
-      : `<input type="text" value="${escHtml(s.ders)}" placeholder="örn. Temel İmalat İşlemleri" style="width:220px" onchange="updateDonemRaporSatir('${tur}','${r.id}','${s.id}','ders',this.value)">`;
+      : `<span class="no-print" title="Bu sınıfa Ders Programı'nda atanmış bir ders bulunamadığı için açılır liste yerine serbest metin gösteriliyor." style="color:var(--warn);font-size:11px;margin-right:3px;">⚠</span><input type="text" value="${escHtml(s.ders)}" placeholder="örn. Temel İmalat İşlemleri" style="width:190px" onchange="updateDonemRaporSatir('${tur}','${r.id}','${s.id}','ders',this.value)">`;
     return `
     <tr>
       <td class="no-print"><select style="width:90px" onchange="updateDonemRaporSatir('${tur}','${r.id}','${s.id}','sinif',this.value); renderMain();">
@@ -10955,8 +10970,19 @@ function viewKoordinatorluk() {
   // İşletme silmeden/düzenlemeden önce kaç öğrencinin ona atanmış olduğunu
   // görmek (silIsletmeTamamen zaten uyarıyor, ama burada önceden görünmesi
   // yanlışlıkla silmeyi engeller) — isim eşleşmesi her iki staj listesini
-  // de kapsıyor.
-  const isletmeOgrenciSayisi = isl => S.students.filter(s => s.isletme === isl.name).length + S.stajdakiOgrenciler.filter(s => s.isletme === isl.name).length;
+  // de kapsıyor. Bir öğrenci (okulNo ile) HER İKİ listede birden bulunabiliyor
+  // (eski bir geçiş, 12. sınıf olmayan ama işletmesi atanmış öğrencileri
+  // S.students'tan hiç silmeden Stajda Olan Öğrenciler'e de kopyalamıştı) —
+  // okulNo'ya göre tekilleştirmeden toplamak aynı öğrenciyi iki kez sayıyordu.
+  const isletmeOgrenciSayisi = isl => {
+    const okulNolar = new Set();
+    let sayisizSayac = 0;
+    [...S.students, ...S.stajdakiOgrenciler].forEach(s => {
+      if (s.isletme !== isl.name) return;
+      if (s.okulNo) okulNolar.add(s.okulNo); else sayisizSayac++;
+    });
+    return okulNolar.size + sayisizSayac;
+  };
   const rows = gosterilecek.map(isl => `
     <tr>
       <td>${escHtml(isl.name)}</td>

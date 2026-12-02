@@ -380,6 +380,9 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      tamamen kayboluyordu). Sadece YAZDIRMADA sabit düzene geçiyoruz —
      ekranda auto bırakılıyor ki geniş/kaydırmalı düzenleme deneyimi
      bozulmasın. */
+  .staj-devam-tablo{table-layout:fixed;font-size:8.5px;}
+  .staj-devam-tablo th,.staj-devam-tablo td{padding:1px 2px;}
+  .staj-devam-isletme{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .sn-roster-tablo{table-layout:fixed;}
   .sn-roster-tablo .pill{display:block;width:100%;box-sizing:border-box;text-align:center;overflow-wrap:break-word;white-space:normal;}
   .maarif-yillik-tablo{table-layout:fixed;font-size:7px;line-height:1.25;}
