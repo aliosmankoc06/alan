@@ -514,9 +514,7 @@ function stajBySinif() {
   });
   if (dalFiltresi !== "ALL") {
     Object.keys(bySinif).forEach(key => {
-      const sube = sinifAdindanSubeAyikla(key);
-      if (!sube) return; // ayrıştırılamadı: her zaman göster
-      const dal = dalTanimiForSube(sube);
+      const dal = dalTanimiForSinifAdi(key);
       if (dal && dal.id !== dalFiltresi) delete bySinif[key];
     });
   }
@@ -1794,9 +1792,7 @@ function dalYerlestirmeBySinif() {
   });
   if (dalFiltresi !== "ALL") {
     Object.keys(bySinif).forEach(key => {
-      const sube = sinifAdindanSubeAyikla(key);
-      if (!sube) return; // ayrıştırılamadı: her zaman göster
-      const dal = dalTanimiForSube(sube);
+      const dal = dalTanimiForSinifAdi(key);
       if (dal && dal.id !== dalFiltresi) delete bySinif[key];
     });
   }
@@ -3677,9 +3673,7 @@ function renderGunlukPlanTableMaarif(p) {
    varsa ve seçili dala ait değilse gizlenir. */
 function planGirdisiGorunurMu(sinifAdi) {
   if (dalFiltresi === "ALL") return true;
-  const sube = sinifAdindanSubeAyikla(sinifAdi);
-  if (!sube) return true;
-  const dal = dalTanimiForSube(sube);
+  const dal = dalTanimiForSinifAdi(sinifAdi);
   if (!dal) return true;
   return dal.id === dalFiltresi;
 }
@@ -3695,8 +3689,7 @@ function planGirdileriniFiltrele(entries) {
 let activePlanDal = { yillik: null, gunluk: null };
 let activePlanSinif = { yillik: null, gunluk: null };
 function planGirdiDalId(e) {
-  const sube = sinifAdindanSubeAyikla(e.sinif);
-  const dal = sube ? dalTanimiForSube(sube) : null;
+  const dal = dalTanimiForSinifAdi(e.sinif);
   return dal ? dal.id : "__DIGER__";
 }
 function planDalSecenekleri(entries) {
@@ -3861,9 +3854,7 @@ function dbfSiniflar(program) {
     .sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
   if (dalFiltresi !== "ALL") {
     siniflar = siniflar.filter(s => {
-      const sube = sinifAdindanSubeAyikla(s);
-      if (!sube) return true; // MESEM gibi şubesiz (geneli kapsayan) kayıtlar her zaman görünür
-      const dal = dalTanimiForSube(sube);
+      const dal = dalTanimiForSinifAdi(s);
       return !dal || dal.id === dalFiltresi;
     });
   }
@@ -4029,9 +4020,7 @@ function ogrenciListesiSiniflariDalaGore() {
   const liste = ogrenciListesiSiniflari();
   if (dalFiltresi === "ALL") return liste;
   return liste.filter(s => {
-    const sube = sinifAdindanSubeAyikla(s);
-    if (!sube) return true;
-    const dal = dalTanimiForSube(sube);
+    const dal = dalTanimiForSinifAdi(s);
     return !dal || dal.id === dalFiltresi;
   });
 }
@@ -4273,9 +4262,8 @@ function normKadroRelevantClasses() {
   let list = normKadroBaseClasses();
   if (dalFiltresi !== "ALL") {
     list = list.filter(c => {
-      const sube = sinifAdindanSubeAyikla(c.name);
-      if (!sube) return true;
-      const dal = dalTanimiForSube(sube);
+      if (DAL_OZEL_KATEGORILER.includes(c.dal)) return true;
+      const dal = dalTanimiForSinifAdi(c.name);
       return !dal || dal.id === dalFiltresi;
     });
   }
@@ -6107,10 +6095,8 @@ function performansSinifListesi(tur) {
   let list = Array.from(new Set(gercekSiniflar.concat(kayitSiniflari))).sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
   if (dalFiltresi !== "ALL") {
     list = list.filter(s => {
-      const sube = sinifAdindanSubeAyikla(s);
-      if (!sube) return true; // ayrıştırılamadı: her zaman göster
-      const dal = dalTanimiForSube(sube);
-      return !dal || dal.id === dalFiltresi; // tanımsız şube: her zaman göster
+      const dal = dalTanimiForSinifAdi(s);
+      return !dal || dal.id === dalFiltresi; // tanımsız/dal-bağımsız: her zaman göster
     });
   }
   return list;
@@ -7138,8 +7124,7 @@ function setBeceriSinif(s) { activeBeceriSinif = s; renderMain(); }
 /* Bir sınıf adının Ayarlar > Dallar'daki güncel dal adını döndürür;
    eşleşme yoksa zamanlayıcının eski dal etiketine düşer. */
 function sinifIcinDalAdi(sinifAdi, eskiKod) {
-  const sube = sinifAdindanSubeAyikla(sinifAdi);
-  const yeniDal = sube ? dalTanimiForSube(sube) : null;
+  const yeniDal = dalTanimiForSinifAdi(sinifAdi);
   return yeniDal ? yeniDal.ad : (DAL_LABELS[eskiKod] || eskiKod);
 }
 /* viewBeceriSinavi() ve aktifDalIcinEkle() aynı sınıf kaynağını kullanıyor
@@ -7151,9 +7136,7 @@ function beceriSinavSiniflari() {
   let siniflar = siniflarKaynagi.length ? siniflarKaynagi.map(c => ({ id: c.name, dal: c.dal })) : [{ id: "12-A", dal: "MBO" }, { id: "12-B", dal: "BMI" }];
   if (dalFiltresi !== "ALL") {
     const filtreli = siniflar.filter(s => {
-      const sube = sinifAdindanSubeAyikla(s.id);
-      if (!sube) return true;
-      const dal = dalTanimiForSube(sube);
+      const dal = dalTanimiForSinifAdi(s.id);
       return !dal || dal.id === dalFiltresi;
     });
     if (filtreli.length) siniflar = filtreli;
@@ -8727,9 +8710,8 @@ function sinavSiniflari() {
   let list = S.classes.filter(c => c.grade > 0).slice().sort((a, b) => a.name.localeCompare(b.name, "tr", { numeric: true }));
   if (dalFiltresi !== "ALL") {
     list = list.filter(c => {
-      const sube = sinifAdindanSubeAyikla(c.name);
-      if (!sube) return true;
-      const dal = dalTanimiForSube(sube);
+      if (DAL_OZEL_KATEGORILER.includes(c.dal)) return true;
+      const dal = dalTanimiForSinifAdi(c.name);
       return !dal || dal.id === dalFiltresi;
     });
   }
@@ -10534,9 +10516,8 @@ function sinifListesiDalaGore() {
   const liste = S.classes.filter(c => !c.id.startsWith("isletme-"));
   if (dalFiltresi === "ALL") return liste;
   return liste.filter(c => {
-    const sube = sinifAdindanSubeAyikla(c.name);
-    if (!sube) return true;
-    const dal = dalTanimiForSube(sube);
+    if (DAL_OZEL_KATEGORILER.includes(c.dal)) return true;
+    const dal = dalTanimiForSinifAdi(c.name);
     return !dal || dal.id === dalFiltresi;
   });
 }

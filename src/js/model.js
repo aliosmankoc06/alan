@@ -1630,6 +1630,28 @@ function sinifAdiBirUstSinifaBump(sinifAdi) {
    olmayan, zamanlayıcıya özgü kategoriler (9. sınıf ortak, seçmeli, idari
    vb.) hariç tutulur. */
 const DAL_OZEL_KATEGORILER = ["ORTAK9", "SERT", "ORTAK", "IDARI", "HERDAL"];
+/* dalTanimiForSube(sube) SADECE şube harfine bakar — ama 9. sınıf gibi
+   dal-bağımsız (DAL_OZEL_KATEGORILER) sınıflar da bir şube harfi
+   paylaştığı için (ör. "9-A" harfi "A", tıpkı MBO dalının "A" şubesi
+   gibi) Aktif Dal süzgeci tarafından yanlışlıkla bir dala kilitleniyordu
+   (denetimde bulundu: "Bilgisayarlı Makine İmalatı Dalı" seçiliyken 9-A
+   bütün modüllerden sessizce kayboluyordu, oysa 9. sınıf ortak ders
+   yükü hiçbir dala özgü değil). Bu sarmalayıcı, sinifAdi'nın GERÇEKTEN
+   eşleştiği S.classes kaydının class.dal'ına bakıp, o sınıf dal-bağımsız
+   bir kategorideyse null döner — çağıran taraf bunu şube hiç
+   ayrıştırılamamış gibi ("bu sınıf için dal filtresi uygulanmaz, her
+   zaman göster") ele alır. Sınıf bulunamazsa (serbest metin sinif adı,
+   S.classes'ta karşılığı yoksa) normal şube→dal eşleşmesine döner. */
+function dalTanimiForSinifAdi(sinifAdi) {
+  const sube = sinifAdindanSubeAyikla(sinifAdi);
+  if (!sube) return null;
+  const grade = sinifAdiGradeCikar(sinifAdi);
+  if (grade != null) {
+    const cls = S.classes.find(c => c.grade === grade && sinifAdindanSubeAyikla(c.name) === sube);
+    if (cls && DAL_OZEL_KATEGORILER.includes(cls.dal)) return null;
+  }
+  return dalTanimiForSube(sube);
+}
 /* S.dalTanimlari'ndeki bir dalın, zamanlayıcının eski kodundaki (ör. "MBO")
    karşılığını bulur — o dalın şubelerinden birine ait, programa dahil
    (excludeFromDistribution olmayan) ve "özel kategori" olmayan gerçek bir
