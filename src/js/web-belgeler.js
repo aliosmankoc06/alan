@@ -662,10 +662,26 @@ function webBuildWordHtml(innerHtml, landscape) {
   .sched-table { table-layout: fixed; }
   .sched-table th:first-child, .sched-table td:first-child { width: 40pt; }
   .small { font-size: 9.5pt; color:#333; }
-  .print-doc-header { border-bottom: 2pt solid #000; padding-bottom: 8pt; margin-bottom: 14pt; }
+  .print-doc-header { text-align: center; border-bottom: 2pt solid #000; padding-bottom: 8pt; margin-bottom: 14pt; }
+  .print-doc-header .logo { height: 30pt; width: auto; max-width: 90pt; margin: 0 auto 3pt; display: block; }
   .print-doc-header .okul { font-weight: 700; font-size: 12.5pt; }
   .print-doc-header .alan { font-size: 10.5pt; color:#333; }
   .print-doc-header .tarih { font-size: 10pt; color:#333; }
+  .print-doc-header .baslik { font-weight: 700; font-size: 11.5pt; margin-top: 5pt; }
+  /* Ders Programı ızgarasının sınıf-seviyesi renk kodlaması — ekranda/PDF'te
+     CSS değişkenleriyle (koyu/açık tema) verilir, Word bunları okuyamadığı
+     için app.css'in @media print bloğundaki SABİT (!important) renklerin
+     aynısı burada da birebir tekrar edilir, yoksa Word'de program tamamen
+     renksiz/düz çıkar. */
+  .sched-cell { border-radius: 4pt; padding: 2pt 4pt; }
+  .sched-cell .c1 { font-weight: 600; }
+  .sched-cell .c2 { color: #333; font-size: 8.5pt; }
+  .sched-cell.filled.grade-cell-9 { background: #E8F1FC; } .sched-cell.filled.grade-cell-9 .c1 { color: #0D4A82; }
+  .sched-cell.filled.grade-cell-10 { background: #EAF5E9; } .sched-cell.filled.grade-cell-10 .c1 { color: #1F6B2F; }
+  .sched-cell.filled.grade-cell-11 { background: #FBEAF2; } .sched-cell.filled.grade-cell-11 .c1 { color: #7A2A4B; }
+  .sched-cell.filled.grade-cell-12 { background: #FCF0DC; } .sched-cell.filled.grade-cell-12 .c1 { color: #7A4A08; }
+  .sched-cell.filled.grade-cell-0 { background: #EEF0F4; } .sched-cell.filled.grade-cell-0 .c1 { color: #3C4356; }
+  .sched-cell.filled.grade-cell-koord { background: #EDE3F5; } .sched-cell.filled.grade-cell-koord .c1 { color: #5B3A85; }
   .print-page-break { page-break-before: always; mso-break-type: page-break; }
   .no-print { display: none; }
   .print-only { display: block; }

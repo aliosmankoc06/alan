@@ -900,7 +900,7 @@ function renderIsletmeTalepFormuKarti() {
   <div class="print-area">
     ${belgeYazdirmaBasligi(dosyaAdi)}
     <div class="card">
-      <div style="display:flex;justify-content:space-between;"><div></div><div><b>Ek-1</b></div></div>
+      <div style="text-align:right;"><b>Ek-1</b></div>
       <p style="text-align:center;font-weight:700;">${escHtml((k.okulAdi || "").toLocaleUpperCase("tr-TR"))} MÜDÜRLÜĞÜNE</p>
       <p class="small">${escHtml(ogretimYili)} Eğitim-Öğretim Yılı İşletmelerde Beceri Eğitimi Uygulamaları için işletmemizde aşağıda belirtilen sayıda ve belirtilen bölümlerde beceri eğitimi yaptırmak üzere stajyer öğrenci talebimizin değerlendirilmesini, bilgilerinize arz/rica ederim.</p>
       <p class="small" style="text-align:right;">Yetkili isim-imza-kaşe</p>
@@ -955,18 +955,18 @@ function viewStajSonuc() {
   <div class="print-area">
     ${belgeYazdirmaBasligi("Staj Yerleştirme — Sonuç")}
     ${listHtml}
-    <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;">
-      <div>
+    <table style="width:100%;border:none;margin-top:16px;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
+      <td style="border:none;">
         <div>.../…/....</div>
         <div style="margin-top:24px;font-weight:600;">${escHtml(k.alanSefiAdi)}</div>
         <div>${escHtml(k.alanSefiUnvani)}</div>
-      </div>
-      <div style="text-align:right;">
+      </td>
+      <td style="border:none;text-align:right;">
         <div>UYGUNDUR</div>
         <div style="margin-top:24px;font-weight:600;">${escHtml(k.mudurAdi)}</div>
         <div>Okul Müdürü</div>
-      </div>
-    </div>
+      </td>
+    </tr></table>
   </div>`;
 }
 function dalForSinif(sinif) {
@@ -1466,12 +1466,12 @@ function viewStajTakipNotFisi() {
       <tr><td><b>İşletmenin Adı</b></td><td colspan="5">${escHtml(isletmeAdi)}</td></tr></table>
       <table><thead><tr><th>No</th><th>Adı Soyadı</th><th>Dal</th><th>Temrin</th><th>İş-Hizmet</th><th>Proje</th><th>Deney</th><th>Telafi Eğt. P. (*)</th><th>Beceri Yarş. P. (*)</th><th>Ortalama<br>(Rakam)</th><th>Ortalama<br>(Yazı)</th></tr></thead>
       <tbody>${rows}</tbody></table>
-      <p class="small" style="margin-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-        <span>Usta Öğretici / Eğitici Personel<br><br>İmza</span>
-        <span>İşletme Yetkilisi<br><br>İmza</span>
-        <span>${escHtml(k.alanSefiUnvani || "Koor. Müdür Yardımcısı")}<br><br>İmza</span>
-        <span>Okul/Kurum Müdürü<br><br>İmza</span>
-      </p>
+      <table class="small" style="width:100%;border:none;margin-top:10px;"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup><tr>
+        <td style="border:none;">Usta Öğretici / Eğitici Personel<br><br>İmza</td>
+        <td style="border:none;">İşletme Yetkilisi<br><br>İmza</td>
+        <td style="border:none;">${escHtml(k.alanSefiUnvani || "Koor. Müdür Yardımcısı")}<br><br>İmza</td>
+        <td style="border:none;">Okul/Kurum Müdürü<br><br>İmza</td>
+      </tr></table>
     </div>`;
   }).join("") : `<div class="card small" style="text-align:center;padding:20px;">Henüz öğrenciye işletme ataması yapılmadı — Öğrenciler sekmesinden atayın.</div>`;
   return `
@@ -1527,7 +1527,7 @@ function editStudent(id) {
         <label class="small">Sınıf</label>
         <select id="es-sinif" style="width:100%" onchange="esSinifDegisti()">
           <option value="">— seçin —</option>
-          ${ogrenciListesiSiniflari().map(s => `<option value="${escHtml(s)}" ${st.sinif === s ? "selected" : ""}>${escHtml(s)}</option>`).join("")}
+          ${sinifSecenekleriHtmlGuvenli(st.sinif)}
         </select>
         <label class="small">Okul No</label><input type="text" id="es-okulno" value="${escHtml(st.okulNo || '')}" style="width:100%">
         <label class="small">Ad Soyad</label><input type="text" id="es-ad" value="${escHtml(st.ad || '')}" style="width:100%">
@@ -2131,7 +2131,7 @@ function editDalYerlestirmeOgrenci(id) {
         <label class="small">Sınıf</label>
         <select id="edy-sinif" style="width:100%">
           <option value="">— seçin —</option>
-          ${ogrenciListesiSiniflari().map(s => `<option value="${escHtml(s)}" ${st.sinif === s ? "selected" : ""}>${escHtml(s)}</option>`).join("")}
+          ${sinifSecenekleriHtmlGuvenli(st.sinif)}
         </select>
         <label class="small">Okul No</label><input type="text" id="edy-okulno" value="${escHtml(st.okulNo || '')}" style="width:100%">
         <label class="small">Ad Soyad</label><input type="text" id="edy-ad" value="${escHtml(st.ad || '')}" style="width:100%">
@@ -4007,6 +4007,20 @@ function ogrenciListesiSiniflari() {
   S.classes.filter(c => c.grade > 0 && !c.excludeFromDistribution).forEach(c => set.add(c.name));
   return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
 }
+/* Bir öğrencinin KAYITLI sınıf değeri (ör. "11/C"), standart listedeki
+   (ör. "11-A", tire formatlı) hiçbir seçenekle BİREBİR eşleşmeyebilir —
+   modüller arası sınıf yazım farkı (eğik çizgi/tire) yüzünden. Bu durumda
+   <select> hiçbir seçenek seçili olmadan açılıyordu ("" seçili), ve
+   kullanıcı o alana hiç dokunmadan Kaydet'e bassa bile sinif sessizce
+   boşalıyordu (gerçek veri kaybı, denetimde bulundu). Mevcut değer
+   listede yoksa onu da bir seçenek olarak EKLEYİP seçili gösteriyoruz —
+   böylece hem veri kaybolmuyor hem kullanıcı tutarsızlığı görüp
+   düzeltebiliyor. */
+function sinifSecenekleriHtmlGuvenli(mevcutDeger) {
+  const liste = ogrenciListesiSiniflari();
+  const tumSecenekler = (mevcutDeger && !liste.includes(mevcutDeger)) ? [mevcutDeger, ...liste] : liste;
+  return tumSecenekler.map(s => `<option value="${escHtml(s)}" ${mevcutDeger === s ? "selected" : ""}>${escHtml(s)}</option>`).join("");
+}
 /* ogrenciListesiSiniflari()'ın Dal süzgeçli hâli — Öğrenci Listesi, Staj
    Yerleştirme ve Beceri Sınavı/Kalfalık-Ustalık'ın "listeden toplu ekle"
    seçicilerinin hepsi bunu kullanır, böylece Aktif Dal süzgeci her yerde
@@ -4668,10 +4682,10 @@ function renderRehberlikRaporuDetay(r) {
   <p class="small">Yapılan Veli Toplantı Sayısı: ${escHtml(r.veliToplantiSayisi || '—')} &nbsp;&nbsp; Rehberlik Servisine Yönlendirilen Öğrenci Sayısı: Kız: ${escHtml(r.yonlendirilenKizSayisi || '—')} &nbsp; Erkek: ${escHtml(r.yonlendirilenErkekSayisi || '—')}</p>
   <p class="small" style="margin-top:10px;">Sınıf rehberlik planındaki çalışmalar yapılıp yazılacak. Her dönem sonunda idareye teslim edilecek. 4 hafta süren aylar için 4 hafta, 5 hafta süren aylar için 5 hafta doldurulacak.<br>
   ı) Sınıfıyla ilgili yürüttüğü rehberlik çalışmalarına ilişkin raporu her dönem sonunda eğitim kurumu müdürüne sunar. (Millî Eğitim Bakanlığı Rehberlik ve Psikolojik Danışma Hizmetleri Yönetmeliği, Sınıf Rehber Öğretmeninin Görevleri)</p>
-  <div style="display:flex;justify-content:space-between;margin-top:24px;flex-wrap:wrap;gap:20px;">
-    <div><div>Sınıf Rehber Öğretmeni</div><div style="margin-top:24px;font-weight:600;">${escHtml(k.alanSefiAdi || "")}</div></div>
-    <div style="text-align:right;"><div>Okul Müdürü</div><div style="margin-top:24px;font-weight:600;">${escHtml(k.mudurAdi || "")}</div></div>
-  </div>`;
+  <table style="width:100%;border:none;margin-top:24px;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
+    <td style="border:none;"><div>Sınıf Rehber Öğretmeni</div><div style="margin-top:24px;font-weight:600;">${escHtml(k.alanSefiAdi || "")}</div></td>
+    <td style="border:none;text-align:right;"><div>Okul Müdürü</div><div style="margin-top:24px;font-weight:600;">${escHtml(k.mudurAdi || "")}</div></td>
+  </tr></table>`;
 }
 function viewRehberlikFaaliyetRaporu() {
   const entries = S.rehberlikFaaliyetRaporlari.slice().sort((a, b) => (b.classId || "").localeCompare(a.classId || "") || (a.donem || "").localeCompare(b.donem || ""));
@@ -5070,18 +5084,18 @@ function renderToplantiDetay(top) {
   <h2 class="print-only" style="margin-top:6px;">GÜNDEM MADDELERİNİN GÖRÜŞÜLMESİ</h2>
   ${gundemHtml}
   <div class="card">
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;">
-      <div>
+    <table style="width:100%;border:none;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
+      <td style="border:none;">
         <div>${escHtml(top.tarih || ".../.../....")}</div>
         <div style="margin-top:24px;font-weight:600;">${escHtml(top.baskan)}</div>
         <div>${baskanEtiket}</div>
-      </div>
-      <div style="text-align:right;">
+      </td>
+      <td style="border:none;text-align:right;">
         <div>UYGUNDUR</div>
         <div style="margin-top:24px;font-weight:600;">${escHtml(S.kurumBilgileri.mudurAdi)}</div>
         <div>Okul Müdürü</div>
-      </div>
-    </div>
+      </td>
+    </tr></table>
   </div>`;
 }
 function viewOkulZumresi() {
@@ -5380,8 +5394,8 @@ function renderBakimKartiDetay(kart) {
     <label class="small" style="white-space:nowrap;">İmza Atacak Öğretmen:</label>
     <select style="width:100%" onchange="updateBakimKartiImza('${kart.id}',this.value)">${ogretmenSecenekleriHtml(kart.imzaOgretmeni)}</select>
   </div>
-  <div style="margin-top:18px;display:flex;justify-content:flex-end;">
-    <div style="text-align:center;">
+  <div style="margin-top:18px;text-align:right;">
+    <div style="display:inline-block;text-align:center;">
       <div>.../.../20....</div>
       <div style="margin-top:28px;font-weight:600;">${escHtml(kart.imzaOgretmeni || "…………………")}</div>
       <div class="small">İmza</div>
@@ -7319,24 +7333,24 @@ function renderSorumlulukSinaviDetay(sn) {
   <h3 style="margin-top:14px;">Cevap Anahtarı</h3>
   <textarea class="no-print" rows="5" style="width:100%;" placeholder="Sınavın cevap anahtarını/doğru çözüm yolunu buraya yazın." onchange="updateSorumlulukSinaviAlan('${sn.id}','cevapAnahtari',this.value)">${escHtml(sn.cevapAnahtari)}</textarea>
   <div class="print-only" style="white-space:pre-wrap;margin-top:6px;">${escHtml(sn.cevapAnahtari || '—')}</div>
-  <div style="display:flex;justify-content:space-between;margin-top:24px;flex-wrap:wrap;gap:16px;">
-    <div>
+  <table style="width:100%;border:none;margin-top:24px;"><colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup><tr>
+    <td style="border:none;">
       <label class="small no-print">Sınav Komisyonu Üyesi</label>
       <div class="no-print"><input type="text" style="width:160px" value="${escHtml(sn.komisyonUyesi1)}" onchange="updateSorumlulukSinaviAlan('${sn.id}','komisyonUyesi1',this.value)"></div>
       <div style="margin-top:8px;font-weight:600;">${escHtml(sn.komisyonUyesi1 || '')}</div>
       <div class="small">Sınav Komisyonu Üyesi</div>
-    </div>
-    <div>
+    </td>
+    <td style="border:none;">
       <label class="small no-print">Sınav Komisyonu Üyesi</label>
       <div class="no-print"><input type="text" style="width:160px" value="${escHtml(sn.komisyonUyesi2)}" onchange="updateSorumlulukSinaviAlan('${sn.id}','komisyonUyesi2',this.value)"></div>
       <div style="margin-top:8px;font-weight:600;">${escHtml(sn.komisyonUyesi2 || '')}</div>
       <div class="small">Sınav Komisyonu Üyesi</div>
-    </div>
-    <div style="text-align:right;">
+    </td>
+    <td style="border:none;text-align:right;">
       <div style="margin-top:28px;font-weight:600;">${escHtml(sn.komisyonBaskani || k.mudurAdi || '')}</div>
       <div class="small">Komisyon Başkanı / Okul Müdürü</div>
-    </div>
-  </div>`;
+    </td>
+  </tr></table>`;
 }
 function viewSorumlulukSinavi() {
   const entries = S.sorumlulukSinavlari.slice().sort((a, b) => (a.sinifSube || "").localeCompare(b.sinifSube || "", "tr") || (a.ogrenciAdi || "").localeCompare(b.ogrenciAdi || "", "tr"));
@@ -7382,17 +7396,17 @@ function beceriKomisyonKararKarti(sinif, dal) {
   <p class="small" style="margin-bottom:14px;">${escHtml(k.okulAdi)} ${escHtml(k.alanAdi)} ${escHtml(dal ? (DAL_LABELS[dal] || dal) + " Dalı" : "")} ${escHtml(sinif)} sınıfı öğrencilerinin ${escHtml(ogretimYili)} Eğitim-Öğretim Yılı İşletmelerde Beceri Eğitimi Yıl Sonu Beceri Sınavının, Millî Eğitim Bakanlığı Ortaöğretim Kurumları Yönetmeliği'nin 46. maddesinin 1. fıkrası hükmü uyarınca komisyonumuzun takdir yetkisi dahilinde yazılı sınav biçiminde yapılmasına; söz konusu sınavın 9, 10, 11 ve 12. sınıf öğretim programlarını kapsayan konulardan oluşan 50 (elli) soruluk çoktan seçmeli (4 şıklı) olarak uygulanmasına ve değerlendirmenin 100 (yüz) tam puan üzerinden yapılmasına komisyonumuzca oybirliği ile karar verilmiştir.</p>
   <p class="small" style="margin-bottom:20px;">Dayanak: MEB Ortaöğretim Kurumları Yönetmeliği Madde 46/1 — "Bu sınav, dersin özelliğine göre komisyonca alınacak karar doğrultusunda uygulamalı ve/veya yazılı olarak yapılır."</p>
   <p class="small no-print">İmza için Ayarlar &gt; İmza Sirküsü'nden komisyon üyelerini ekleyip belgeyi yazdırırken elle tamamlayabilirsiniz; aşağıdaki alan şefi/okul müdürü bilgileri Ayarlar'dan otomatik gelir.</p>
-  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-top:20px;">
-    <div>
+  <table style="width:100%;border:none;margin-top:20px;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
+    <td style="border:none;">
       <div style="margin-top:24px;font-weight:600;">${escHtml(k.alanSefiAdi || "")}</div>
       <div>${escHtml(k.alanSefiUnvani || "Alan Şefi")}</div>
-    </div>
-    <div style="text-align:right;">
+    </td>
+    <td style="border:none;text-align:right;">
       <div>Komisyon Başkanı</div>
       <div style="margin-top:24px;font-weight:600;">${escHtml(k.mudurAdi || "")}</div>
       <div>Okul Müdürü</div>
-    </div>
-  </div>`;
+    </td>
+  </tr></table>`;
 }
 
 /* ---- Kalfalık/Ustalık ve Beceri Sınavı için ek resmi belgeler ----
@@ -7710,12 +7724,12 @@ function renderNotFisiTek(kind, k, donem) {
         <td style="font-weight:600;">${donemOrt}</td><td>${sayiYaziIleTr(donemOrtTamsayi)}</td>
       </tr></tbody>
     </table>
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:26px;text-align:center;font-size:11px;">
-      <div>…………………………………<div style="margin-top:4px;">Usta Öğretici<br>Eğitici Personel</div></div>
-      <div>…………………………………<div style="margin-top:4px;">İşletme Yetkilisi</div></div>
-      <div><div style="font-weight:600;">${escHtml(kurum.mudurAdi)}</div><div style="margin-top:4px;">Okul/Kurum Müdürü</div></div>
-      <div>…………………………………<div style="margin-top:4px;">Koor. Müdür Yardımcısı</div></div>
-    </div>
+    <table style="width:100%;border:none;text-align:center;font-size:11px;margin-top:26px;"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup><tr>
+      <td style="border:none;">…………………………………<div style="margin-top:4px;">Usta Öğretici<br>Eğitici Personel</div></td>
+      <td style="border:none;">…………………………………<div style="margin-top:4px;">İşletme Yetkilisi</div></td>
+      <td style="border:none;"><div style="font-weight:600;">${escHtml(kurum.mudurAdi)}</div><div style="margin-top:4px;">Okul/Kurum Müdürü</div></td>
+      <td style="border:none;">…………………………………<div style="margin-top:4px;">Koor. Müdür Yardımcısı</div></td>
+    </tr></table>
     <p class="small" style="margin-top:14px;">AÇIKLAMALAR: 1) Bu çizelge; Mesleki ve Teknik Eğitim Yönetmeliğinin 82'inci maddesine göre, işletme yetkilisi tarafından doldurulacak ve dönem sona ermeden beş (5) gün önceden kapalı zarf içinde okul/kurum müdürlüğüne teslim edilecektir. 2) (*) işareti bölümler okul/kurum müdürlüğümüzce doldurulacak ve puan ortalaması alınarak dönem notu belirlenecektir.</p>
   </div>`;
 }
@@ -7806,12 +7820,12 @@ function renderSinavKagidi(kind, kayitlar, ekAlanlar, baslik, dalEtiket) {
         <tr><td>Öğrencinin aldığı puan</td>${sk.unsurlar.map(() => `<td></td>`).join("")}<td></td></tr>
       </tbody>
     </table>
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:30px;text-align:center;font-size:11px;">
-      <div>…………………<div style="margin-top:4px;">Komisyon Üyesi</div></div>
-      <div>…………………<div style="margin-top:4px;">Komisyon Üyesi</div></div>
-      <div>…………………<div style="margin-top:4px;">Komisyon Üyesi</div></div>
-      <div><div style="font-weight:600;">${escHtml(S.kurumBilgileri.mudurAdi)}</div><div style="margin-top:4px;">Komisyon Başkanı</div></div>
-    </div>
+    <table style="width:100%;border:none;text-align:center;font-size:11px;margin-top:30px;"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup><tr>
+      <td style="border:none;">…………………<div style="margin-top:4px;">Komisyon Üyesi</div></td>
+      <td style="border:none;">…………………<div style="margin-top:4px;">Komisyon Üyesi</div></td>
+      <td style="border:none;">…………………<div style="margin-top:4px;">Komisyon Üyesi</div></td>
+      <td style="border:none;"><div style="font-weight:600;">${escHtml(S.kurumBilgileri.mudurAdi)}</div><div style="margin-top:4px;">Komisyon Başkanı</div></td>
+    </tr></table>
   </div>`).join("") : `<div class="card"><p class="small">Henüz öğrenci yok.</p></div>`;
   return editor + sayfalar;
 }
