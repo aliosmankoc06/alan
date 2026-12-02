@@ -79,10 +79,15 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
    `surecBilesenleri` hâlâ İKİ AYRI alan (bağımsız düzenlenebilir
    kalsın diye birleştirilmedi) ama tek bir "Öğrenme Çıktısı Grubu" görsel
    sütununda gösteriliyor (`alan()` içindeki `__ogrenmeCiktisiGrubu__`
-   özel durumu, views.js). Yeni 3 alan (`egilimler`, `beceriGrubu`,
-   `uygulamaFaaliyetleri`) BİLEREK rowspan'lı DEĞİL (resmi DBF'te SDB/
-   Değerler/Okuryazarlık ile aynı "içerikle bütünleşik" grupta sayılıyor,
-   onlar da zaten hiç birleştirilmiyordu — aynı deseni koruduk).
+   özel durumu, views.js). **(Düzeltme: ilk tasarımda yeni 3 alan hafta
+   başına bırakılmıştı, ama 3 dersin gerçek içeriği dolduruldukça görüldü
+   ki Eğilimler/Becerilerarası İlişkiler resmi DBF'te ders GENELİ için TEK
+   bir liste (hiç değişmiyor), Uygulama Faaliyetleri/Etkinlikler ise ünite
+   başına TEK liste — SDB/Değerler/Okuryazarlık'tan FARKLI olarak bunlar
+   aslında Ölçme-Değerlendirme ile aynı kategoride.** Üçü de artık
+   `MAARIF_YILLIK_ROWSPAN_ALANLAR`'a eklenip aynı üniteye ait haftalarda
+   rowspan ile birleştiriliyor — yoksa kısa, sabit bir metin 37 hafta
+   boyunca tekrar tekrar basılıyordu.)
    `renderYillikPlanMaarifFarklilastirmaEkleri` (Yıllık Plan ekranına özel,
    SADECE Farklılaştırma gösterir) ile `renderMaarifEkKarti`'nin Günlük
    Plan'daki kullanımı (Öğrenme Kanıtları + Farklılaştırma birlikte, ünite
@@ -105,18 +110,21 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
      BİLEŞENLER + gruplanmayan tekil sütunlar için rowspan=2) + alt satır
      (gerçek sütun adları), `MAARIF_YILLIK_GRUP_BASLIKLARI` config
      dizisinden colspan/rowspan hesaplanarak üretilir.
-   - **Sadece Öğrenme Kanıtları (eski adıyla Ölçme-Değerlendirme) aynı
-     üniteye ait ARKA ARKAYA gelen haftalarda `rowspan` ile TEK hücrede
-     birleştirilir** (bir tatil haftası araya girerse blok biter) — aynı
-     metin her hafta tekrar tekrar BASILMASIN diye (kullanıcı isteği:
-     "ortak olanları ortalayacak/tek bir yerde gösterecek şekilde yap,
-     her hafta ayrı sayfa olmasın"). Bu alan HER ZAMAN `updateYillikUniteEki`
-     ile düzenlenir (tek haftaya değil, ünitenin TÜMÜNE yazılır) —
-     düzenleme SADECE bloğun ilk haftasındaki hücreden yapılabilir (diğer
-     haftalarda bu sütun için hiç hücre basılmaz, üstteki rowspan'lı hücre
-     görsel olarak devam eder). Farklılaştırma artık ızgarada değil (bkz.
-     madde 3), Eğilimler/Becerilerarası İlişkiler/Uygulama Faaliyetleri
-     ise bilerek rowspan'lı DEĞİL (hafta başına ayrı metin).
+   - **Öğrenme Kanıtları (eski adıyla Ölçme-Değerlendirme) VE Eğilimler/
+     Becerilerarası İlişkiler/Uygulama Faaliyetleri-Etkinlikler**
+     (`MAARIF_YILLIK_ROWSPAN_ALANLAR`, views.js — bkz. madde 3'teki
+     düzeltme) aynı üniteye ait ARKA ARKAYA gelen haftalarda `rowspan`
+     ile TEK hücrede birleştirilir (bir tatil haftası araya girerse blok
+     biter) — aynı metin her hafta tekrar tekrar BASILMASIN diye
+     (kullanıcı isteği: "ortak olanları ortalayacak/tek bir yerde
+     gösterecek şekilde yap, her hafta ayrı sayfa olmasın"). Bu alanlar
+     HER ZAMAN `updateYillikUniteEki` ile düzenlenir (tek haftaya değil,
+     ünitenin TÜMÜNE yazılır) — düzenleme SADECE bloğun ilk haftasındaki
+     hücreden yapılabilir (diğer haftalarda bu sütunlar için hiç hücre
+     basılmaz, üstteki rowspan'lı hücre görsel olarak devam eder).
+     Farklılaştırma artık ızgarada değil (bkz. madde 3); SDB/Değerler/
+     Okuryazarlık ise hafta başına ayrı metin olarak kalmaya devam ediyor
+     (rowspan'lı DEĞİL).
    - **Dikey ortalama (`vertical-align:middle`) KASITLI OLARAK
      KULLANILMIYOR, üstte hizalı bırakılıyor.** Denendi ve gerçek
      PDF'te (Playwright `page.pdf()`, çok sayfalı tam tablo) Chromium'un

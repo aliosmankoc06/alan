@@ -3005,12 +3005,19 @@ function renderYillikHaftaTablosuMaarif(p) {
   // haftalarda bu sütun için hiç hücre basılmaz (üstteki hücre görsel olarak
   // devam eder). Bir tatil haftası araya girerse blok orada biter, sonraki
   // haftalarda (aynı ünite devam etse bile) yeni bir blok başlar — rowspan
-  // bir tatil satırının colspan'ını bozmasın diye. Eğilimler/Becerilerarası
-  // İlişkiler/Uygulama Faaliyetleri ise (resmi PDF'te SDB/Değerler/
-  // Okuryazarlık ile aynı "programlar arası/içerikle bütünleşik" gruba
-  // sayılıyor) bilerek HAFTA BAŞINA bırakıldı — zaten mevcut sistemde SDB/
-  // Değerler/Okuryazarlık hiç birleştirilmiyordu, aynı deseni koruyoruz.
-  const MAARIF_YILLIK_ROWSPAN_ALANLAR = ["olcmeDegerlendirme"];
+  // bir tatil satırının colspan'ını bozmasın diye.
+  // Eğilimler/Becerilerarası İlişkiler/Uygulama Faaliyetleri de AYNI
+  // sebepten rowspan'lı: 3 dersin gerçek Ders Bilgi Formu'ndan içerik
+  // doldurulurken görüldü ki (content-authorship ajanlarının bulgusu)
+  // Eğilimler ve Becerilerarası İlişkiler resmi belgede ders GENELİ için
+  // TEK bir liste (SDB/Değerler/Okuryazarlık'ın aksine, haftaya/üniteye
+  // göre hiç değişmiyor), Uygulama Faaliyetleri/Etkinlikler ise ünite
+  // başına (hafta başına değil) TEK bir temrin/etkinlik listesi. Bunları
+  // SDB/Değerler/Okuryazarlık gibi hafta başına bırakmak, aynı kısa metnin
+  // 37 hafta boyunca (Eğilimler/Becerilerarası İlişkiler için neredeyse
+  // hiç değişmeden) tekrar tekrar basılmasına yol açıyordu — tam da bu
+  // dosyanın en başında Ölçme-Değerlendirme için çözülen sorunun aynısı.
+  const MAARIF_YILLIK_ROWSPAN_ALANLAR = ["olcmeDegerlendirme", "egilimler", "beceriGrubu", "uygulamaFaaliyetleri"];
   const EK_ALANLAR = new Set(MAARIF_YILLIK_ROWSPAN_ALANLAR);
   const blokUzunlugu = new Map(); // haftaNo (blok başlangıcı) -> blok içindeki hafta sayısı
   const blokIciAtlanacak = new Set(); // haftaNo: blok başlangıcı değil, bu haftada EK_ALANLAR hiç basılmaz
