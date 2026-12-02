@@ -2511,7 +2511,8 @@ function bosYillikHaftaIcerik(sistem) {
   if (sistem === "maarif") {
     return {
       dersSaatiNot: "", uniteTema: "", konu: "", ogrenmeCiktilari: "", surecBilesenleri: "",
-      olcmeDegerlendirme: "", sdb: "", degerler: "", okuryazarlik: "", belirliGunHafta: "",
+      olcmeDegerlendirme: "", egilimler: "", sdb: "", degerler: "", okuryazarlik: "",
+      beceriGrubu: "", belirliGunHafta: "", uygulamaFaaliyetleri: "",
       farklilastirma: "", okulTemelliPlanlama: ""
     };
   }
@@ -2879,44 +2880,79 @@ function renderYillikHaftaTablosu(p) {
 // aynı şekilde S.akademikTakvim'den canlı okunur, sadece içerik alanları
 // farklı. Sütun sayısı fazla olduğu için (13) sayfa yatay kaydırılabilir —
 // app genelindeki otomatik yatay kaydırma butonları burada da çalışır.
-// Ölçme-Değerlendirme ve Farklılaştırma bir ünite boyunca (birkaç hafta)
-// HEP AYNI metni taşıyor — her hafta satırında tekrar etmesi tabloyu
-// aşırı şişiriyordu (kullanıcı geri bildirimi: "ölçme değerlendirme
-// gerçekten çok yer kaplıyor"). Bu iki alan artık haftalık ızgaradan
-// çıkarılıp, gerçek MEB örneklerinde olduğu gibi tablonun altına EKLER
-// bölümüne (ünite başına bir kez) taşınıyor; ızgaradaki Ünite/Tema
-// hücresi "(EK n)" ile o bölüme işaret ediyor.
-// Kullanıcının resmi eğitimde gördüğü MEB Maarif Model şablonuyla birebir
-// aynı sütun sırası: Ölçme-Değerlendirme ve Farklılaştırma artık ayrı bir
-// EKLER bölümünde değil, doğrudan haftalık ızgarada (her haftanın kendi
-// hücresinde) gösteriliyor — veri zaten her haftada tutuluyordu (bkz.
-// updateYillikUniteEki, bir ünitenin tüm haftalarına aynı anda yazıyor),
-// burada sadece SUNUM değişti.
+// (2027 Ocak, ikinci resmi eğitim sonrası) Kullanıcının eğitimde gördüğü
+// GERÇEK MEB Maarif Model şablonu — ilk eğitimde görülen örnekten (bir
+// önceki yorum bloğu, "ÖĞRENME ÇIKTILARI VE SÜREÇ BİLEŞENLERİ" / "ÜNİTE-
+// TEMA" gibi) FARKLI ve daha ayrıntılı çıktı: resmi sütun adları SÜRE
+// (Hafta/Ders Saati) → ÖĞRENME BİRİMİ/MODÜL - KONU (İÇERİK ÇERÇEVESİ) →
+// ÖĞRENME ÇIKTISI GRUBU → ÖĞRENME KANITLARI (ÖLÇME DEĞERLENDİRME) →
+// EĞİLİMLER → PROGRAMLAR ARASI BİLEŞENLER (SDB/Değerler/Okuryazarlık) →
+// BECERİLERARASI İLİŞKİLER → BELİRLİ GÜN VE HAFTALAR → UYGULAMA
+// FAALİYETLERİ/ETKİNLİKLER. "Eğilimler" ve "Beceriler Arası İlişkiler"
+// resmi Ders Bilgi Formu'nda da ayrı başlıklar olarak geçiyor (bkz. DBF
+// PDF'lerinin "1.2 Uygulamaya İlişkin Esaslar" bölümü) — uydurma değil.
+// Farklılaştırma bu şablonda haftalık ızgarada YOK (kullanıcı onayladı) —
+// EKLER bölümüne taşındı (bkz. renderYillikPlanMaarifFarklilastirmaEkleri),
+// tıpkı daha önce ters çevrilen "EKLER'e ayır" kararının Farklılaştırma'ya
+// özel olarak GERİ dönmesi gibi (Ölçme-Değerlendirme ise ızgarada kalıyor,
+// sadece adı "Öğrenme Kanıtları" oldu). Öğrenme Çıktıları ve Süreç
+// Bileşenleri hâlâ İKİ AYRI veri alanı (ogrenmeCiktilari/surecBilesenleri,
+// bağımsız düzenlenebilir) ama tek bir "Öğrenme Çıktısı Grubu" görsel
+// sütununda BİRLİKTE gösteriliyor (bkz. alan() içindeki özel durum) —
+// resmi şablonda da tek sütun.
 const MAARIF_YILLIK_ALANLAR = [
-  ["dersSaatiNot", "Ders Saati"], ["uniteTema", "Ünite / Tema"], ["konu", "Konu"],
-  ["ogrenmeCiktilari", "Öğrenme Çıktıları"], ["surecBilesenleri", "Süreç Bileşenleri"],
-  ["olcmeDegerlendirme", "Ölçme ve Değerlendirme"],
+  ["dersSaatiNot", "Ders Saati"],
+  ["uniteTema", "Öğrenme Birimi/Modül"], ["konu", "Konu (İçerik Çerçevesi)"],
+  ["__ogrenmeCiktisiGrubu__", "Öğrenme Çıktısı Grubu"],
+  ["olcmeDegerlendirme", "Öğrenme Kanıtları (Ölçme Değerlendirme)"],
+  ["egilimler", "Eğilimler"],
   ["sdb", "Sosyal-Duygusal Öğrenme Becerileri"],
   ["degerler", "Değerler"], ["okuryazarlik", "Okuryazarlık Becerileri"],
+  ["beceriGrubu", "Becerilerarası İlişkiler"],
   ["belirliGunHafta", "Belirli Gün ve Haftalar"],
-  ["farklilastirma", "Farklılaştırma"]
+  ["uygulamaFaaliyetleri", "Uygulama Faaliyetleri/Etkinlikler"]
+];
+// Günlük Plan'ın haftalık kart akışındaki "EK n" kartı (ünite sonunda,
+// ders anlatımına yardımcı özet) — Yıllık Plan'ın resmi ızgarasından
+// BAĞIMSIZ, kendi alan listesini taşır: Öğrenme Kanıtları zaten ana
+// ızgarada görünüyor olsa da burada tekrar (ünite özeti olarak) faydalı,
+// Farklılaştırma ise SADECE burada ve Yıllık Plan'ın kendi (tek alanlı)
+// EKLER bölümünde görünür. renderMaarifEkKarti bu listeyi parametre
+// olarak alır (iki farklı bağlamda iki farklı alan seti göstermek için).
+const MAARIF_GUNLUK_EK_ALANLAR = [
+  ["olcmeDegerlendirme", "Öğrenme Kanıtları (Ölçme Değerlendirme)"], ["farklilastirma", "Farklılaştırma"]
 ];
 const MAARIF_YILLIK_EK_ALANLAR = [
-  ["olcmeDegerlendirme", "Ölçme ve Değerlendirme"], ["farklilastirma", "Farklılaştırma"]
+  ["farklilastirma", "Farklılaştırma"]
 ];
-// Resmi MEB Maarif Model şablonundaki İKİ SATIRLI gruplu başlık — kullanıcı
-// gönderdiği örnek belgedeki (SÜRE / ÜNİTE-TEMA / ÖĞRENME ÇIKTILARI VE SÜREÇ
-// BİLEŞENLERİ / ÖĞRENME KANITLARI / PROGRAMLAR ARASI BİLEŞENLER gibi üst
-// gruplar + altlarında alt sütun adları) birebir aynısı. "span" kaç
-// MAARIF_YILLIK_ALANLAR sütununu kapsadığı, "tek" ise (gruplanmayan
-// Belirli Gün ve Haftalar / Farklılaştırma gibi) rowspan=2 ile tek başına
-// iki satır boyunca uzanır.
+// Resmi MEB Maarif Model şablonundaki İKİ SATIRLI gruplu başlık. "span" kaç
+// MAARIF_YILLIK_ALANLAR sütununu (artı "Hafta" sütununu) kapsadığı, null
+// başlık ise (gruplanmayan Öğrenme Çıktısı Grubu / Öğrenme Kanıtları /
+// Eğilimler / Becerilerarası İlişkiler / Belirli Gün ve Haftalar / Uygulama
+// Faaliyetleri gibi) rowspan=2 ile tek başına iki satır boyunca uzanır.
+// Excel/diğer çıkarma yardımcıları MAARIF_YILLIK_ALANLAR'ı generic forEach
+// ile gezer, ama "__ogrenmeCiktisiGrubu__" gerçek bir veri alanı değil
+// (sadece ızgarada iki alanı tek sütunda göstermek için sentetik bir
+// anahtar) — bu yüzden gerçek alan adlarını (ogrenmeCiktilari/
+// surecBilesenleri dahil) ayrı, açık bir fonksiyonla çıkarıyoruz.
+const MAARIF_HAM_ALAN_ADLARI = [
+  "dersSaatiNot", "uniteTema", "konu", "ogrenmeCiktilari", "surecBilesenleri",
+  "olcmeDegerlendirme", "egilimler", "sdb", "degerler", "okuryazarlik",
+  "beceriGrubu", "belirliGunHafta", "uygulamaFaaliyetleri"
+];
+function maarifAlanlariCikar(ic) {
+  const out = {};
+  MAARIF_HAM_ALAN_ADLARI.forEach(field => { out[field] = ic[field] || ""; });
+  return out;
+}
 const MAARIF_YILLIK_GRUP_BASLIKLARI = [
   { baslik: "SÜRE", span: 2 },
-  { baslik: "ÜNİTE / TEMA - İÇERİK ÇERÇEVESİ", span: 2 },
-  { baslik: "ÖĞRENME ÇIKTILARI VE SÜREÇ BİLEŞENLERİ", span: 2 },
-  { baslik: "ÖĞRENME KANITLARI", span: 1 },
+  { baslik: "ÖĞRENME BİRİMİ/MODÜL - KONU (İÇERİK ÇERÇEVESİ)", span: 2 },
+  { baslik: null, span: 1 },
+  { baslik: null, span: 1 },
+  { baslik: null, span: 1 },
   { baslik: "PROGRAMLAR ARASI BİLEŞENLER", span: 3 },
+  { baslik: null, span: 1 },
   { baslik: null, span: 1 },
   { baslik: null, span: 1 }
 ];
@@ -2955,21 +2991,27 @@ function renderYillikHaftaTablosuMaarif(p) {
       Önce <b>Çalışma Yılı</b> sekmesinden haftalık ders takvimini oluşturun — bu tablo oradaki haftaları otomatik kullanacak.
     </div>`;
   }
-  // Ölçme-Değerlendirme/Farklılaştırma bir ünitenin TAMAMINA ait (tek bir
-  // haftaya değil) — bu yüzden bu iki alana buradan yapılan bir düzenleme
-  // updateYillikUniteEki ile o ünitenin BÜTÜN haftalarına birden yazılır
-  // (diğer alanlar gibi tek haftaya değil), yoksa aynı ünitenin farklı
-  // haftalarında farklı metinler birikir. AYNI metin her haftada tekrar
-  // tekrar YAZDIRILMASIN diye (hem gereksiz tekrar hem de her haftanın
-  // koca bir metin yüzünden tek başına bir sayfa kaplaması — kullanıcı
-  // isteği) bu iki sütun, aynı üniteye ait ARKA ARKAYA (bir tatil haftası
-  // araya girmeden) gelen haftalar boyunca TEK bir hücrede (rowspan ile)
-  // birleştirilir; o bloğun ilk haftası hariç diğer haftalarda bu iki
-  // sütun için hiç hücre basılmaz (üstteki hücre görsel olarak devam eder).
-  // Bir tatil haftası araya girerse blok orada biter, sonraki haftalarda
-  // (aynı ünite devam etse bile) yeni bir blok başlar — rowspan bir tatil
-  // satırının colspan'ını bozmasın diye.
-  const EK_ALANLAR = new Set(MAARIF_YILLIK_EK_ALANLAR.map(([f]) => f));
+  // Öğrenme Kanıtları (eski adıyla Ölçme-Değerlendirme) bir ünitenin
+  // TAMAMINA ait (tek bir haftaya değil) — gerçek Ders Bilgi Formu'nda da
+  // ünite başına TEK bir paragraf olarak veriliyor, hafta hafta ayrı metin
+  // yok. Bu yüzden bu alana buradan yapılan bir düzenleme updateYillikUniteEki
+  // ile o ünitenin BÜTÜN haftalarına birden yazılır (diğer alanlar gibi tek
+  // haftaya değil), yoksa aynı ünitenin farklı haftalarında farklı metinler
+  // birikir. AYNI metin her haftada tekrar tekrar YAZDIRILMASIN diye (hem
+  // gereksiz tekrar hem de her haftanın koca bir metin yüzünden tek başına
+  // bir sayfa kaplaması — kullanıcı isteği) bu sütun, aynı üniteye ait ARKA
+  // ARKAYA (bir tatil haftası araya girmeden) gelen haftalar boyunca TEK bir
+  // hücrede (rowspan ile) birleştirilir; o bloğun ilk haftası hariç diğer
+  // haftalarda bu sütun için hiç hücre basılmaz (üstteki hücre görsel olarak
+  // devam eder). Bir tatil haftası araya girerse blok orada biter, sonraki
+  // haftalarda (aynı ünite devam etse bile) yeni bir blok başlar — rowspan
+  // bir tatil satırının colspan'ını bozmasın diye. Eğilimler/Becerilerarası
+  // İlişkiler/Uygulama Faaliyetleri ise (resmi PDF'te SDB/Değerler/
+  // Okuryazarlık ile aynı "programlar arası/içerikle bütünleşik" gruba
+  // sayılıyor) bilerek HAFTA BAŞINA bırakıldı — zaten mevcut sistemde SDB/
+  // Değerler/Okuryazarlık hiç birleştirilmiyordu, aynı deseni koruyoruz.
+  const MAARIF_YILLIK_ROWSPAN_ALANLAR = ["olcmeDegerlendirme"];
+  const EK_ALANLAR = new Set(MAARIF_YILLIK_ROWSPAN_ALANLAR);
   const blokUzunlugu = new Map(); // haftaNo (blok başlangıcı) -> blok içindeki hafta sayısı
   const blokIciAtlanacak = new Set(); // haftaNo: blok başlangıcı değil, bu haftada EK_ALANLAR hiç basılmaz
   {
@@ -2990,7 +3032,20 @@ function renderYillikHaftaTablosuMaarif(p) {
   // OKUNABİLİRLİK için sola yaslı kalır — uzun metni ortalamak satırları
   // dalgalandırıp okumayı zorlaştırır (kullanıcıyla konuşulup karar verildi).
   const ORTALANACAK_ALANLAR = new Set(["dersSaatiNot"]);
+  // Öğrenme Çıktısı Grubu, resmi şablonda TEK sütun ama bizim veri modelimizde
+  // hâlâ İKİ bağımsız alan (ogrenmeCiktilari/surecBilesenleri — ayrı ayrı
+  // düzenlenebilir kalsın diye tek alana birleştirmedik). Bu yüzden tek bir
+  // <td> içinde iki ayrı textarea/print-only bloğu, kendi alan adlarıyla.
+  const tekHucreAlanBlok = (h, field, label) => {
+    const ic = p.haftaIcerik[h.no] || {};
+    const deger = ic[field] || "";
+    const onInput = `updateYillikHaftaIcerik('${p.id}',${h.no},'${field}',this.value)`;
+    return `<div style="margin-bottom:6px;"><b class="no-print small" style="display:block;color:var(--ink-2,#666);">${escHtml(label)}</b><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="${onInput}" onblur="save()">${escHtml(deger)}</textarea><div class="print-only"><b>${escHtml(label)}:</b> ${nlToBr(deger)}</div></div>`;
+  };
   const alan = (h, field) => {
+    if (field === "__ogrenmeCiktisiGrubu__") {
+      return `<td>${tekHucreAlanBlok(h, "ogrenmeCiktilari", "Öğrenme Çıktısı")}${tekHucreAlanBlok(h, "surecBilesenleri", "Süreç Bileşenleri")}</td>`;
+    }
     if (EK_ALANLAR.has(field) && blokIciAtlanacak.has(h.no)) return ""; // üstteki hücreden rowspan ile devam ediyor
     const ic = p.haftaIcerik[h.no] || {};
     const deger = ic[field] || "";
@@ -3012,18 +3067,19 @@ function renderYillikHaftaTablosuMaarif(p) {
   // yukarıda) ve her tbody'ye page-break-inside:avoid uygulanır (bkz. app.css
   // .maarif-yillik-tablo tbody) — yoksa rowspan'lı bir ünite bloğu iki sayfaya
   // bölündüğünde, rowspan'ın başlangıcı önceki sayfada kaldığı için sonraki
-  // sayfadaki haftalarda Ölçme-Değerlendirme/Farklılaştırma HİÇ GÖRÜNMÜYORDU
-  // (veri kaybolmuş gibi duruyordu) — gerçek PDF'te tespit edilip düzeltildi.
+  // sayfadaki haftalarda Öğrenme Kanıtları HİÇ GÖRÜNMÜYORDU (veri kaybolmuş
+  // gibi duruyordu) — gerçek PDF'te tespit edilip düzeltildi.
   const tbodyGruplari = [];
   let aktifGrup = null;
   haftalar.forEach(h => {
+    const haftaHucresi = `<td style="white-space:nowrap;text-align:center;">${h.no}. Hafta<br><span class="small" style="color:var(--ink-2,#666);">(${escHtml(h.tarihAraligi)})</span></td>`;
     const trHtml = h.tatilMi
       ? `<tr>
-          <td style="white-space:nowrap;text-align:center;">${escHtml(h.tarihAraligi)}</td>
+          ${haftaHucresi}
           <td colspan="${MAARIF_YILLIK_ALANLAR.length}" style="text-align:center;font-weight:600;background:var(--panel-2);">${escHtml(h.tatilAdi || "TATİL")}</td>
         </tr>`
       : `<tr>
-          <td style="white-space:nowrap;text-align:center;">${escHtml(h.tarihAraligi)}</td>
+          ${haftaHucresi}
           ${MAARIF_YILLIK_ALANLAR.map(([field]) => alan(h, field)).join("")}
         </tr>`;
     const yeniGrupBasliyor = h.tatilMi || !blokIciAtlanacak.has(h.no);
@@ -3031,12 +3087,12 @@ function renderYillikHaftaTablosuMaarif(p) {
     aktifGrup.push(trHtml);
   });
   const rows = tbodyGruplari.map(grup => `<tbody>${grup.join("")}</tbody>`).join("");
-  // İki satırlı gruplu başlık: 1. satır üst gruplar (SÜRE, ÖĞRENME
-  // ÇIKTILARI VE SÜREÇ BİLEŞENLERİ, PROGRAMLAR ARASI BİLEŞENLER vb.),
-  // 2. satır her grubun kendi alt sütun adları. Tarih, "SÜRE" grubunun
-  // ilk alt sütunu olarak sayılıyor (resmi şablondaki AY/HAFTA/DERS
-  // SAATİ'nin bizdeki karşılığı: Tarih + Ders Saati).
-  const altBasliklar = ["Tarih", ...MAARIF_YILLIK_ALANLAR.map(([, label]) => label)];
+  // İki satırlı gruplu başlık: 1. satır üst gruplar (SÜRE, PROGRAMLAR ARASI
+  // BİLEŞENLER vb.), 2. satır her grubun kendi alt sütun adları. "Hafta"
+  // (gerçek takvimden hesaplanan tarih aralığıyla birlikte, bkz. haftaHucresi
+  // yukarıda), "SÜRE" grubunun ilk alt sütunu — resmi şablondaki HAFTA/DERS
+  // SAATİ ikilisinin bizdeki karşılığı.
+  const altBasliklar = ["Hafta", ...MAARIF_YILLIK_ALANLAR.map(([, label]) => label)];
   let altIndex = 0;
   const grupPozisyonlari = MAARIF_YILLIK_GRUP_BASLIKLARI.map(g => {
     const pos = altIndex;
@@ -3061,6 +3117,15 @@ function renderYillikHaftaTablosuMaarif(p) {
     ${rows}</table>
   </div>`;
 }
+// Yıllık Plan ekranında Farklılaştırma (resmi şablonda haftalık ızgarada
+// olmayan tek alan) — ünite başına bir EK kartı, ana ızgaradan hemen sonra.
+function renderYillikPlanMaarifFarklilastirmaEkleri(p) {
+  const haftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
+  const ekler = maarifUniteEkleriniHesapla(p, haftalar).filter(ek => ek.farklilastirma);
+  if (!ekler.length) return "";
+  return `<div class="small no-print" style="font-weight:600;margin:10px 0 4px;">Farklılaştırma (ünite başına)</div>`
+    + ekler.map((ek, i) => renderMaarifEkKarti(p, ek, i + 1, MAARIF_YILLIK_EK_ALANLAR)).join("");
+}
 // Bir ünitenin Ölçme-Değerlendirme/Farklılaştırma metni düzenlenince, o
 // ünitenin bütün haftalarına (ünite kaç hafta sürerse sürsün) aynı metin
 // tek seferde yazılır — bütün haftalar zaten aynı metni paylaşıyordu.
@@ -3071,16 +3136,19 @@ function updateYillikUniteEki(planId, uniteNo, field, value) {
     if (ic.uniteNo === uniteNo) ic[field] = value;
   });
 }
-// Tek bir EK kartı (bir ünitenin Ölçme-Değerlendirme/Farklılaştırma'sı) —
-// hem Yıllık Plan'ın toplu EKLER bölümünde (aşağıda) hem de Günlük
-// Plan'ın haftalık kart akışında (bkz. renderGunlukHaftaKartlariMaarif,
-// ilgili ünitenin son haftasının hemen ardından) AYNEN kullanılır.
-function renderMaarifEkKarti(p, ek, ekNo) {
+// Tek bir EK kartı (bir ünitenin Farklılaştırma'sı, ve Günlük Plan
+// bağlamında ayrıca Öğrenme Kanıtları) — alanlar listesi çağıran yere göre
+// değişir (bkz. MAARIF_YILLIK_EK_ALANLAR / MAARIF_GUNLUK_EK_ALANLAR):
+// Yıllık Plan'ın kendi EKLER bölümünde (aşağıda) ve Günlük Plan'ın
+// haftalık kart akışında (bkz. renderGunlukHaftaKartlariMaarif, ilgili
+// ünitenin son haftasının hemen ardından) kullanılır.
+function renderMaarifEkKarti(p, ek, ekNo, alanlar) {
+  alanlar = alanlar || MAARIF_YILLIK_EK_ALANLAR;
   return `
     <div class="card print-no-break" style="margin-bottom:10px;">
       <div style="font-weight:700;margin-bottom:4px;">EK ${ekNo} · ${escHtml(ek.tema.replace(/\n/g, " "))}</div>
       <div class="small" style="margin-bottom:8px;color:var(--ink-2,#666);">Ait olduğu hafta(lar): ${ek.tarihler.map(escHtml).join(" · ")}</div>
-      ${MAARIF_YILLIK_EK_ALANLAR.map(([field, label]) => `
+      ${alanlar.map(([field, label]) => `
         <div style="margin-bottom:8px;">
           <div class="small no-print" style="font-weight:600;margin-bottom:2px;">${escHtml(label)}</div>
           <textarea class="no-print" rows="5" style="width:100%;font-family:inherit;font-size:12px;" oninput="updateYillikUniteEki('${p.id}',${ek.uniteNo},'${field}',this.value)" onblur="save()">${escHtml(ek[field] || "")}</textarea>
@@ -3230,6 +3298,7 @@ function renderYillikPlanIcerik(p) {
   ${sinavHtml}
   ${renderIsguluTakvimi(ogretimYili)}
   ${p.sistem === "maarif" ? renderYillikHaftaTablosuMaarif(p) : renderYillikHaftaTablosu(p)}
+  ${p.sistem === "maarif" ? renderYillikPlanMaarifFarklilastirmaEkleri(p) : ""}
   ${p.sistem === "maarif" ? renderMaarifOkulTemelliKarti(p) : ""}
   ${renderYillikImzaBlogu()}`;
 }
@@ -3246,11 +3315,10 @@ function extractYillikPlanForExcel(p) {
   const st = t.sinavTarihleri || {};
   const og = t.onemliGunler || { d1: [], d2: [] };
   const haftalar = (Array.isArray(t.haftalar) ? t.haftalar : []).map(h => {
-    if (h.tatilMi) return { tarihAraligi: h.tarihAraligi, tatilMi: true, tatilAdi: h.tatilAdi || "TATİL" };
+    if (h.tatilMi) return { no: h.no, tarihAraligi: h.tarihAraligi, tatilMi: true, tatilAdi: h.tatilAdi || "TATİL" };
     const ic = p.haftaIcerik[h.no] || {};
     if (p.sistem === "maarif") {
-      const maarif = { tarihAraligi: h.tarihAraligi, tatilMi: false, uniteNo: ic.uniteNo != null ? ic.uniteNo : null };
-      MAARIF_YILLIK_ALANLAR.forEach(([field]) => { maarif[field] = ic[field] || ""; });
+      const maarif = Object.assign({ no: h.no, tarihAraligi: h.tarihAraligi, tatilMi: false, uniteNo: ic.uniteNo != null ? ic.uniteNo : null }, maarifAlanlariCikar(ic));
       return maarif;
     }
     return {
@@ -3309,10 +3377,9 @@ function extractGunlukPlanForExcel(p) {
     // — Excel çıktısı da aynı kaynaktan üretilir, ayrı bir veri yok.
     const yp = yillikPlanEslesenBul(p);
     const haftalar = (Array.isArray(t.haftalar) ? t.haftalar : []).map(h => {
-      if (h.tatilMi) return { tatilMi: true, tatilAdi: h.tatilAdi || "TATİL", tarihAraligi: h.tarihAraligi || "" };
+      if (h.tatilMi) return { no: h.no, tatilMi: true, tatilAdi: h.tatilAdi || "TATİL", tarihAraligi: h.tarihAraligi || "" };
       const ic = (yp && yp.haftaIcerik[h.no]) || {};
-      const maarif = { tatilMi: false, uniteNo: ic.uniteNo != null ? ic.uniteNo : null, tarihAraligi: h.tarihAraligi || "" };
-      MAARIF_YILLIK_ALANLAR.forEach(([field]) => { maarif[field] = ic[field] || ""; });
+      const maarif = Object.assign({ no: h.no, tatilMi: false, uniteNo: ic.uniteNo != null ? ic.uniteNo : null, tarihAraligi: h.tarihAraligi || "" }, maarifAlanlariCikar(ic));
       return maarif;
     });
     const ekler = yp ? maarifUniteEkleriniHesapla(yp, (Array.isArray(t.haftalar) ? t.haftalar : [])) : [];
@@ -3612,26 +3679,32 @@ function renderGunlukHaftaKartlariMaarif(gp, yp, seciliHaftaNo) {
         </tr>
       </table>
       <details class="no-print" style="margin-top:4px;">
-        <summary class="small" style="cursor:pointer;color:var(--ink-2,#666);">Yıllık Plan referansı (Öğrenme Çıktıları, Süreç Bileşenleri, SDB, Değerler, Okuryazarlık, Belirli Gün)</summary>
+        <summary class="small" style="cursor:pointer;color:var(--ink-2,#666);">Yıllık Plan referansı (Öğrenme Çıktıları, Süreç Bileşenleri, Eğilimler, SDB, Değerler, Okuryazarlık, Becerilerarası İlişkiler, Belirli Gün, Uygulama Faaliyetleri)</summary>
         <div style="margin-top:8px;">
           ${alanBlok(h, "ogrenmeCiktilari", "Öğrenme Çıktıları", 3)}
           ${alanBlok(h, "surecBilesenleri", "Süreç Bileşenleri", 4)}
+          ${alanBlok(h, "egilimler", "Eğilimler", 2)}
           ${alanBlok(h, "sdb", "Sosyal-Duygusal Öğrenme Becerileri", 2)}
           ${alanBlok(h, "degerler", "Değerler", 2)}
           ${alanBlok(h, "okuryazarlik", "Okuryazarlık Becerileri", 2)}
+          ${alanBlok(h, "beceriGrubu", "Becerilerarası İlişkiler", 2)}
           ${alanBlok(h, "belirliGunHafta", "Belirli Gün ve Haftalar", 1)}
+          ${alanBlok(h, "uygulamaFaaliyetleri", "Uygulama Faaliyetleri/Etkinlikler", 3)}
         </div>
       </details>
       <div class="print-only" style="font-size:11px;color:#555;margin-top:4px;">
         <b>Öğrenme Çıktıları:</b> ${nlToBr(ic.ogrenmeCiktilari || "")}<br>
         <b>Süreç Bileşenleri:</b> ${nlToBr(ic.surecBilesenleri || "")}<br>
+        ${ic.egilimler ? `<b>Eğilimler:</b> ${nlToBr(ic.egilimler)}<br>` : ""}
         <b>SDB:</b> ${nlToBr(ic.sdb || "")} · <b>Değerler:</b> ${nlToBr(ic.degerler || "")} · <b>Okuryazarlık:</b> ${nlToBr(ic.okuryazarlik || "")}
+        ${ic.beceriGrubu ? `<br><b>Becerilerarası İlişkiler:</b> ${nlToBr(ic.beceriGrubu)}` : ""}
         ${ic.belirliGunHafta ? `<br><b>Belirli Gün ve Haftalar:</b> ${nlToBr(ic.belirliGunHafta)}` : ""}
+        ${ic.uygulamaFaaliyetleri ? `<br><b>Uygulama Faaliyetleri/Etkinlikler:</b> ${nlToBr(ic.uygulamaFaaliyetleri)}` : ""}
       </div>
     </div>`;
     const ekBurada = ic.uniteNo != null && sonHaftaNoByUniteNo.get(ic.uniteNo) === h.no
       ? ekler.find(ek => ek.uniteNo === ic.uniteNo) : null;
-    if (ekBurada) kart += renderMaarifEkKarti(yp, ekBurada, ekNoByUniteNo.get(ekBurada.uniteNo));
+    if (ekBurada) kart += renderMaarifEkKarti(yp, ekBurada, ekNoByUniteNo.get(ekBurada.uniteNo), MAARIF_GUNLUK_EK_ALANLAR);
     return kart;
   });
   return parcalar.join("") + renderMaarifOkulTemelliKarti(yp);

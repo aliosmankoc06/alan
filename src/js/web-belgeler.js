@@ -196,19 +196,23 @@ async function webExportYillikPlanMaarifExcel(defaultName, payload) {
   const thin = { style: "thin", color: { argb: "FF999999" } };
   const borderAll = { top: thin, bottom: thin, left: thin, right: thin };
   const headerFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF4F6FA" } };
-  // Resmi MEB Maarif Model şablonuyla birebir aynı sütun sırası — Ölçme-
-  // Değerlendirme ve Farklılaştırma artık ayrı bir EKLER bölümünde değil,
-  // doğrudan haftalık ızgarada (bkz. views.js'teki MAARIF_YILLIK_ALANLAR).
+  // Resmi MEB Maarif Model şablonuyla birebir aynı sütun sırası (bkz.
+  // views.js'teki MAARIF_YILLIK_ALANLAR/MAARIF_HAM_ALAN_ADLARI) — Excel'de
+  // ekran/PDF'teki gibi Öğrenme Çıktısı Grubu'nu tek sütunda birleştirmeye
+  // gerek yok, iki ayrı alan (ogrenmeCiktilari/surecBilesenleri) iki ayrı
+  // sütun olarak kalabilir. Farklılaştırma burada YOK — ayrı bir EKLER
+  // bölümünde (aşağıda), sadece ünite başına bir kez.
   const MAARIF_ALANLAR = [
-    ["dersSaatiNot", "Ders Saati"], ["uniteTema", "Ünite / Tema"], ["konu", "Konu"],
-    ["ogrenmeCiktilari", "Öğrenme Çıktıları"], ["surecBilesenleri", "Süreç Bileşenleri"],
-    ["olcmeDegerlendirme", "Ölçme ve Değerlendirme"],
+    ["dersSaatiNot", "Ders Saati"], ["uniteTema", "Öğrenme Birimi/Modül"], ["konu", "Konu (İçerik Çerçevesi)"],
+    ["ogrenmeCiktilari", "Öğrenme Çıktısı"], ["surecBilesenleri", "Süreç Bileşenleri"],
+    ["olcmeDegerlendirme", "Öğrenme Kanıtları (Ölçme Değerlendirme)"],
+    ["egilimler", "Eğilimler"],
     ["sdb", "Sosyal-Duygusal Öğrenme Becerileri"], ["degerler", "Değerler"],
-    ["okuryazarlik", "Okuryazarlık Becerileri"], ["belirliGunHafta", "Belirli Gün ve Haftalar"],
-    ["farklilastirma", "Farklılaştırma"]
+    ["okuryazarlik", "Okuryazarlık Becerileri"], ["beceriGrubu", "Becerilerarası İlişkiler"],
+    ["belirliGunHafta", "Belirli Gün ve Haftalar"], ["uygulamaFaaliyetleri", "Uygulama Faaliyetleri/Etkinlikler"]
   ];
   const NCOLS = 1 + MAARIF_ALANLAR.length;
-  const COL_WIDTHS = [14, 9, 22, 22, 26, 26, 26, 20, 16, 20, 18, 26];
+  const COL_WIDTHS = [14, 9, 20, 20, 24, 24, 24, 18, 20, 16, 18, 20, 18, 22];
   COL_WIDTHS.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
 
   function cell(r, c, value, opts) {
@@ -258,21 +262,42 @@ async function webExportYillikPlanMaarifExcel(defaultName, payload) {
     r += 1;
   }
 
-  cell(r, 1, "Tarih", { font: { bold: true }, fill: true });
+  cell(r, 1, "Hafta", { font: { bold: true }, fill: true });
   MAARIF_ALANLAR.forEach(([, label], i) => cell(r, 2 + i, label, { font: { bold: true }, fill: true }));
   r += 1;
   (payload.haftalar || []).forEach(h => {
+    const haftaEtiketi = (h.no != null ? h.no + ". Hafta " : "") + "(" + (h.tarihAraligi || "") + ")";
     if (h.tatilMi) {
-      cell(r, 1, h.tarihAraligi || "");
+      cell(r, 1, haftaEtiketi);
       mergeRow(r, 2, NCOLS);
       cell(r, 2, h.tatilAdi || "TATİL", { alignment: { horizontal: "center", vertical: "middle" } });
     } else {
-      cell(r, 1, h.tarihAraligi || "");
+      cell(r, 1, haftaEtiketi);
       MAARIF_ALANLAR.forEach(([field], i) => cell(r, 2 + i, h[field] || ""));
     }
     r += 1;
   });
   r += 1;
+
+  const ekler = payload.ekler || [];
+  if (ekler.some(ek => ek.farklilastirma)) {
+    mergeRow(r, 1, NCOLS);
+    cell(r, 1, "EKLER — FARKLILAŞTIRMA", { font: { bold: true, size: 12 }, border: false });
+    r += 1;
+    ekler.forEach((ek, i) => {
+      if (!ek.farklilastirma) return;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, `EK ${i + 1} · ${(ek.tema || "").replace(/\n/g, " ")}`, { font: { bold: true }, border: false });
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, "Ait olduğu hafta(lar): " + (ek.tarihler || []).join(" · "), { border: false });
+      r += 1;
+      mergeRow(r, 1, NCOLS);
+      cell(r, 1, ek.farklilastirma || "");
+      ws.getRow(r).height = 60;
+      r += 2;
+    });
+  }
 
   if (payload.okulTemelliPlanlama) {
     mergeRow(r, 1, NCOLS);
@@ -390,14 +415,21 @@ async function webExportGunlukPlanMaarifExcel(defaultName, payload) {
   const thin = { style: "thin", color: { argb: "FF999999" } };
   const borderAll = { top: thin, bottom: thin, left: thin, right: thin };
   const headerFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF4F6FA" } };
+  // NOT: Öğrenme Kanıtları (olcmeDegerlendirme) burada BİLEREK yok — Günlük
+  // Plan'da ünite boyunca hep aynı metin, her hafta satırında tekrar tekrar
+  // basılırdı (Excel'de PDF/ekrandaki gibi rowspan-benzeri birleştirme yok);
+  // Yıllık Plan'daki gibi tam olarak aynı metni görmek isteyen zaten EKLER
+  // bölümünden (aşağıda) ünite başına tek seferde okuyor.
   const MAARIF_ALANLAR = [
-    ["dersSaatiNot", "Ders Saati"], ["uniteTema", "Ünite / Tema"], ["konu", "Konu"],
-    ["ogrenmeCiktilari", "Öğrenme Çıktıları"], ["surecBilesenleri", "Süreç Bileşenleri"],
+    ["dersSaatiNot", "Ders Saati"], ["uniteTema", "Öğrenme Birimi/Modül"], ["konu", "Konu (İçerik Çerçevesi)"],
+    ["ogrenmeCiktilari", "Öğrenme Çıktısı"], ["surecBilesenleri", "Süreç Bileşenleri"],
+    ["egilimler", "Eğilimler"],
     ["sdb", "Sosyal-Duygusal Öğrenme Becerileri"], ["degerler", "Değerler"],
-    ["okuryazarlik", "Okuryazarlık Becerileri"], ["belirliGunHafta", "Belirli Gün ve Haftalar"]
+    ["okuryazarlik", "Okuryazarlık Becerileri"], ["beceriGrubu", "Becerilerarası İlişkiler"],
+    ["belirliGunHafta", "Belirli Gün ve Haftalar"], ["uygulamaFaaliyetleri", "Uygulama Faaliyetleri/Etkinlikler"]
   ];
   const NCOLS = 1 + MAARIF_ALANLAR.length;
-  const COL_WIDTHS = [14, 9, 22, 22, 26, 26, 20, 16, 20, 18];
+  const COL_WIDTHS = [14, 9, 20, 20, 24, 24, 18, 20, 16, 18, 20, 18, 22];
   COL_WIDTHS.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
 
   function cell(r, c, value, opts) {
@@ -425,16 +457,17 @@ async function webExportGunlukPlanMaarifExcel(defaultName, payload) {
   cell(r, 5, "DERS GÜNÜ", { font: { bold: true }, fill: true }); cell(r, 6, meta.dersGunu || "-");
   r += 2;
 
-  cell(r, 1, "Tarih", { font: { bold: true }, fill: true });
+  cell(r, 1, "Hafta", { font: { bold: true }, fill: true });
   MAARIF_ALANLAR.forEach(([, label], i) => cell(r, 2 + i, label, { font: { bold: true }, fill: true }));
   r += 1;
   (payload.haftalar || []).forEach(h => {
+    const haftaEtiketi = (h.no != null ? h.no + ". Hafta " : "") + "(" + (h.tarihAraligi || "") + ")";
     if (h.tatilMi) {
-      cell(r, 1, h.tarihAraligi || "");
+      cell(r, 1, haftaEtiketi);
       mergeRow(r, 2, NCOLS);
       cell(r, 2, h.tatilAdi || "TATİL", { alignment: { horizontal: "center", vertical: "middle" } });
     } else {
-      cell(r, 1, h.tarihAraligi || "");
+      cell(r, 1, haftaEtiketi);
       MAARIF_ALANLAR.forEach(([field], i) => {
         let val = h[field] || "";
         if (field === "uniteTema" && h.uniteNo != null && ekNoByUniteNo.has(h.uniteNo)) val += ` (EK ${ekNoByUniteNo.get(h.uniteNo)})`;
@@ -447,7 +480,7 @@ async function webExportGunlukPlanMaarifExcel(defaultName, payload) {
 
   if (ekler.length) {
     mergeRow(r, 1, NCOLS);
-    cell(r, 1, "EKLER — ÖLÇME VE DEĞERLENDİRME / FARKLILAŞTIRMA", { font: { bold: true, size: 12 }, border: false });
+    cell(r, 1, "EKLER — ÖĞRENME KANITLARI / FARKLILAŞTIRMA", { font: { bold: true, size: 12 }, border: false });
     r += 1;
     ekler.forEach((ek, i) => {
       mergeRow(r, 1, NCOLS);
@@ -457,7 +490,7 @@ async function webExportGunlukPlanMaarifExcel(defaultName, payload) {
       cell(r, 1, "Ait olduğu hafta(lar): " + (ek.tarihler || []).join(" · "), { border: false });
       r += 1;
       mergeRow(r, 1, NCOLS);
-      cell(r, 1, "Ölçme ve Değerlendirme:", { font: { bold: true }, border: false });
+      cell(r, 1, "Öğrenme Kanıtları (Ölçme Değerlendirme):", { font: { bold: true }, border: false });
       r += 1;
       mergeRow(r, 1, NCOLS);
       cell(r, 1, ek.olcmeDegerlendirme || "");

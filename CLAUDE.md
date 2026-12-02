@@ -52,29 +52,47 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
    programı PDF'i) BAŞTAN SONA okunur — sadece ilk birkaç sayfası değil,
    her ünitenin Öğrenme Çıktıları/Süreç Bileşenleri, Öğrenme Kanıtları
    (Ölçme ve Değerlendirme) ve Farklılaştırma bölümleri dahil.
-2. Haftalık ızgara 11 alan taşır (+ Tarih): Ders Saati, Ünite/Tema, Konu,
-   Öğrenme Çıktıları, Süreç Bileşenleri, **Ölçme ve Değerlendirme**,
-   Sosyal-Duygusal Öğrenme Becerileri, Değerler, Okuryazarlık Becerileri,
-   Belirli Gün ve Haftalar, **Farklılaştırma**.
-3. **(2026 Aralık'ta değişti) Ölçme-Değerlendirme ve Farklılaştırma ARTIK
-   HAFTALIK IZGARAYA DAHİL** — kullanıcı resmi MEB/Maarif eğitiminde
-   gördüğü gerçek şablonun (ekran görüntüsü örnek olarak gönderildi) bunları
-   ayrı bir EKLER bölümünde değil, doğrudan her haftanın kendi satırında
-   (ünite boyunca aynı metin tekrar ederek) gösterdiğini belirtti — eski
-   "EKLER'e ayır, ızgarayı şişirme" kararı bu yüzden TERS ÇEVRİLDİ. Veri
-   zaten her haftada tutuluyordu (bkz. `updateYillikUniteEki`, bir ünitenin
-   TÜM haftalarına aynı anda yazar) — bu yalnızca bir SUNUM değişikliği,
-   veri modeli aynı kaldı. `renderYillikPlanMaarifEkleri` (ayrı EKLER
-   bölümü) ve onun tetiklediği "neredeyse boş sayfa" / aşırı yer kaplama
-   şikâyeti bu yüzden kaldırıldı; `renderMaarifEkKarti`/
-   `maarifUniteEkleriniHesapla` yardımcıları yalnızca Günlük Plan'ın
-   haftalık kart akışında (ünitenin son haftasından hemen sonra, bağlamında)
-   kullanılmaya devam ediyor.
+2. **(2027 Ocak'ta ÜÇÜNCÜ kez değişti — bkz. madde 3) Haftalık ızgara 13
+   alt sütun taşır** (`MAARIF_YILLIK_ALANLAR`, views.js): Hafta (gerçek
+   tarih aralığıyla birlikte), Ders Saati, Öğrenme Birimi/Modül, Konu
+   (İçerik Çerçevesi), **Öğrenme Çıktısı Grubu** (tek görsel sütun, içinde
+   iki bağımsız alan: Öğrenme Çıktısı + Süreç Bileşenleri), **Öğrenme
+   Kanıtları (Ölçme Değerlendirme)**, **Eğilimler**, Sosyal-Duygusal
+   Öğrenme Becerileri, Değerler, Okuryazarlık Becerileri,
+   **Becerilerarası İlişkiler**, Belirli Gün ve Haftalar, **Uygulama
+   Faaliyetleri/Etkinlikler**. **Farklılaştırma ızgarada YOK** — ünite
+   başına bir EK kartı olarak ızgaranın hemen altında (bkz. madde 3).
+3. **(2027 Ocak, İKİNCİ resmi eğitim sonrası) Sütun yapısı TEKRAR
+   değişti — bu sefer kullanıcının eğitimde gördüğü GERÇEK örnek görüntüye
+   göre.** Önceki (2026 Aralık) karar "Ölçme-Değerlendirme ve
+   Farklılaştırma ızgaraya dahil, ikisi de rowspan'lı" idi; bu TERS
+   ÇEVRİLMEDİ ama GENİŞLETİLDİ: Ölçme-Değerlendirme ("Öğrenme Kanıtları"
+   olarak yeniden adlandırıldı) ızgarada kalıp rowspan'lı kalmaya devam
+   ediyor (resmi Ders Bilgi Formu'nda da ünite başına TEK paragraf), ama
+   **Farklılaştırma ızgaradan ÇIKARILIP EKLER'e taşındı** (resmi örnek
+   görüntüde Farklılaştırma diye bir sütun hiç yok) ve **Eğilimler/
+   Becerilerarası İlişkiler/Uygulama Faaliyetleri-Etkinlikler adlı ÜÇ YENİ
+   sütun eklendi** (resmi DBF'in "Uygulamaya İlişkin Esaslar" bölümünde
+   bunlar da ayrı başlıklar olarak geçiyor — uydurma değil). Ayrıca Ünite/
+   Tema → "Öğrenme Birimi/Modül", Konu → "Konu (İçerik Çerçevesi)" olarak
+   yeniden adlandırıldı. Veri modelinde `ogrenmeCiktilari`/
+   `surecBilesenleri` hâlâ İKİ AYRI alan (bağımsız düzenlenebilir
+   kalsın diye birleştirilmedi) ama tek bir "Öğrenme Çıktısı Grubu" görsel
+   sütununda gösteriliyor (`alan()` içindeki `__ogrenmeCiktisiGrubu__`
+   özel durumu, views.js). Yeni 3 alan (`egilimler`, `beceriGrubu`,
+   `uygulamaFaaliyetleri`) BİLEREK rowspan'lı DEĞİL (resmi DBF'te SDB/
+   Değerler/Okuryazarlık ile aynı "içerikle bütünleşik" grupta sayılıyor,
+   onlar da zaten hiç birleştirilmiyordu — aynı deseni koruduk).
+   `renderYillikPlanMaarifFarklilastirmaEkleri` (Yıllık Plan ekranına özel,
+   SADECE Farklılaştırma gösterir) ile `renderMaarifEkKarti`'nin Günlük
+   Plan'daki kullanımı (Öğrenme Kanıtları + Farklılaştırma birlikte, ünite
+   özeti olarak) artık FARKLI alan listeleri alıyor
+   (`MAARIF_YILLIK_EK_ALANLAR` vs `MAARIF_GUNLUK_EK_ALANLAR`).
 4. **Farklılaştırma örnekleri Makine ve Tasarım Teknolojisi alanına özgü
    yazılır** — resmi belgedeki genel örnekler (müşteri, ofis vb.) atölye/
    tezgah/CNC/bakım-onarım/usta-çırak senaryolarına uyarlanır. Ölçme-
-   Değerlendirme metni ise resmi belgedeki haliyle (zaten alan-nötr ve
-   doğru) kullanılır.
+   Değerlendirme/Öğrenme Kanıtları metni ise resmi belgedeki haliyle
+   (zaten alan-nötr ve doğru) kullanılır.
 5. **Ders Saati sade bir sayı olarak yazılır** ("1+1" değil "2" —
    resmi belge "haftada X ders saati" diyor, bölünmüş gösterim yanlış).
 6. Okul Temelli Planlama metni (her hafta birebir aynı olduğu için)
@@ -82,21 +100,23 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
 7. **(2026 Aralık, resmi eğitim sonrası) Yıllık Plan ızgarası resmi MEB
    şablonuyla birebir eşleşecek şekilde yeniden kuruldu** —
    `renderYillikHaftaTablosuMaarif` (views.js):
-   - **İki satırlı gruplu başlık**: üst satır (SÜRE / ÜNİTE-TEMA-İÇERİK
-     ÇERÇEVESİ / ÖĞRENME ÇIKTILARI VE SÜREÇ BİLEŞENLERİ / ÖĞRENME
-     KANITLARI / PROGRAMLAR ARASI BİLEŞENLER) + alt satır (gerçek sütun
-     adları), `MAARIF_YILLIK_GRUP_BASLIKLARI` config dizisinden
-     colspan/rowspan hesaplanarak üretilir.
-   - **Ölçme-Değerlendirme ve Farklılaştırma aynı üniteye ait ARKA ARKAYA
-     gelen haftalarda `rowspan` ile TEK hücrede birleştirilir** (bir tatil
-     haftası araya girerse blok biter) — aynı metin her hafta tekrar
-     tekrar BASILMASIN diye (kullanıcı isteği: "ortak olanları
-     ortalayacak/tek bir yerde gösterecek şekilde yap, her hafta ayrı
-     sayfa olmasın"). Bu iki alan HER ZAMAN `updateYillikUniteEki` ile
-     düzenlenir (tek haftaya değil, ünitenin TÜMÜNE yazılır) — düzenleme
-     SADECE bloğun ilk haftasındaki hücreden yapılabilir (diğer haftalarda
-     bu iki sütun için hiç hücre basılmaz, üstteki rowspan'lı hücre görsel
-     olarak devam eder).
+   - **İki satırlı gruplu başlık** (güncel, 2027 Ocak şeması): üst satır
+     (SÜRE / ÖĞRENME BİRİMİ-MODÜL-KONU İÇERİK ÇERÇEVESİ / PROGRAMLAR ARASI
+     BİLEŞENLER + gruplanmayan tekil sütunlar için rowspan=2) + alt satır
+     (gerçek sütun adları), `MAARIF_YILLIK_GRUP_BASLIKLARI` config
+     dizisinden colspan/rowspan hesaplanarak üretilir.
+   - **Sadece Öğrenme Kanıtları (eski adıyla Ölçme-Değerlendirme) aynı
+     üniteye ait ARKA ARKAYA gelen haftalarda `rowspan` ile TEK hücrede
+     birleştirilir** (bir tatil haftası araya girerse blok biter) — aynı
+     metin her hafta tekrar tekrar BASILMASIN diye (kullanıcı isteği:
+     "ortak olanları ortalayacak/tek bir yerde gösterecek şekilde yap,
+     her hafta ayrı sayfa olmasın"). Bu alan HER ZAMAN `updateYillikUniteEki`
+     ile düzenlenir (tek haftaya değil, ünitenin TÜMÜNE yazılır) —
+     düzenleme SADECE bloğun ilk haftasındaki hücreden yapılabilir (diğer
+     haftalarda bu sütun için hiç hücre basılmaz, üstteki rowspan'lı hücre
+     görsel olarak devam eder). Farklılaştırma artık ızgarada değil (bkz.
+     madde 3), Eğilimler/Becerilerarası İlişkiler/Uygulama Faaliyetleri
+     ise bilerek rowspan'lı DEĞİL (hafta başına ayrı metin).
    - **Dikey ortalama (`vertical-align:middle`) KASITLI OLARAK
      KULLANILMIYOR, üstte hizalı bırakılıyor.** Denendi ve gerçek
      PDF'te (Playwright `page.pdf()`, çok sayfalı tam tablo) Chromium'un
