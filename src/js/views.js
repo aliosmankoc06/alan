@@ -4088,7 +4088,11 @@ function updateOgrenciListesi(id, field, value) {
   save();
 }
 function deleteOgrenci(id) {
-  if (!confirm("Bu öğrenci listeden silinsin mi?")) return;
+  // Bu silme SADECE Öğrenci Listesi'ni temizler — Performans, Sınav
+  // Notları, Staj, Beceri Sınavı/Kalfalık-Ustalık gibi diğer modüllerdeki
+  // aynı öğrenciye ait kayıtlar otomatik silinmez/güncellenmez (denetimde
+  // bulundu) — kullanıcı bunu bilerek onaylasın diye uyarı metnine eklendi.
+  if (!confirm("Bu öğrenci listeden silinsin mi?\n\nNot: Bu işlem SADECE Öğrenci Listesi'nden siler — Performans, Sınav Notları, Staj, Beceri Sınavı/Kalfalık-Ustalık gibi diğer modüllerde bu öğrenciye ait kayıt varsa onlar otomatik silinmez, elle kontrol etmeniz gerekir.")) return;
   S.ogrenciListesi = S.ogrenciListesi.filter(x => x.id !== id);
   save(); renderMain();
 }
@@ -8245,10 +8249,26 @@ const ALAN_SEFI_AYLIK_GOREV_HAVUZU = {
    ama hepsi aynı kalıpta da değil, bilgilendirme/destek/katkı/iletildi
    gibi onlarca farklı ifade karışık kullanılıyor. */
 function makineOdaKisaAdi(lab) {
-  const eslesme = /^([A-Za-z0-9]+)\s*-\s*/.exec((lab || "").trim());
-  const kod = eslesme ? eslesme[1] : "";
-  const laboratuvarMi = /lab\.?$/i.test((lab || "").trim());
-  return (kod ? kod + " " : "") + (laboratuvarMi ? "Laboratuvarı" : "Atölyesi");
+  const temiz = (lab || "").trim();
+  // "KOD - ..." önekli (ör. "B3 - İmalat İşlemleri Atölyesi", envanterin
+  // hazır seed verisi) biçimde kodu çıkarıp kısa "B3 Atölyesi" etiketi
+  // üretir. ÖNEKSİZ bir ad geldiğinde (ör. Envanter formunun kendi "Oda
+  // Seçimi" dropdown'ından — odaSecenekleriHtml() — doğrudan S.rooms'tan
+  // seçilen "CAD-CAM Laboratuvarı" gibi bir isim) eskiden kodu boş, türü
+  // de hep "Atölyesi" varsayıp İKİ FARKLI atölyeyi ("İmalat Yöntemleri
+  // Atölyesi" / "İmalat İşlemleri Atölyesi") aynı kısa etikete indirgiyor,
+  // "CAD-CAM"daki tireyi de yanlışlıkla kod sanıyordu (denetimde bulundu).
+  // Önek yoksa odanın TAM adını olduğu gibi kullanmak bu belirsizliği
+  // tamamen ortadan kaldırıyor.
+  // Tire etrafında EN AZ BİR boşluk şart ("B1 - İmalat..." gibi) — yoksa
+  // "CAD-CAM Laboratuvarı" gibi kendi içinde boşluksuz tireli bir adın
+  // "CAD" kısmını yanlışlıkla oda kodu sanır (denetimde tam bu örnekle
+  // bulundu).
+  const eslesme = /^([A-Za-z0-9]+)\s+-\s+/.exec(temiz);
+  if (!eslesme) return temiz || "Atölye";
+  const kod = eslesme[1];
+  const laboratuvarMi = /lab\.?$/i.test(temiz);
+  return kod + " " + (laboratuvarMi ? "Laboratuvarı" : "Atölyesi");
 }
 function makineNumaralandirilmisAdi(m) {
   const ayniTip = S.envanter.makineler.filter(x => x.ad === m.ad && x.lab === m.lab);

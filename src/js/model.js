@@ -308,6 +308,10 @@ function normalizeState(s) {
   });
   if (!Array.isArray(s.stajdakiOgrenciler)) s.stajdakiOgrenciler = [];
   s.stajdakiOgrenciler.forEach(st => {
+    // Aynı "BMİ" (noktalı İ) / "BMI" (düz I) karışıklığı bu serbest metin
+    // dal alanında da (sdo-dal input) oluşabiliyordu — bkz. yukarıdaki
+    // S.students düzeltmesiyle aynı neden.
+    if (st.dal === "BMİ") st.dal = "BMI";
     if (typeof st.sorumluOgretmenId !== "string") st.sorumluOgretmenId = "";
     if (!st.devamsizlik || typeof st.devamsizlik !== "object") st.devamsizlik = {};
     if (!st.notFisi || typeof st.notFisi !== "object") st.notFisi = {};
