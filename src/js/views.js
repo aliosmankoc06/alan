@@ -1526,9 +1526,16 @@ function viewStajTakipNotFisi() {
   const isletmeAdlari = [...new Set(S.stajdakiOgrenciler.map(st => st.isletme).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
   if (activeStajNotFisiIsletme !== "ALL" && !isletmeAdlari.includes(activeStajNotFisiIsletme)) activeStajNotFisiIsletme = "ALL";
   const gosterilecekIsletmeler = activeStajNotFisiIsletme === "ALL" ? isletmeAdlari : [activeStajNotFisiIsletme];
+  // Bu 6 alan (Temrin/İş-Hizmet/Proje/Deney işletme, Telafi/Beceri okul
+  // tarafından) kağıt çıktıda İŞLETMEYE/OKULA GÖNDERİLİP ELLE DOLDURULACAK
+  // boş kutular — henüz girilmemişse "—" basmak "bilerek boş bırakıldı/
+  // ilgisi yok" izlenimi veriyordu, oysa "buraya yaz" demek gerekiyordu
+  // (kullanıcı bulgusu). Hesaplanan Ortalama sütunları (ortGosterim/
+  // ortYazi, aşağıda) bundan FARKLI — onlar elle doldurulmuyor, "—" orada
+  // doğru ("henüz hesaplanamadı" anlamında) kalmaya devam ediyor.
   const alanInput = (st, field, label) => {
     const nf = (st.notFisi && st.notFisi[donem]) || {};
-    return `<td class="no-print"><input type="number" min="0" max="100" style="width:55px;text-align:center;" value="${escHtml(nf[field] || '')}" title="${label}" onchange="updateStajTakipNotFisiAlan('${st.id}','${donem}','${field}',this.value)"></td><td class="print-only-cell" style="text-align:center;">${escHtml(nf[field] || '—')}</td>`;
+    return `<td class="no-print"><input type="number" min="0" max="100" style="width:55px;text-align:center;" value="${escHtml(nf[field] || '')}" title="${label}" onchange="updateStajTakipNotFisiAlan('${st.id}','${donem}','${field}',this.value)"></td><td class="print-only-cell" style="text-align:center;">${escHtml(nf[field] || '')}</td>`;
   };
   const gruplar = gosterilecekIsletmeler.length ? gosterilecekIsletmeler.map(isletmeAdi => {
     const ogrenciler = S.stajdakiOgrenciler.filter(st => st.isletme === isletmeAdi);
@@ -7945,8 +7952,8 @@ function renderNotFisiTek(kind, k, donem) {
       <tbody><tr>
         <td>${escHtml(k.ogrenciNo)}</td><td>${escHtml(k.ad)} ${escHtml(k.soyad)}</td><td>${escHtml(DAL_LABELS[k.dal] || k.dal || '')}</td>
         <td>${temrin.toFixed(1)}</td><td>${isHizmet.toFixed(1)}</td><td>${proje}</td><td>${deney}</td>
-        <td><input class="no-print" type="text" value="${escHtml(k.telafiEgitimPuani)}" style="width:44px;text-align:center;" onchange="snGuncelleAlan('${kind}','${k.id}','telafiEgitimPuani',this.value)"><span class="print-only-inline">${escHtml(k.telafiEgitimPuani || '-')}</span></td>
-        <td><input class="no-print" type="text" value="${escHtml(k.beceriYarismaPuani)}" style="width:44px;text-align:center;" onchange="snGuncelleAlan('${kind}','${k.id}','beceriYarismaPuani',this.value)"><span class="print-only-inline">${escHtml(k.beceriYarismaPuani || '-')}</span></td>
+        <td><input class="no-print" type="text" value="${escHtml(k.telafiEgitimPuani)}" style="width:44px;text-align:center;" onchange="snGuncelleAlan('${kind}','${k.id}','telafiEgitimPuani',this.value)"><span class="print-only-inline">${escHtml(k.telafiEgitimPuani)}</span></td>
+        <td><input class="no-print" type="text" value="${escHtml(k.beceriYarismaPuani)}" style="width:44px;text-align:center;" onchange="snGuncelleAlan('${kind}','${k.id}','beceriYarismaPuani',this.value)"><span class="print-only-inline">${escHtml(k.beceriYarismaPuani)}</span></td>
         <td style="font-weight:600;">${donemOrt}</td><td>${sayiYaziIleTr(donemOrtTamsayi)}</td>
       </tr></tbody>
     </table>
