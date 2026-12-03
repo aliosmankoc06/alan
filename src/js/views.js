@@ -64,8 +64,21 @@ const STAJ_TAKIP_TABS = [
   { id: "devamsizlik", label: "Devamsızlık", icon: "calendarCheck" },
   { id: "not-fisi", label: "Not Fişi", icon: "percent" }
 ];
+/* Kullanıcı isteği (2026 Aralık): Şube Öğretmenler Kurulu / Zümre Toplantısı /
+   Veli Toplantısı eskiden TEK bir "Okul Zümresi" ekranından, modalde
+   "Toplantı Türü" diye bir iç içe dropdown ile oluşturuluyordu — kullanıcı
+   bunu istemedi ("ben Şube Öğretmenler Kurulu tutanağı oluşturacaksam bunu
+   niye Okul Zümresi modülünün içinden yapayım"). Artık her tür Toplantılar
+   altında AYRI, doğrudan erişilebilir bir alt-sekme; her sekme SADECE kendi
+   türündeki tutanakları listeler (viewToplantiTur(tur), aşağıda) ve "Yeni
+   Tutanak Ekle" modalinde tür zaten sabit olduğu için artık SEÇİLMİYOR
+   (addToplanti(tur) parametresi). Veri modeli (toplantı kaydının `tur`
+   alanı) DEĞİŞMEDİ — sadece navigasyon/giriş noktaları ayrıldı, var olan
+   kayıtlar bozulmadan kendi türünün sekmesinde görünmeye devam ediyor. */
 const TOPLANTI_TABS = [
-  { id: "okul", label: "Okul Zümresi", icon: "users" },
+  { id: "sube", label: "Şube Öğretmenler Kurulu", icon: "school" },
+  { id: "zumre", label: "Zümre Toplantısı", icon: "users" },
+  { id: "veli", label: "Veli Toplantısı", icon: "users" },
   { id: "il", label: "İl Zümresi", icon: "building" },
   { id: "rehberlik-raporu", label: "Rehberlik Faaliyet Raporu", icon: "clipboardCheck" }
 ];
@@ -75,7 +88,7 @@ let activeStajTab = "ogrenciler";
 let activeDalYerlestirmeTab = "ogrenciler";
 let activeStajTakipTab = "ogrenciler";
 let activeIsletmeBelirlemeTutanakId = null;
-let activeToplantiTab = "okul";
+let activeToplantiTab = "sube";
 let activeClassId = S.classes[0] ? S.classes[0].id : null;
 let activeTeacherId = S.teachers[0] ? S.teachers[0].id : null;
 let multiSelectMode = false;
@@ -188,7 +201,7 @@ function setModule(id) {
   if (id === "dal-yerlestirme" && !DAL_YERLESTIRME_TABS.some(t => t.id === activeDalYerlestirmeTab)) activeDalYerlestirmeTab = "ogrenciler";
   if (id === "staj-yerlestirme" && !STAJ_TABS.some(t => t.id === activeStajTab)) activeStajTab = "ogrenciler";
   if (id === "staj-takip" && !STAJ_TAKIP_TABS.some(t => t.id === activeStajTakipTab)) activeStajTakipTab = "ogrenciler";
-  if (id === "toplantilar" && !TOPLANTI_TABS.some(t => t.id === activeToplantiTab)) activeToplantiTab = "okul";
+  if (id === "toplantilar" && !TOPLANTI_TABS.some(t => t.id === activeToplantiTab)) activeToplantiTab = "sube";
   const grup = moduleGroupOf(id);
   if (grup) expandedGroup = grup;
   selectedTeacherCells.clear();
@@ -246,7 +259,7 @@ function renderMainIcerik() {
   if (activeModule === "toplantilar") {
     el.innerHTML = activeToplantiTab === "il" ? viewPlaceholderModule("İl Zümresi", "İl zümre toplantı tutanaklarınızı buraya birlikte kuracağız.")
       : activeToplantiTab === "rehberlik-raporu" ? viewRehberlikFaaliyetRaporu()
-      : viewOkulZumresi();
+      : viewToplantiTur(activeToplantiTab);
     return;
   }
   if (activeModule === "dal-yerlestirme") {
@@ -4652,7 +4665,7 @@ async function indirNormKadroExcel(dosyaAdi) {
   if (path) alert("Excel olarak kaydedildi:\n" + path);
 }
 
-/* ---- Okul Zümresi (Şube Öğretmenler Kurulu + Zümre Toplantısı) ---- */
+/* ---- Toplantı Tutanakları (Şube Öğretmenler Kurulu / Zümre Toplantısı / Veli Toplantısı) ---- */
 let activeToplantiId = null;
 const SUBE_GUNDEM_STANDART = [
   "Öğrencilerin başarı durumlarının incelenmesi ve başarıyı artırıcı önlemlerin alınması",
@@ -4882,7 +4895,7 @@ function renderRehberlikRaporuDetay(r) {
   <p class="small">Yapılan Veli Toplantı Sayısı: ${escHtml(rehberlikSayiGoster(r.veliToplantiSayisi))} &nbsp;&nbsp; Rehberlik Servisine Yönlendirilen Öğrenci Sayısı: Kız: ${escHtml(rehberlikSayiGoster(r.yonlendirilenKizSayisi))} &nbsp; Erkek: ${escHtml(rehberlikSayiGoster(r.yonlendirilenErkekSayisi))}</p>
   <p class="small" style="margin-top:10px;">Sınıf rehberlik planındaki çalışmalar yapılıp yazılacak. Her dönem sonunda idareye teslim edilecek. 4 hafta süren aylar için 4 hafta, 5 hafta süren aylar için 5 hafta doldurulacak.<br>
   ı) Sınıfıyla ilgili yürüttüğü rehberlik çalışmalarına ilişkin raporu her dönem sonunda eğitim kurumu müdürüne sunar. (Millî Eğitim Bakanlığı Rehberlik ve Psikolojik Danışma Hizmetleri Yönetmeliği, Sınıf Rehber Öğretmeninin Görevleri)</p>
-  <table style="width:100%;border:none;margin-top:24px;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
+  <table class="print-no-break" style="width:100%;border:none;margin-top:24px;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
     <td style="border:none;"><div>Sınıf Rehber Öğretmeni</div><div style="margin-top:24px;font-weight:600;">${escHtml(k.alanSefiAdi || "")}</div></td>
     <td style="border:none;text-align:right;"><div>Okul Müdürü</div><div style="margin-top:24px;font-weight:600;">${escHtml(k.mudurAdi || "")}</div></td>
   </tr></table>`;
@@ -4917,26 +4930,27 @@ function viewRehberlikFaaliyetRaporu() {
   </div>`;
 }
 function toplantiById(id) { return S.toplantilar.find(x => x.id === id); }
-function addToplanti() {
+/* Her toplantı türünün kendi sekmesi/ekranı var (bkz. TOPLANTI_TABS,
+   viewToplantiTur) — bu yüzden tür artık modalde SEÇİLMİYOR, hangi
+   ekrandan açıldıysa o türle (parametre) sabit geliyor. Tür gizli bir
+   input'ta tutuluyor ki saveNewToplanti() aynen eskisi gibi
+   document.getElementById("at-tur").value ile okuyabilsin. */
+const TOPLANTI_TUR_ETIKET = { sube: "Şube Öğretmenler Kurulu", zumre: "Zümre Toplantısı", veli: "Veli Toplantısı" };
+function addToplanti(tur) {
+  const etiket = TOPLANTI_TUR_ETIKET[tur] || "Toplantı";
   const root = document.getElementById("modal-root");
   root.innerHTML = `
     <div class="modal-bg" onclick="if(event.target===this) closeModal()">
       <div class="modal" style="width:420px;">
-        <h3>Yeni Toplantı Ekle</h3>
-        <label class="small">Toplantı Türü</label>
-        <select id="at-tur" style="width:100%" onchange="document.getElementById('at-veli-sablon-wrap').style.display = this.value==='veli' ? 'block' : 'none';">
-          <option value="sube">Şube Öğretmenler Kurulu</option>
-          <option value="zumre">Zümre Toplantısı</option>
-          <option value="veli">Veli Toplantısı</option>
-        </select>
-        <div id="at-veli-sablon-wrap" style="display:none;">
-          <label class="small">Veli Toplantısı Şablonu</label>
-          <select id="at-veli-sablon" style="width:100%">
-            <option value="ilk">Tanışma / İlk Toplantı</option>
-            <option value="donem-sonu">Dönem Ortası / Sonu Toplantısı (devamsızlık+başarı değerlendirmesi, okul güvenliği bildirimi)</option>
-          </select>
-        </div>
-        <label class="small">Başlık</label><input type="text" id="at-baslik" placeholder="örn. 10-A Sınıfı 1. Dönem Şube Öğretmenler Kurulu" style="width:100%">
+        <h3>Yeni ${escHtml(etiket)} Tutanağı Ekle</h3>
+        <input type="hidden" id="at-tur" value="${escHtml(tur)}">
+        ${tur === "veli" ? `
+        <label class="small">Veli Toplantısı Şablonu</label>
+        <select id="at-veli-sablon" style="width:100%">
+          <option value="ilk">Tanışma / İlk Toplantı</option>
+          <option value="donem-sonu">Dönem Ortası / Sonu Toplantısı (devamsızlık+başarı değerlendirmesi, okul güvenliği bildirimi)</option>
+        </select>` : ""}
+        <label class="small">Başlık</label><input type="text" id="at-baslik" placeholder="örn. 10-A Sınıfı 1. Dönem ${escHtml(etiket)}" style="width:100%">
         <label class="small">Sınıf / Ders (opsiyonel)</label><input type="text" id="at-sinifders" style="width:100%">
         <label class="small">Öğretim Yılı</label><input type="text" id="at-yil" value="${S.akademikTakvim ? S.akademikTakvim.ogretimYili : ''}" style="width:100%">
         <label class="small">Dönem</label><input type="text" id="at-donem" placeholder="örn. 1. Dönem" style="width:100%">
@@ -5236,7 +5250,7 @@ function renderToplantiDetay(top) {
     <div style="font-weight:700;">${escHtml((S.kurumBilgileri.okulAdi || "").toLocaleUpperCase("tr-TR"))}</div>
     <div style="font-weight:700;">${escHtml(top.ogretimYili || '')} EĞİTİM-ÖĞRETİM YILI ${escHtml((S.kurumBilgileri.alanAdi || "").toLocaleUpperCase("tr-TR"))} ALANI ${turEtiket.toLocaleUpperCase("tr-TR")} TUTANAĞIDIR</div>
   </div>
-  <table class="print-only" style="margin-bottom:12px;">
+  <table class="print-only print-no-break" style="margin-bottom:12px;">
     <tr><td><b>Zümre No</b></td><td>${escHtml(top.zumreNo || '-')}</td><td><b>Dersin Adı</b></td><td>${escHtml(top.sinifVeyaDers || '-')}</td></tr>
     <tr><td><b>${baskanEtiket}</b></td><td>${escHtml(top.baskan || '-')}</td><td><b>Toplantı Yeri</b></td><td>${escHtml(top.yer || '-')}</td></tr>
     <tr><td><b>Toplantı Tarihi</b></td><td>${escHtml(top.tarih || '-')}</td><td><b>Toplantı Saati</b></td><td>${escHtml(top.saat || '-')}</td></tr>
@@ -5284,7 +5298,7 @@ function renderToplantiDetay(top) {
   </div>
   <h2 class="print-only" style="margin-top:6px;">GÜNDEM MADDELERİNİN GÖRÜŞÜLMESİ</h2>
   ${gundemHtml}
-  <div class="card">
+  <div class="card print-no-break">
     <table style="width:100%;border:none;"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tr>
       <td style="border:none;">
         <div>${escHtml(top.tarih || ".../.../....")}</div>
@@ -5299,8 +5313,24 @@ function renderToplantiDetay(top) {
     </tr></table>
   </div>`;
 }
-function viewOkulZumresi() {
-  const entries = S.toplantilar.slice().sort((a, b) => (a.baslik || "").localeCompare(b.baslik || "", "tr"));
+/* Her tür (Şube Öğretmenler Kurulu / Zümre Toplantısı / Veli Toplantısı)
+   kendi sekmesinde SADECE kendi türündeki tutanakları listeler — eskiden
+   tek bir "Okul Zümresi" ekranı üçünü birlikte gösteriyordu (bkz. TOPLANTI_TABS
+   üstündeki not). S.toplantilar (ve top.tur alanı) ortak veri kaynağı
+   olarak aynen kalıyor, sadece bu görünüm türe göre süzüyor. */
+const TOPLANTI_TUR_BASLIK = {
+  sube: "Şube Öğretmenler Kurulu Tutanakları",
+  zumre: "Zümre Toplantısı Tutanakları",
+  veli: "Veli Toplantısı Tutanakları"
+};
+const TOPLANTI_TUR_ACIKLAMA = {
+  sube: "Şube Öğretmenler Kurulu tutanaklarınızı burada tutun — katılımcılar, gündem maddeleri, görüşmeler ve kararlar. Yeni bir tutanak eklediğinizde standart gündem maddeleri otomatik geliyor, dilediğiniz gibi düzenleyip Yazdır/PDF/Word/Excel alabilirsiniz.",
+  zumre: "Zümre Toplantısı tutanaklarınızı burada tutun — katılımcılar, görev dağılımı, gündem maddeleri, görüşmeler ve kararlar. Yeni bir tutanak eklediğinizde standart gündem maddeleri otomatik geliyor, dilediğiniz gibi düzenleyip Yazdır/PDF/Word/Excel alabilirsiniz.",
+  veli: "Veli Toplantısı tutanaklarınızı burada tutun — katılan veliler, devamsızlık/başarı durumu, gündem maddeleri ve kararlar. Yeni bir tutanak eklediğinizde standart gündem maddeleri otomatik geliyor, dilediğiniz gibi düzenleyip Yazdır/PDF/Word/Excel alabilirsiniz."
+};
+function viewToplantiTur(tur) {
+  const etiket = TOPLANTI_TUR_ETIKET[tur] || "Toplantı";
+  const entries = S.toplantilar.filter(t => t.tur === tur).sort((a, b) => (a.baslik || "").localeCompare(b.baslik || "", "tr"));
   if (entries.length && !entries.some(e => e.id === activeToplantiId)) activeToplantiId = entries[0].id;
   if (!entries.length) activeToplantiId = null;
   const active = toplantiById(activeToplantiId);
@@ -5308,19 +5338,19 @@ function viewOkulZumresi() {
   const listHtml = entries.length === 0 ? "" : `
     <div class="card no-print">
       <div class="row" style="flex-wrap:wrap;">
-        ${sekmeDropdown("toplanti", entries.map(e => ({ value: e.id, label: (e.tur === 'sube' ? '📋 ' : e.tur === 'veli' ? '👪 ' : '🏭 ') + e.baslik })), activeToplantiId, "selectToplanti('{v}')")}
+        ${sekmeDropdown("toplanti", entries.map(e => ({ value: e.id, label: e.baslik })), activeToplantiId, "selectToplanti('{v}')")}
       </div>
     </div>`;
 
-  const dosyaAdi = active ? active.baslik : "Toplantı Tutanağı";
-  const content = active ? renderToplantiDetay(active) : `<div class="card small" style="text-align:center;padding:30px 20px;">Henüz bir toplantı tutanağı eklenmedi. "Yeni Toplantı Ekle" ile Şube Öğretmenler Kurulu, Zümre Toplantısı ya da Veli Toplantısı tutanağı oluşturabilirsiniz — standart gündem maddeleri otomatik hazırlanır.</div>`;
+  const dosyaAdi = active ? active.baslik : etiket + " Tutanağı";
+  const content = active ? renderToplantiDetay(active) : `<div class="card small" style="text-align:center;padding:30px 20px;">Henüz bir ${escHtml(etiket)} tutanağı eklenmedi. "Yeni Tutanak Ekle" ile oluşturabilirsiniz — standart gündem maddeleri otomatik hazırlanır.</div>`;
 
   return `
   <div class="card no-print">
-    <h2>Toplantı Tutanakları</h2>
-    <p class="small">Şube Öğretmenler Kurulu, Zümre Toplantısı ve Veli Toplantısı tutanaklarınızı burada tutun — katılımcılar, gündem maddeleri, görüşmeler ve kararlar. Yeni bir toplantı eklediğinizde standart gündem maddeleri otomatik geliyor, dilediğiniz gibi düzenleyip Yazdır/PDF/Word/Excel alabilirsiniz.</p>
-    <div class="row"><button class="btn primary" onclick="addToplanti()">Yeni Toplantı Ekle</button>
-      ${active ? `<button class="btn" onclick="toplantiYeniDonemeKopyala('${active.id}')" title="İçeriği koruyarak yeni bir dönem için kopyala, orijinali silinmez">Kopyala (Yeni Döneme)</button><button class="btn danger" onclick="deleteToplanti('${active.id}')">Bu Toplantıyı Sil</button>` : ""}
+    <h2>${escHtml(TOPLANTI_TUR_BASLIK[tur] || "Toplantı Tutanakları")}</h2>
+    <p class="small">${escHtml(TOPLANTI_TUR_ACIKLAMA[tur] || "")}</p>
+    <div class="row"><button class="btn primary" onclick="addToplanti('${tur}')">Yeni Tutanak Ekle</button>
+      ${active ? `<button class="btn" onclick="toplantiYeniDonemeKopyala('${active.id}')" title="İçeriği koruyarak yeni bir dönem için kopyala, orijinali silinmez">Kopyala (Yeni Döneme)</button><button class="btn danger" onclick="deleteToplanti('${active.id}')">Bu Tutanağı Sil</button>` : ""}
     </div>
     ${active ? belgeAracCubugu(dosyaAdi) : ""}
   </div>
@@ -9656,7 +9686,7 @@ function globalSearch(query) {
   });
   S.toplantilar.forEach(t => {
     if (trLower(t.baslik).includes(q)) {
-      results.push({ tip: "Toplantı Tutanağı", ad: t.baslik + (t.ogretimYili ? " · " + t.ogretimYili : ""), action: () => { setModule("toplantilar"); activeToplantiTab = "okul"; selectToplanti(t.id); } });
+      results.push({ tip: "Toplantı Tutanağı", ad: t.baslik + (t.ogretimYili ? " · " + t.ogretimYili : ""), action: () => { setModule("toplantilar"); activeToplantiTab = TOPLANTI_TABS.some(tb => tb.id === t.tur) ? t.tur : "sube"; selectToplanti(t.id); } });
     }
   });
   S.rehberlikFaaliyetRaporlari.forEach(r => {
