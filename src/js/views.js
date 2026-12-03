@@ -10402,7 +10402,27 @@ function anaSayfaUyarilari() {
     return totalHours > 0 && dagitilmis !== totalHours;
   });
   if (dagitimEksik.length) {
-    uyarilar.push({ metin: `${dagitimEksik.length} sınıfın ders dağıtımı tam değil: ${dagitimEksik.map(c => c.name).join(", ")}`, action: `setModule('ders-programi'); setTab('sinif'); activeClassId='${jsq(dagitimEksik[0].id)}';` });
+    // Sadece "tam değil" demek kullanıcıyı "ben zaten atadım" diye yanlış
+    // bir izlenimde bırakabiliyordu (denetimde bulundu: öğretmen havuzu
+    // GERÇEKTEN seçilmiş ama o öğretmenlerin hiçbirinin uygun bir boş zaman
+    // dilimi kalmamış — gerçek bir çakışma, scheduler hatası değil). Her
+    // eksik sınıf için HANGİ ders/HANGİ blok eksik ve NEDEN yerleştirilemedi
+    // (diagnoseFailure, scheduler.js) burada doğrudan gösterilir — kullanıcı
+    // bunu görmek için "Programı Yenile"yi tekrar çalıştırmak zorunda
+    // kalmasın.
+    const detay = dagitimEksik.map(cls => {
+      const eksikDersler = (cls.assignments || []).map(a => {
+        const course = courseById(a.courseId);
+        if (!course) return null;
+        const placed = Object.values(S.schedule).filter(x => x.classId === cls.id && x.assignmentId === a.id).length;
+        if (placed >= course.hours) return null;
+        const blocks = (course.blocks && course.blocks.length) ? course.blocks : [course.hours];
+        const neden = diagnoseFailure(cls, a, blocks[0]);
+        return `${course.name} (${placed}/${course.hours} saat — ${neden})`;
+      }).filter(Boolean);
+      return `${cls.name}: ${eksikDersler.join("; ")}`;
+    }).join(" | ");
+    uyarilar.push({ metin: `${dagitimEksik.length} sınıfın ders dağıtımı tam değil — ${detay}`, action: `setModule('ders-programi'); setTab('sinif'); activeClassId='${jsq(dagitimEksik[0].id)}';` });
   }
 
   // "Yeni Öğretim Yılına Geç" terfi eden sınıfların ders atamalarını
@@ -11440,7 +11460,21 @@ function showPreDistributionWarnings(onProceed) {
 function findRescueTeacherCandidate(cls, assignment, blockLen) {
   const schoolDays = (cls.schoolDays && cls.schoolDays.length) ? cls.schoolDays : [0, 1, 2, 3, 4];
   const currentPool = new Set(assignment.eligibleTeacherIds || []);
-  const candidates = S.teachers.filter(t => !currentPool.has(t.id));
+  // "exact"/"min" hedefi olan (teacherMaxHours) bir öğretmeni, o hedefi zaten
+  // AŞACAĞI halde "boş görünüyor" diye önermek yanıltıcıydı — kullanıcı
+  // önerilen butona tıkladığında findBestTeamForAssignment'taki AYNI kapak
+  // kontrolü (teacherDersLoad+blockLen<=max) o öğretmeni havuzdan zaten
+  // eleyip hiçbir şey değişmeden aynı hata tekrar çıkıyordu (denetimde
+  // bulundu — bkz. CLAUDE.md'deki "gerçek dosyayla doğrula" kuralı, burada
+  // gerçek bir distribute çalıştırmasıyla doğrulandı). Rescue adayı artık
+  // SADECE o saatlerde boş olanlar arasından DEĞİL, gerçekten yerleştirilmiş
+  // olsa bile kendi saat hedefini aşmayacak olanlar arasından seçiliyor.
+  const candidates = S.teachers.filter(t => {
+    if (currentPool.has(t.id)) return false;
+    const max = teacherMaxHours(t.id);
+    if (max === null) return true;
+    return teacherDersLoad(t.id) + blockLen <= max;
+  });
   for (const t of candidates) {
     for (const day of schoolDays) {
       for (let hour = 0; hour <= S.hoursPerDay - blockLen; hour++) {

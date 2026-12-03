@@ -95,7 +95,18 @@ function diagnoseFailure(cls, assignment, blockLen) {
   }
   const schoolDays = (cls.schoolDays && cls.schoolDays.length) ? cls.schoolDays : [0, 1, 2, 3, 4];
   if (schoolDays.length === 0) return "sınıfın okula geldiği günler henüz belirlenmedi (Sınıflar ve Ders Atama ekranından ayarlayın)";
-  let classBlocked = 0, roomBlocked = 0, teacherBlocked = 0, totalSlots = 0;
+  // Sınıf haftanın HER günü değil, sadece belirli gün(ler) okula geliyorsa
+  // (ör. 12. sınıflarda işletme/okul dönüşümlü programı) bu, bir dersin
+  // yerleştirilememesinin en somut nedeni olabilir — mesajın sonuna bu
+  // kısıtlamayı açıkça ekleriz, yoksa "öğretmenler müsait değil" mesajı tek
+  // başına kullanıcıyı "ben zaten öğretmen seçtim" diye yanlış yönlendirir
+  // (gerçek neden genelde: seçilen öğretmenlerin boş saatleri tam da
+  // sınıfın okula GELMEDİĞİ günlere denk geliyor).
+  const gunKisitiMetni = schoolDays.length < DAYS.length
+    ? ` (sınıf sadece ${schoolDays.slice().sort((a, b) => a - b).map(d => DAYS[d]).join("/")} günleri okula geliyor)`
+    : "";
+  let classBlocked = 0, roomBlocked = 0, teacherBlocked = 0, teamSizeBlocked = 0, totalSlots = 0;
+  let maxTeamFound = 0;
   for (const day of schoolDays) {
     for (let hour = 0; hour <= S.hoursPerDay - blockLen; hour++) {
       totalSlots++;
@@ -111,11 +122,20 @@ function diagnoseFailure(cls, assignment, blockLen) {
           return true;
         });
         if (avail.length === 0) { teacherBlocked++; continue; }
+        maxTeamFound = Math.max(maxTeamFound, avail.length);
+        // En az bir öğretmen müsait ama atamanın istediği takım sayısına
+        // (teacherCount) ulaşmıyor — bu, "hiç kimse uygun değil" demekten
+        // FARKLI bir durum: sistem bu dersi tek öğretmenle (ya da eksik bir
+        // takımla) yine de yerleştirebilir (findBestTeamForAssignment takım
+        // boyutunu kademeli düşürüyor), ama kullanıcı bunun FARKINDA
+        // olmalı — asıl istenen takımın tam olarak bir araya gelemediğini.
+        if (avail.length < (assignment.teacherCount || 0)) { teamSizeBlocked++; continue; }
       }
     }
   }
-  if (classBlocked === totalSlots) return "sınıfın okula geldiği günlerdeki programda bu derse ayıracak boş saat kalmadı";
-  if (teacherBlocked >= roomBlocked && teacherBlocked > 0) return "havuzdaki öğretmenlerin hiçbiri o uzunlukta uygun/boş bir zaman dilimine denk gelmiyor (izinli günler veya başka derslerle çakışma)";
+  if (classBlocked === totalSlots) return "sınıfın okula geldiği günlerdeki programda bu derse ayıracak boş saat kalmadı" + gunKisitiMetni;
+  if (teacherBlocked > 0 && teacherBlocked >= roomBlocked && teacherBlocked >= teamSizeBlocked) return "havuzdaki öğretmenlerin hiçbiri o uzunlukta uygun/boş bir zaman dilimine denk gelmiyor (izinli günler veya başka derslerle çakışma)" + gunKisitiMetni;
+  if (teamSizeBlocked > 0) return `havuzdaki öğretmenlerden en fazla ${maxTeamFound}'i aynı anda müsait oluyor, ama bu ders ${assignment.teacherCount} öğretmen gerektiriyor (istenen takım hiç bir araya gelmiyor)` + gunKisitiMetni;
   if (roomBlocked > 0) return "seçili fiziki mekan uygun saatlerde sürekli dolu";
   return "bilinmeyen bir çakışma nedeniyle yerleştirilemedi";
 }
