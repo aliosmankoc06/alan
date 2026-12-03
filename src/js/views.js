@@ -8308,7 +8308,11 @@ function renderDonemRaporDetay(tur, r) {
     </tr>`;
   }).join("");
 
-  const toplam = isYazili ? r.satirlar.reduce((a, s) => a + (parseInt(s.yazili1) || 0) + (parseInt(s.yazili2) || 0), 0) : null;
+  // Tek bir birleşik toplam yerine her sınav için AYRI toplam hesaplanıyor
+  // (ayrıca bkz. aşağıdaki TOPLAM satırı açıklaması — colspan'lı tek bir
+  // birleşik hücre, Excel'e indirirken yanlış sütunun altına düşüyordu).
+  const toplam1 = isYazili ? r.satirlar.reduce((a, s) => a + (parseInt(s.yazili1) || 0), 0) : null;
+  const toplam2 = isYazili ? r.satirlar.reduce((a, s) => a + (parseInt(s.yazili2) || 0), 0) : null;
   const paragraf = isYazili
     ? `${escHtml(r.ogretimYili || '.......')} Eğitim ve Öğretim yılında dersine girdiğim sınıflarda müfredat programına ve Zümre toplantı kararlarına uygun olarak toplam yazılı adetleri aşağıya çıkarılmıştır. Gereğini bilgilerinize arz ederim.`
     : `${escHtml(r.ogretimYili || '.......')} Eğitim ve Öğretim Yılı ${escHtml(r.donem || '')}inde dersine girdiğim sınıflarda müfredat programının bitirilip bitirilmediğine ait bilgiler aşağıya çıkarılmıştır. Gereğini bilgilerinize arz ederim.`;
@@ -8336,10 +8340,20 @@ function renderDonemRaporDetay(tur, r) {
     <th class="no-print"></th>
   </tr></thead>
   <tbody>${rows || `<tr><td colspan="${isYazili ? 5 : 4}" class="small">Henüz satır yok. "Ders Programından Yenile" ile öğretmenin ders atamalarından otomatik doldurabilirsiniz.</td></tr>`}
-  ${isYazili ? `<tr><td colspan="2"><b>TOPLAM</b></td><td colspan="2"><b>${toplam} ADET</b></td><td class="no-print"></td></tr>` : ''}
+  <!-- Excel'e indirirken (extractPrintTables) bir hücre kaç sütuna colspan
+       ile yayılırsa yayılsın TEK bir gerçek <td> sayılıyor — eskiden
+       "TOPLAM"+birleşik toplam iki colspan="2" hücreyle yazılıyordu, bu da
+       4 gerçek sütunu (Sınıfı/Dersi/1.Yazılı/2.Yazılı) sadece 2 hücreye
+       indirip gerçek indirilen .xlsx'te toplamın "Dersi" sütununun altına
+       düştüğü doğrulandı. Artık 1. ve 2. yazılı AYRI AYRI toplanıp dört
+       gerçek sütunla birebir eşleşen dört <td> kullanılıyor — hem Excel'de
+       doğru sütunların altına düşüyor hem de PDF/ekranda hangi sınavın
+       kaç adet olduğu ayrı ayrı görülebiliyor (eskiden ikisi tek sayıda
+       toplanıp gösteriliyordu). -->
+  ${isYazili ? `<tr><td><b>TOPLAM</b></td><td></td><td><b>${toplam1} ADET</b></td><td><b>${toplam2} ADET</b></td><td class="no-print"></td></tr>` : ''}
   </tbody></table>
   <div class="row no-print" style="margin-top:10px;"><button class="btn" onclick="addDonemRaporSatir('${tur}','${r.id}')">Satır Ekle</button></div>
-  <div style="margin-top:36px;text-align:right;">
+  <div class="print-no-break" style="margin-top:36px;text-align:right;">
     <div>${escHtml(r.tarih || '')}</div>
     <div style="margin-top:30px;font-weight:600;">${escHtml(r.ogretmenAdi)}</div>
     <div>${escHtml(r.unvan || '')}</div>
@@ -8940,9 +8954,20 @@ function renderSeflikRaporDetay(r) {
   <table><thead><tr><th style="width:110px;">Tarih</th><th style="width:100px;">Gün</th><th style="width:60px;">Egzersiz Saati</th><th>Yapılan İşler</th><th class="no-print"></th></tr></thead>
   <tbody>${rows || `<tr><td colspan="5" class="small">Henüz satır yok.</td></tr>`}
   <tr><td colspan="4" class="small">Not: Rapor, izin veya tatil saatleri Egzersiz Saatinden düşülecektir.</td><td class="no-print"></td></tr>
-  <tr><td colspan="2" style="font-weight:700;">AYLIK TOPLAM EGZERSİZ SAATİ:</td><td style="font-weight:700;">${toplam}</td><td style="font-weight:700;">SAAT</td><td class="no-print"></td></tr>
+  <!-- Excel'e indirirken (extractPrintTables) her hücre, kaç sütuna
+       colspan ile yayıldığına bakılmaksızın tablodaki TEK bir gerçek <td>
+       olarak sayılıyor — bu satırda colspan="2" kullanılsaydı "AYLIK TOPLAM
+       EGZERSİZ SAATİ:" 2 sütunu kapladığı için ondan SONRAKİ hücreler
+       (toplam saat, "SAAT") bir sütun SOLA kayıp yanlış başlıkların altına
+       düşüyordu (gerçek indirilen .xlsx'te doğrulandı: toplam saat
+       "Egzersiz Saati" yerine "Gün" sütununun altına düşüyordu). Dört
+       gerçek sütunla (Tarih/Gün/Egzersiz Saati/Yapılan İşler) birebir
+       eşleşen dört ayrı <td> kullanmak ekranda/PDF'te görünümü neredeyse
+       hiç değiştirmiyor (metin iki hücreye bölünüyor) ama Excel'de toplam
+       saat artık doğru "Egzersiz Saati" sütununun altına düşüyor. -->
+  <tr><td style="font-weight:700;">AYLIK TOPLAM</td><td style="font-weight:700;">EGZERSİZ SAATİ:</td><td style="font-weight:700;">${toplam}</td><td style="font-weight:700;">SAAT</td><td class="no-print"></td></tr>
   </tbody></table>
-  <div style="margin-top:30px;">
+  <div class="print-no-break" style="margin-top:30px;">
     <div>UYGUNDUR</div>
     <div>.../…/....</div>
     <div style="margin-top:24px;font-weight:600;">${escHtml(k.mudurAdi)}</div>
