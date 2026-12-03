@@ -10364,7 +10364,11 @@ function anaSayfaUyarilari() {
   const ncIlgiliSiniflar = S.classes.filter(c => c.id !== "cl-idari" && (c.assignments || []).length > 0 && !c.id.startsWith("isletme-"));
   const ncEksik = ncIlgiliSiniflar.filter(cls => S.normKadro.ogrenciSayilari[cls.id] === undefined);
   if (ncEksik.length) {
-    uyarilar.push({ metin: `Norm Kadro'da ${ncEksik.length} sınıfın öğrenci sayısı henüz girilmedi`, action: "setModule('norm-kadro')" });
+    // Diğer "Dikkat Gerektirenler" maddeleri (atamasizSiniflar,
+    // dagitimEksik) gibi HANGİ sınıf(lar) olduğunu doğrudan gösteriyoruz —
+    // sadece sayı yazmak kullanıcıyı Norm Kadro ekranını açıp tek tek
+    // kontrol etmeye zorluyordu.
+    uyarilar.push({ metin: `Norm Kadro'da ${ncEksik.length} sınıfın öğrenci sayısı henüz girilmedi: ${ncEksik.map(c => c.name).join(", ")}`, action: "setModule('norm-kadro')" });
   }
 
   const dagitimEksik = S.classes.filter(c => c.grade > 0 && !c.excludeFromDistribution && c.id !== "cl-idari").filter(cls => {
