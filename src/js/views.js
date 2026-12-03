@@ -929,8 +929,8 @@ function renderIsletmeTalepFormuKarti() {
         <tr><td><b>EĞİTİM SORUMLUSU ADI SOYADI</b></td><td>&nbsp;</td></tr>
       </table>
       <h3 style="margin-top:14px;">Stajyer Öğrenci Talep Detayları</h3>
-      <table><thead><tr><th>Alan</th><th>Dal</th><th>Öğrenci Sayısı (${escHtml(ogretimYili)})</th><th></th><th>Öğrenci Sayısı (${escHtml(gelecekYil)})</th><th></th></tr></thead>
-      <tbody>${dalSatirlari || `<tr><td colspan="6" class="small">Ayarlar'dan dal tanımlayın.</td></tr>`}</tbody></table>
+      <table><thead><tr><th>Alan</th><th>Dal</th><th>Öğrenci Sayısı (${escHtml(ogretimYili)})</th><th>Öğrenci Sayısı (${escHtml(gelecekYil)})</th></tr></thead>
+      <tbody>${dalSatirlari || `<tr><td colspan="4" class="small">Ayarlar'dan dal tanımlayın.</td></tr>`}</tbody></table>
       <p class="small" style="margin-top:14px;">
         1- Bu form taahhüt niteliğinde olmayıp, öğrenci verilmesi uygun görülen işletmeler okulumuzdaki kurul tarafından değerlendirilerek ayrıca sözleşme yapılacaktır.<br>
         2- Öğrencinin tüm sigorta ve devlet katkısı işlemleri okulumuz tarafından yürütülecektir.<br>
