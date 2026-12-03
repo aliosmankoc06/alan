@@ -1930,7 +1930,7 @@ function viewDalYerlestirmeOgrenciler() {
         <td>${escHtml(st.ad)}</td>
         <td class="no-print"><div class="row" style="margin:0;"><button class="btn" onclick="editDalYerlestirmeOgrenci('${st.id}')">Düzenle</button><button class="btn danger" onclick="deleteDalYerlestirmeOgrenci('${st.id}')">Sil</button></div></td>
       </tr>`).join("");
-    return `<div class="card"><div class="row no-print" style="justify-content:space-between;align-items:center;margin-top:0;"><h2 style="margin:0;">${escHtml(sinif)}</h2><button class="btn danger" onclick="deleteDalYerlestirmeSinifi('${jsq(sinif)}')">Bu Sınıfı Topluca Sil</button></div><h2 class="print-only" style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th class="no-print"></th></tr>${rows}</table></div>`;
+    return `<div class="card"><div class="row no-print" style="justify-content:space-between;align-items:center;margin-top:0;"><h2 style="margin:0;">${escHtml(sinif)}</h2><button class="btn danger" onclick="deleteDalYerlestirmeSinifi('${jsq(sinif)}')">Bu Sınıfı Topluca Sil</button></div><h2 class="print-only" style="margin-top:0;">${escHtml(sinif)}</h2><table><thead><tr><th>Okul No</th><th>Ad Soyad</th><th class="no-print"></th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("") : `<div class="card"><p class="small">Henüz öğrenci eklenmedi.</p></div>`;
 
   return `
@@ -1983,7 +1983,7 @@ function viewDalYerlestirmeNotOrtalamalari() {
         <td class="no-print"><input type="text" value="${escHtml(st.not)}" style="width:70px;text-align:center;" onchange="updateDalYerlestirmeAlan('${st.id}','not',this.value)"></td>
         <td class="print-only-cell">${escHtml(st.not || '—')}</td>
       </tr>`).join("");
-    return `<div class="card"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th>Not Ortalaması</th></tr>${rows}</table></div>`;
+    return `<div class="card"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><thead><tr><th>Okul No</th><th>Ad Soyad</th><th>Not Ortalaması</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("") : `<div class="card"><p class="small">Henüz öğrenci eklenmedi — önce Öğrenciler sekmesinden ekleyin.</p></div>`;
   return `
   <div class="card no-print">
@@ -2060,7 +2060,7 @@ function viewDalYerlestirmeTercihler() {
         <td>${escHtml(st.ad)}</td>
         <td>${dalYerlestirmeTercihHucresiHtml(st)}</td>
       </tr>`).join("");
-    return `<div class="card" style="overflow-x:auto;"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th>Tercihleri (öncelik sırasıyla)</th></tr>${rows}</table></div>`;
+    return `<div class="card" style="overflow-x:auto;"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><thead><tr><th>Okul No</th><th>Ad Soyad</th><th>Tercihleri (öncelik sırasıyla)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("") : `<div class="card"><p class="small">Henüz öğrenci eklenmedi — önce Öğrenciler sekmesinden ekleyin.</p></div>`;
   return `
   <div class="card no-print">
@@ -2125,7 +2125,7 @@ function viewDalYerlestirmeSonuc() {
         <td class="no-print"><select onchange="setDalYerlestirmeAtananDal('${st.id}', this.value)">${dalYerlestirmeDalOptions(st.atananDal)}</select>${st.yerlestirmeSirasi ? `<div class="small">${yerlestirmeSirasiPill(st.yerlestirmeSirasi)}</div>` : ""}</td>
         <td class="print-only-cell">${escHtml(st.atananDal || '—')}</td>
       </tr>`).join("");
-    return `<div class="card"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th>Atanan Dal</th></tr>${rows}</table></div>`;
+    return `<div class="card"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><thead><tr><th>Okul No</th><th>Ad Soyad</th><th>Atanan Dal</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("") : `<div class="card"><p class="small">Henüz öğrenci eklenmedi.</p></div>`;
 
   const k = S.kurumBilgileri;
