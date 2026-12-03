@@ -32,6 +32,54 @@ function ogretimYiliBaslangicPazartesi(ogretimYili) {
   pzt.setDate(eylul14.getDate() - (isoGun - 1));
   return pzt;
 }
+// Her haftanın Pazartesi tarihini, kendi "Tarih Aralığı" metninden (kullanıcının
+// gerçek, orijinal Excel'inden gelen, güvenilir kaynak) türetir; sadece
+// ayrıştırılamazsa öğretim yılı başlangıcından doğrusal (+7 gün × hafta no)
+// hesaba düşülür. normalizeState() sayfa her açıldığında bunu çağırır — AMA
+// TEK BAŞINA YETMEZ: views.js'teki updateTakvimYili (Akademik Takvim'de
+// "Öğretim Yılı" alanı değiştirildiğinde haftaları yeniden kuran fonksiyon)
+// de haftalariOlustur() ile 40 haftayı SIRF doğrusal (+7 gün) yeniden
+// ürettikten SONRA bunu tekrar çağırmalı — yoksa "Öğretim Yılı" alanına
+// dokunmak (aynı yılı yeniden yazmak dahil) Yarıyıl Tatili gibi GERÇEKTE 2
+// takvim haftası süren ama ızgarada TEK hafta no'suyla temsil edilen
+// haftalardan sonraki TÜM yılı yeniden 1 hafta GERİYE kaydırıp düzeltilen
+// hatayı (bkz. CLAUDE.md) sessizce geri getirir (gerçek testte doğrulandı:
+// updateTakvimYili eskiden SADECE tatilMi/tatilAdi'yi koruyup tarihAraligi'yi
+// doğrusal üretilenle eziyordu).
+function turetAkademikTakvimPazartesileri(s) {
+  if (!(s.akademikTakvim && s.akademikTakvim.ogretimYili && Array.isArray(s.akademikTakvim.haftalar))) return;
+  const ogretimYili = s.akademikTakvim.ogretimYili;
+  const baslangic = typeof ogretimYiliBaslangicPazartesi === "function" ? ogretimYiliBaslangicPazartesi(ogretimYili) : null;
+  const AY_ADLARI = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  const ilkGunuTarihAraligindanCikar = (tarihAraligi) => {
+    // "14-18 Eylül" (aynı ay, DD-DD Ay) ve "28 Eylül - 02 Ekim" (ay
+    // değişimi, DD Ay - DD Ay) biçimlerinin ikisini de karşılar — ilk
+    // denemede sadece ikincisi dikkate alınıp "DD-DD Ay"daki tire ayraçlı
+    // ilk sayı grubu atlanmıştı (\s+ bekleniyordu, "-" geliyordu, hiç
+    // eşleşmiyordu) — bu yüzden fonksiyon HİÇBİR hafta için çalışmıyor,
+    // sessizce eski doğrusal hesaba düşülüyordu (gerçek testte bulundu).
+    const m = /^(\d{1,2})(?:-\d{1,2})?\s+([A-Za-zÇĞİÖŞÜçğıöşü]+)/.exec(String(tarihAraligi || "").trim());
+    if (!m) return null;
+    const ayIndex = AY_ADLARI.indexOf(m[2]);
+    if (ayIndex < 0) return null;
+    const yillar = String(ogretimYili).split("-").map(y => parseInt(y, 10));
+    if (yillar.length !== 2 || !Number.isFinite(yillar[0]) || !Number.isFinite(yillar[1])) return null;
+    // Eylül(8)-Aralık(11) öğretim yılının İLK yılına, Ocak(0)-Ağustos(7) İKİNCİ yılına ait.
+    const yil = ayIndex >= 8 ? yillar[0] : yillar[1];
+    const d = new Date(yil, ayIndex, parseInt(m[1], 10));
+    return isNaN(d.getTime()) ? null : d;
+  };
+  s.akademikTakvim.haftalar.forEach(h => {
+    const turetilen = ilkGunuTarihAraligindanCikar(h.tarihAraligi);
+    if (turetilen && turetilen.getDay() === 1) {
+      h.pazartesi = formatTrTarih(turetilen);
+    } else if (!h.pazartesi && baslangic) {
+      const pzt = new Date(baslangic);
+      pzt.setDate(pzt.getDate() + (h.no - 1) * 7);
+      h.pazartesi = formatTrTarih(pzt);
+    }
+  });
+}
 
 const KOORD_COURSE_ID = "crs-koordinatorluk";
 const KOORD_BLOCK_LEN = 8;  // Madde 88: günde en fazla 8 saat ücretli koordinatörlük
@@ -512,58 +560,10 @@ function normalizeState(s) {
       p.kaynakSayfaAdi = (eslesen && eslesen.kaynakSayfaAdi) || "";
     }
   });
-  // Günlük Plan, her haftanın Pazartesi tarihine (+ seçilen Ders Günü'ne)
-  // göre kendi tarihini hesaplıyor. Yıllık Plan'ın kendi Excel'inden içe
-  // aktarılan haftalarda bu sütun hiç yoktu (sadece "Tarih Aralığı" metni
-  // vardı) — bu yüzden pazartesi HER ZAMAN "Tarih Aralığı" metninden
-  // (kullanıcının gerçek, orijinal Excel'inden gelen, güvenilir kaynak)
-  // türetilir; sadece ayrıştırılamazsa öğretim yılı başlangıcından doğrusal
-  // (+7 gün × hafta no) hesaba düşülür.
-  // (Düzeltilen gerçek hata: eskiden HER ZAMAN doğrusal hesaplanıyordu —
-  // bu, Yarıyıl Tatili'nin gerçekte "25-29 Ocak" VE "01-05 Şubat" olmak
-  // üzere 2 takvim haftası sürdüğü ama ızgarada (ve bu yüzden hafta
-  // no'larında) TEK hafta olarak temsil edildiği bir yılda yanlış sonuç
-  // veriyordu: hafta no 21'in Tarih Aralığı metni doğru şekilde "08-12
-  // Şubat" diyordu ama doğrusal hesap "01.02.2027"ye düşüyordu — 21.
-  // haftadan itibaren YILIN GERİ KALANININ TAMAMI 1 takvim haftası GERİDEN
-  // hesaplanıyordu. Bu, Devamsızlık'taki otomatik tatil/okul günü
-  // tespitini (bkz. views.js stajTakipOtomatikDurum) ve ileride tarihe
-  // dayalı başka bir hesaplamayı sessizce yanlış hafta sınırına
-  // oturtabilirdi — Tarih Aralığı metninin kendisi ekranda/PDF'te zaten
-  // doğru göründüğü için fark edilmemişti.)
-  if (s.akademikTakvim && s.akademikTakvim.ogretimYili && Array.isArray(s.akademikTakvim.haftalar)) {
-    const ogretimYili = s.akademikTakvim.ogretimYili;
-    const baslangic = typeof ogretimYiliBaslangicPazartesi === "function" ? ogretimYiliBaslangicPazartesi(ogretimYili) : null;
-    const AY_ADLARI = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-    const ilkGunuTarihAraligindanCikar = (tarihAraligi) => {
-      // "14-18 Eylül" (aynı ay, DD-DD Ay) ve "28 Eylül - 02 Ekim" (ay
-      // değişimi, DD Ay - DD Ay) biçimlerinin ikisini de karşılar — ilk
-      // denemede sadece ikincisi dikkate alınıp "DD-DD Ay"daki tire ayraçlı
-      // ilk sayı grubu atlanmıştı (\s+ bekleniyordu, "-" geliyordu, hiç
-      // eşleşmiyordu) — bu yüzden fonksiyon HİÇBİR hafta için çalışmıyor,
-      // sessizce eski doğrusal hesaba düşülüyordu (gerçek testte bulundu).
-      const m = /^(\d{1,2})(?:-\d{1,2})?\s+([A-Za-zÇĞİÖŞÜçğıöşü]+)/.exec(String(tarihAraligi || "").trim());
-      if (!m) return null;
-      const ayIndex = AY_ADLARI.indexOf(m[2]);
-      if (ayIndex < 0) return null;
-      const yillar = String(ogretimYili).split("-").map(y => parseInt(y, 10));
-      if (yillar.length !== 2 || !Number.isFinite(yillar[0]) || !Number.isFinite(yillar[1])) return null;
-      // Eylül(8)-Aralık(11) öğretim yılının İLK yılına, Ocak(0)-Ağustos(7) İKİNCİ yılına ait.
-      const yil = ayIndex >= 8 ? yillar[0] : yillar[1];
-      const d = new Date(yil, ayIndex, parseInt(m[1], 10));
-      return isNaN(d.getTime()) ? null : d;
-    };
-    s.akademikTakvim.haftalar.forEach(h => {
-      const turetilen = ilkGunuTarihAraligindanCikar(h.tarihAraligi);
-      if (turetilen && turetilen.getDay() === 1) {
-        h.pazartesi = formatTrTarih(turetilen);
-      } else if (!h.pazartesi && baslangic) {
-        const pzt = new Date(baslangic);
-        pzt.setDate(pzt.getDate() + (h.no - 1) * 7);
-        h.pazartesi = formatTrTarih(pzt);
-      }
-    });
-  }
+  // Her haftanın Pazartesi tarihini "Tarih Aralığı" metninden türetir (bkz.
+  // turetAkademikTakvimPazartesileri tanımındaki not — bilinen hata/düzeltme
+  // geçmişi ve CLAUDE.md'deki "Bilinen, düzeltilmiş bir hata" bölümü).
+  turetAkademikTakvimPazartesileri(s);
   // Mesleki Gelişim Atölyesi (AMP 9A) için gerçek Türkiye Yüzyılı Maarif
   // Modeli (2026) yıllık planı hazır — bu dersi bir kereliğine "Maarif
   // Model"e taşıyıp gerçek içerikle dolduruyoruz. Diğer tüm dersler ve

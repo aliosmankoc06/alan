@@ -9780,24 +9780,54 @@ function ensureAkademikTakvim() {
 }
 function updateTakvimYili(value) {
   const t = ensureAkademikTakvim();
+  const eskiOgretimYili = t.ogretimYili;
   t.ogretimYili = value.trim();
-  // Haftalık ders takvimi (hangi tarih aralığının hangi hafta numarasına
-  // denk geldiği) sadece öğretim yılından hesaplanabilen, değişmeyen bir
-  // bilgi — bu yüzden elle girilmiyor, yıl yazılır yazılmaz otomatik
-  // yeniden kuruluyor. Daha önce tatil olarak işaretlenmiş haftalar varsa
-  // (aynı hafta numarasında), o işaretler yeni tarihlere de taşınır —
-  // sadece tatil OLUP OLMADIĞI ve adı hâlâ elle girilen bilgiler, çünkü
-  // MEB o tarihleri her yıl ayrı duyuruyor.
+  // Haftalık ders takvimi (hangi hafta no'sunun hangi tarih aralığına denk
+  // geldiği) öğretim yılından SADECE ilk kurulumda (henüz hiç hafta yokken)
+  // doğrusal (+7 gün × hafta no) hesaplanabilir — elle girilmiyor, yıl
+  // yazılır yazılmaz otomatik kuruluyor. AMA bu "değişmeyen bir bilgi"
+  // DEĞİL: MEB'in bazı yıllarda Yarıyıl/Ara Tatil gibi bir tatili GERÇEKTE
+  // 2 takvim haftası sürdürüp ızgarada TEK hafta no'suyla göstermesi (bkz.
+  // CLAUDE.md "Bilinen, düzeltilmiş bir hata") yüzünden gerçek tarih
+  // aralıkları doğrusal diziden SAPABİLİR. Bu yüzden, zaten dolu (daha önce
+  // kurulmuş/Excel'den içe aktarılmış) haftalar varsa onların "Tarih
+  // Aralığı" metni DE (tatilMi/tatilAdi gibi) korunur — SADECE boş/yeni
+  // hafta no'ları için doğrusal değer kullanılır. (Düzeltilen gerçek hata:
+  // eskiden SADECE tatilMi/tatilAdi korunup Tarih Aralığı doğrusal
+  // üretilenle her zaman EZİLİYORDU — "Öğretim Yılı" alanına dokunmak
+  // [aynı yılı yeniden yazmak dahil] Yarıyıl Tatili'nden sonraki TÜM yılı
+  // sessizce 1 hafta geriye kaydırıp normalizeState'teki pazartesi
+  // düzeltmesini de anlamsız kılıyordu, çünkü kaynağı olan Tarih Aralığı
+  // metni artık yanlıştı. Gerçek testte doğrulandı.)
   const pzt0 = ogretimYiliBaslangicPazartesi(t.ogretimYili);
   if (pzt0) {
     const yeniHaftalar = haftalariOlustur(formatTrTarih(pzt0), 40);
     if (yeniHaftalar) {
-      const eskiTatiller = {};
-      (t.haftalar || []).forEach(h => { if (h.tatilMi) eskiTatiller[h.no] = { tatilMi: true, tatilAdi: h.tatilAdi || "" }; });
-      yeniHaftalar.forEach(h => { if (eskiTatiller[h.no]) Object.assign(h, eskiTatiller[h.no]); });
+      const eskiVeri = {};
+      (t.haftalar || []).forEach(h => {
+        eskiVeri[h.no] = { tatilMi: !!h.tatilMi, tatilAdi: h.tatilAdi || "", tarihAraligi: h.tarihAraligi || "" };
+      });
+      // Aynı öğretim yılı için yeniden hesaplanıyorsa (örn. kullanıcı
+      // metni elle düzeltip tekrar aynı yılı yazdıysa) eski gerçek Tarih
+      // Aralığı'nı koru; öğretim yılının kendisi DEĞİŞTİYSE (yeni bir
+      // yıla geçiliyorsa) eski yılın tarihleri yeni yıla ait değildir,
+      // doğrusal varsayılan baştan kurulur.
+      const yilDegismedi = eskiOgretimYili === t.ogretimYili;
+      yeniHaftalar.forEach(h => {
+        const eski = eskiVeri[h.no];
+        if (!eski) return;
+        h.tatilMi = eski.tatilMi;
+        h.tatilAdi = eski.tatilAdi;
+        if (yilDegismedi && eski.tarihAraligi) h.tarihAraligi = eski.tarihAraligi;
+      });
       t.haftalar = yeniHaftalar;
     }
   }
+  // Tarih Aralığı yukarıda (muhtemelen doğrusal diziden sapan, gerçek)
+  // değerine geri taşındıktan SONRA pazartesi'yi ondan yeniden türet —
+  // yoksa pazartesi az önce haftalariOlustur()'ün ürettiği (artık
+  // tarihAraligi ile uyuşmayan) doğrusal tarihte kalır.
+  turetAkademikTakvimPazartesileri(S);
   save();
   renderMain();
   renderYilWidget();
