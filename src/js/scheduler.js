@@ -588,19 +588,20 @@ function scheduleQualityScore() {
       // matematiksel olarak mümkün olduğu her durumda asgari hedef dolmadan
       // "en iyi" sonuç asla seçilmez.
       capPenalty += Math.max(0, t.hoursTarget - dersSaat) * 900;
-      // Asgari hedefin ALTINDA kalmak ağır cezalandırılıyordu ama hedefin
-      // ÇOK ÜZERİNE çıkmanın hiçbir maliyeti yoktu — bu da bazı derslerde
-      // paylaşılan öğretmen havuzu dar olduğunda (ör. iki ders de sadece
-      // aynı iki öğretmene açıksa) bir öğretmenin 33 saate çıkıp bir
-      // başkasının 28'de kalmasına, adalet kuralını (en fazla 2 saat fark)
-      // hiçbir şeyin durdurmamasına yol açıyordu (kullanıcı bulgusu). Küçük
-      // ama kalıcı bir fazlalık cezası (spreadPenalty'den ayrı, HER
-      // öğretmen için tek başına) her ek saati biraz pahalı hale getirip,
-      // uygun olduğunda (paylaşılan öğretmen varsa) fazladan saatlerin
-      // hâlâ hedefte veya hedefe yakın olan başka bir öğretmene kaymasını
-      // teşvik ediyor — unplaced cezasının (1000/saat) çok altında kalacak
-      // kadar hafif, hiçbir zaman bir saati BOŞTA bırakmayı tercih ettirmez.
-      capPenalty += Math.max(0, dersSaat - t.hoursTarget) * 20;
+      // (KALDIRILDI, 2026 Aralık — kullanıcı bulgusu: Seyit Ömer Şeker 25
+      // saatte kalırken diğerleri 30-31'e çıkıyordu.) Burada eskiden
+      // hedefin ÜZERİNE çıkan her saate HER öğretmenin KENDİ hoursTarget'ına
+      // göre ayrı, hafif bir ceza (20/saat) ekleniyordu. Bu, tüm "min"
+      // öğretmenlerin hoursTarget'ı birbirine eşitken zararsızdı, ama
+      // gerçek veride targetlar farklı olunca (ör. şeflik görevi olmayan
+      // bir öğretmenin hedefi diğerlerinden düşükse) tam ters etki
+      // yapıyordu: o öğretmen kendi (düşük) hedefini geçer geçmez cezalanıp
+      // dağıtım motoru onu diğerlerinden GERİDE bırakmayı tercih ediyordu —
+      // "sınırı yok, dağıtabildiğin kadar dağıt" kuralına aykırı. Aşağıdaki
+      // spreadPenalty zaten aynı amacı (bir öğretmenin tek başına aşırı
+      // yüklenmesini caydırmak) öğretmenler ARASI gerçek farka (kendi sabit
+      // hedefine değil) bakarak, çok daha güçlü (170/saat) karşılıyor —
+      // bu yüzden bireysel-hedef tabanlı ayrı ceza tamamen kaldırıldı.
     }
   });
   // Kullanıcı kuralı: "2 saat fark olabilir ama bu kadar çok fark

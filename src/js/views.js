@@ -4448,16 +4448,34 @@ function normKadroGrupSayisi(grade, ogrenciSayisi) {
   if (grade === 9) return ogrenciSayisi <= 20 ? 1 : Math.ceil((ogrenciSayisi - 20) / 10) + 1;
   return ogrenciSayisi <= 16 ? 1 : Math.ceil((ogrenciSayisi - 16) / 8) + 1;
 }
+/* Sınıf mevcudu (öğrenci sayısı) tek bir yerde tutulur — S.normKadro.
+   ogrenciSayilari[classId] — hem Norm Kadro ekranı hem Sınıflar ve Ders
+   Atama ekranı aynı sayıyı okur/yazar; kullanıcı isteği (2026 Aralık):
+   "zaten o ders atamaya göre biz norm kadrosunu ayarlıyoruz, düzenlemeyi
+   de ona göre yapsın" — yani ders atamadaki öğretmen sayısı da Norm
+   Kadro'nun resmi formülünden (normKadroGrupSayisi) otomatik türetilir,
+   elle girilmez. */
+function sinifOgrenciSayisi(classId) { return S.normKadro.ogrenciSayilari[classId]; }
+function otomatikOgretmenSayisi(cls) { return normKadroGrupSayisi(cls.grade, sinifOgrenciSayisi(cls.id)); }
+function uygulaOtomatikOgretmenSayisi(classId) {
+  const cls = classById(classId);
+  if (!cls || cls.id === "cl-idari" || cls.id.startsWith("isletme-")) return;
+  const grup = otomatikOgretmenSayisi(cls);
+  if (grup === null) return;
+  cls.assignments.forEach(a => { if (!isAssignmentLocked(classId, a.id)) a.teacherCount = grup; });
+}
 function setNormKadroOgrenciSayisi(classId, value) {
   const n = parseInt(value);
   if (Number.isFinite(n) && n >= 0) S.normKadro.ogrenciSayilari[classId] = n;
   else delete S.normKadro.ogrenciSayilari[classId];
+  uygulaOtomatikOgretmenSayisi(classId);
   save(); renderMain();
 }
 function normKadroOgrenciSayisiniListedenDoldur(classId, sinifAdi) {
   const n = ogrencilerForSinif(sinifAdi).length;
   if (!n) { alert(`"${sinifAdi}" için Öğrenci Listesi'nde henüz kayıt yok. Önce Öğrenci Listesi modülünden PDF yükleyin.`); return; }
   S.normKadro.ogrenciSayilari[classId] = n;
+  uygulaOtomatikOgretmenSayisi(classId);
   save(); renderMain();
 }
 function koordSatirOgrenciSayisiniListedenDoldur(id, sinifAdi) {
@@ -11065,8 +11083,7 @@ function viewSinif() {
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <span><strong>${course.name}</strong> <span class="small">— ${course.hours} saat/hafta · bloklar: ${(course.blocks || []).join("+")}</span></span>
             <div style="display:flex;align-items:center;gap:8px;">
-              <label class="small">Öğretmen sayısı:</label>
-              <input type="number" min="1" max="6" value="${a.teacherCount || 1}" style="width:60px" onchange="setAssignmentTeacherCount('${cls.id}','${a.id}',this.value)" ${locked ? 'disabled' : ''}>
+              <span class="pill info" title="Norm Kadro formülüne göre otomatik hesaplanır (Sınıf Mevcudu'na bağlı) — elle değiştirilmez">Öğretmen: ${a.teacherCount || 1} (otomatik)</span>
               <button class="btn danger" onclick="removeAssignment('${cls.id}','${a.id}')">Kaldır</button>
             </div>
           </div>
@@ -11116,11 +11133,19 @@ function viewSinif() {
       <div style="display:flex;gap:16px;margin-bottom:14px;align-items:center;flex-wrap:wrap;">
         <span class="pill info">Toplam: ${totalHours} sa</span>
         <span class="pill ${dagitilmis === totalHours && totalHours > 0 ? 'ok' : 'warn'}">Dağıtılmış: ${dagitilmis} sa</span>
-        ${isIdari ? '' : `
+        ${isIdari ? '' : (() => {
+          const ogrenciSayisi = sinifOgrenciSayisi(cls.id);
+          const grup = otomatikOgretmenSayisi(cls);
+          return `
         <label class="small" style="display:flex;align-items:center;gap:5px;">
-          Sınıf Grup Sayısı:
-          <input type="number" min="1" max="6" value="${cls.maxTeachersPerCourse || 1}" style="width:56px" onchange="applyClassTeacherRule('${cls.id}',this.value)" title="Bu sınıfın tüm derslerine kaç öğretmen birden girebileceği">
-        </label>`}
+          Sınıf Mevcudu:
+          <input type="number" min="0" value="${ogrenciSayisi !== undefined ? ogrenciSayisi : ''}" style="width:56px" onchange="setNormKadroOgrenciSayisi('${cls.id}',this.value)">
+          <button class="btn" style="padding:2px 6px;font-size:10px;" onclick="normKadroOgrenciSayisiniListedenDoldur('${cls.id}','${jsq(cls.name)}')" title="Öğrenci Listesi modülündeki güncel sayıyla doldur">↺</button>
+        </label>
+        <span class="pill ${grup === null ? 'warn' : 'info'}" title="Norm Kadro'daki resmi formülle aynı: bu sınıfın derslerine kaç öğretmen birden girecek, mevcuda göre otomatik hesaplanır">
+          ${grup === null ? 'Öğretmen sayısı: mevcut girilince otomatik hesaplanır' : `Öğretmen sayısı (otomatik): ${grup}`}
+        </span>`;
+        })()}
         <label class="small" style="display:flex;align-items:center;gap:5px;">
           <input type="checkbox" ${cls.excludeFromDistribution ? 'checked' : ''} onchange="toggleClassExclude('${cls.id}')">
           Bu sınıfı programa dahil etme (Programı Yenile bu sınıfa dokunmasın, olduğu gibi kalsın)
@@ -11170,26 +11195,6 @@ function setActiveClass(id) { activeClassId = id; renderMain(); }
 function toggleClassExclude(classId) {
   const cls = classById(classId);
   cls.excludeFromDistribution = !cls.excludeFromDistribution;
-  save(); renderMain();
-}
-function applyClassTeacherRule(classId, count) {
-  const cls = classById(classId);
-  const n = Math.max(1, parseInt(count) || 1);
-  cls.maxTeachersPerCourse = n;
-  const allTeacherIds = S.teachers.map(t => t.id);
-  cls.assignments.forEach(a => {
-    a.eligibleTeacherIds = allTeacherIds.slice();
-    a.teacherCount = n;
-  });
-  save(); renderMain();
-}
-function setAssignmentTeacherCount(classId, assignmentId, value) {
-  const cls = classById(classId);
-  const a = cls.assignments.find(x => x.id === assignmentId);
-  a.teacherCount = Math.max(1, parseInt(value) || 1);
-  if (!a.eligibleTeacherIds || a.eligibleTeacherIds.length === 0) {
-    a.eligibleTeacherIds = S.teachers.map(t => t.id);
-  }
   save(); renderMain();
 }
 function lockAssignment(classId, assignmentId) {
@@ -11292,9 +11297,9 @@ function saveClassEdit(id) {
 }
 function addAssignment(classId, courseId) {
   const cls = classById(classId);
-  const n = cls.maxTeachersPerCourse || 1;
   const allTeacherIds = S.teachers.map(t => t.id);
-  cls.assignments.push({ id: uid("a"), courseId, eligibleTeacherIds: cls.id === "cl-idari" ? [] : allTeacherIds.slice(), teacherCount: cls.id === "cl-idari" ? 1 : n, roomIds: [] });
+  const n = cls.id === "cl-idari" ? 1 : (otomatikOgretmenSayisi(cls) || 1);
+  cls.assignments.push({ id: uid("a"), courseId, eligibleTeacherIds: cls.id === "cl-idari" ? [] : allTeacherIds.slice(), teacherCount: n, roomIds: [] });
   save(); renderMain();
 }
 function removeAssignment(classId, assignmentId) {
