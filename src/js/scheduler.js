@@ -941,27 +941,46 @@ function koordManualConflicts(teacherId, classId, day, hourStart, hourCount) {
   }
   return problems;
 }
+// Kullanıcı isteği: işletme henüz netleşmemişken (ör. yıl başında, okullar
+// açılmadan) Koordinatörlük yine de eklenebilsin — "işletme seçin" zorunlu
+// olmasın, sadece "Koordinatörlük" yazsın, işletme belli olunca aynı
+// hücreden düzenlenir. isletmeId boş/undefined gelirse her çağrı için
+// AYRI (uid'li) bir geçici sahte-sınıf ("isletme-belirsiz-...") açılıyor —
+// sabit/paylaşılan tek bir id kullansaydık, aynı gün/saatte işletmesi
+// henüz belli olmayan başka bir öğretmenin eklemesi "o saat dolu" diye
+// yanlışlıkla engellenirdi (ki ikisinin gerçek işletmesi hiç alakasız
+// olabilir). cell.isletme boş kalınca mevcut render kuralı zaten
+// "İşletme belirlenmedi" gösteriyor (bkz. renderEditableTeacherGrid).
 function addManualKoordCell(teacherId, isletmeId, day, hourStart, hourCount) {
-  const isl = isletmeById(isletmeId);
-  if (!isl) return { ok: false, error: "İşletme bulunamadı." };
+  let classId, isletmeAdi, siniflarAdi;
+  if (isletmeId) {
+    const isl = isletmeById(isletmeId);
+    if (!isl) return { ok: false, error: "İşletme bulunamadı." };
+    classId = "isletme-" + isl.id;
+    isletmeAdi = isl.name;
+    siniflarAdi = isl.name;
+  } else {
+    classId = uid("isletme-belirsiz-");
+    isletmeAdi = "";
+    siniflarAdi = "İşletme Belirlenmedi";
+  }
   const hours = Math.max(1, Math.min(hourCount, S.hoursPerDay - hourStart));
-  const conflicts = koordManualConflicts(teacherId, "isletme-" + isl.id, day, hourStart, hours);
+  const conflicts = koordManualConflicts(teacherId, classId, day, hourStart, hours);
   if (conflicts.length > 0) {
     const t = teacherById(teacherId);
     return { ok: false, error: `${t ? t.name : '?'} · ${DAYS[day]} · ${conflicts[0] + 1}. saat müsait değil.` };
   }
-  const classId = "isletme-" + isl.id;
   if (!classById(classId)) {
-    S.classes.push({ id: classId, name: isl.name, grade: 0, dal: "KOORD", excludeFromDistribution: true, maxTeachersPerCourse: 1, assignments: [] });
+    S.classes.push({ id: classId, name: siniflarAdi, grade: 0, dal: "KOORD", excludeFromDistribution: true, maxTeachersPerCourse: 1, assignments: [] });
   }
   const assignmentId = uid("koord");
   for (let h = hourStart; h < hourStart + hours; h++) {
     S.schedule[scheduleKey(classId, day, h)] = {
       day, hour: h, classId, assignmentId, courseId: KOORD_COURSE_ID,
-      teacherIds: [teacherId], roomIds: [], locked: true, isletme: isl.name, paid: true
+      teacherIds: [teacherId], roomIds: [], locked: true, isletme: isletmeAdi, paid: true
     };
   }
-  return { ok: true };
+  return { ok: true, isletmeBelirsiz: !isletmeId };
 }
 function teacherCoordHours(teacherId) {
   return Object.values(S.schedule).filter(c => c.courseId === KOORD_COURSE_ID && c.paid && c.teacherIds.includes(teacherId)).length;

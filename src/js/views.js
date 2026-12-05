@@ -4826,14 +4826,21 @@ async function indirNormKadroExcel(dosyaAdi) {
   if (path) alert("Excel olarak kaydedildi:\n" + path);
 }
 
-/* Kullanıcı isteği: "ben program ikiyi oluşturdum, hangi programı imzaya
-   çıkacağımı oradan seçeyim, sistem otomatik çeksin" — "Kayıtlı
-   Programlarım" (Farklı Kaydet ile alınan isimli tam-kopya sürümler,
-   bkz. farkliKaydetSurum) arasından hangisinin Ders Dağılım Çizelgesi'ne
-   kaynak olacağını seçebilsin diye. null = şu anki (canlı) çalışma alanı. */
-let dersDagitimKaynakSurumId = null;
+/* Kullanıcı isteği (ve DÜZELTME — ilk denemede yanlış kaynağı bağlamıştım):
+   "ben program ikiyi oluşturdum, hangi programı imzaya çıkacağımı oradan
+   seçeyim" — bu, "Kayıtlı Programlarım" (Farklı Kaydet/loadVersions, tam
+   sistem kopyası) DEĞİL, Ders Programı ekranındaki "Programlar" seçicisi
+   (S.schedulePrograms — "Program 1", "Program 2"... "+ Yeni Program Ekle",
+   bkz. yeniProgramEkle/programaGec, views.js). O ekranda öğretmen/sınıf/
+   ders havuzu/koordinatörlük hep ORTAK kalır, sadece S.schedule program
+   başına ayrı saklanır — yani Ders Dağılım Çizelgesi için de SADECE
+   S.schedule'ı geçici olarak seçilen programın schedule'ıyla değiştirmek
+   yeterli (tüm S'i değiştirmeye, normalizeState'e gerek yok). null = o an
+   AKTİF olan program (S.activeScheduleProgramId) — yani çalışma alanını
+   hiç değiştirmeden mevcut hal. */
+let dersDagitimKaynakProgramId = null;
 function setDersDagitimKaynak(id) {
-  dersDagitimKaynakSurumId = id || null;
+  dersDagitimKaynakProgramId = id || null;
   renderMain();
 }
 /* ---- Ders Dağılım Çizelgesi (öğretmenlerin ders programı tek sayfada,
@@ -4856,32 +4863,37 @@ function setDersDagitimKaynak(id) {
    çünkü sütun sayısı öğretmen sayısına göre DEĞİŞKEN ve çok daha sıkışık
    bir punto/dolgu gerektiriyor. */
 function viewDersDagitimCizelgesi() {
-  const versions = loadVersions();
-  const seciliSurum = dersDagitimKaynakSurumId ? versions.find(v => v.id === dersDagitimKaynakSurumId) : null;
-  if (dersDagitimKaynakSurumId && !seciliSurum) dersDagitimKaynakSurumId = null; // silinmiş sürüm — canlıya düş
+  const programlar = S.schedulePrograms || [];
+  const seciliProgram = dersDagitimKaynakProgramId ? programlar.find(p => p.id === dersDagitimKaynakProgramId) : null;
+  if (dersDagitimKaynakProgramId && !seciliProgram) dersDagitimKaynakProgramId = null; // silinmiş program — aktife düş
 
   const kaynakSeciciHtml = `<div class="no-print" style="margin:10px 0;">
     <label class="small" style="display:block;margin-bottom:4px;">Hangi programdan oluşturulsun?</label>
     <select onchange="setDersDagitimKaynak(this.value)" style="max-width:420px;">
-      <option value="" ${!seciliSurum ? "selected" : ""}>Şu Anki (Canlı) Program</option>
-      ${versions.slice().reverse().map(v => `<option value="${v.id}" ${seciliSurum && seciliSurum.id === v.id ? "selected" : ""}>${escHtml(v.name)}</option>`).join("")}
+      ${programlar.map(p => {
+        const aktifMi = p.id === S.activeScheduleProgramId;
+        const seciliMi = seciliProgram ? seciliProgram.id === p.id : aktifMi;
+        return `<option value="${p.id}" ${seciliMi ? "selected" : ""}>${escHtml(p.name)}${aktifMi ? " (Aktif)" : ""}</option>`;
+      }).join("")}
     </select>
-    ${seciliSurum ? `<p class="small" style="margin-top:4px;">"${escHtml(seciliSurum.name)}" adlı kayıtlı programdan gösteriliyor — çalışma alanınız değişmedi, hiçbir şey açılmadı/üzerine yazılmadı.</p>` : ""}
+    ${seciliProgram && seciliProgram.id !== S.activeScheduleProgramId ? `<p class="small" style="margin-top:4px;">"${escHtml(seciliProgram.name)}" adlı programdan gösteriliyor — çalışma alanınız değişmedi, o programa geçilmedi.</p>` : ""}
   </div>`;
 
-  // Seçili bir kayıtlı sürüm varsa, belge S'in GERÇEK canlı halini DEĞİL,
-  // o sürümün dondurulmuş verisini kullanarak üretilsin diye S GEÇİCİ
-  // OLARAK değiştiriliyor (openSavedProgram'daki gibi normalizeState +
-  // derin kopya) — ama openSavedProgram'ın aksine save() hiç çağrılmıyor
-  // ve fonksiyon bitmeden (senkron, hiçbir await yok) finally bloğunda
-  // GERÇEK S'e geri dönülüyor; kullanıcının canlı çalışma alanı hiç
-  // etkilenmiyor, sadece bu belgenin HTML'i o sürümün verisiyle kuruluyor.
-  const gercekS = S;
-  if (seciliSurum) S = normalizeState(JSON.parse(JSON.stringify(seciliSurum.data)));
+  // Ders Programı ekranındaki "Programlar" seçicisiyle (S.schedulePrograms)
+  // aynı veriyi kullanıyoruz. Öğretmen/sınıf/ders havuzu/koordinatörlük her
+  // programda ORTAK olduğu için (sadece S.schedule program başına ayrı),
+  // başka bir program seçildiğinde S'in TAMAMINI değil SADECE S.schedule'ı
+  // geçici olarak o programın kayıtlı schedule'ıyla değiştirmek yeterli —
+  // save() hiç çağrılmıyor, fonksiyon bitmeden (senkron, await yok) finally
+  // bloğunda GERÇEK S.schedule'a geri dönülüyor; aktif program hiç değişmiyor.
+  const gercekSchedule = S.schedule;
+  if (seciliProgram && seciliProgram.id !== S.activeScheduleProgramId) {
+    S.schedule = JSON.parse(JSON.stringify(seciliProgram.schedule || {}));
+  }
   try {
     return gercekDersDagitimCizelgesiHtml(kaynakSeciciHtml);
   } finally {
-    S = gercekS;
+    S.schedule = gercekSchedule;
   }
 }
 function gercekDersDagitimCizelgesiHtml(kaynakSeciciHtml) {
@@ -12466,11 +12478,24 @@ function openTeacherCellModal(teacherId, day, hour) {
   const root = document.getElementById("modal-root");
 
   if (cell && cell.courseId === KOORD_COURSE_ID) {
+    // İşletme henüz belirlenmemiş bir koordinatörlük bloğu varsa, işletme
+    // belli olduğunda burada ELLE EKLENİP ÇIKARILMADAN doğrudan bu hücreden
+    // atanabilsin diye bir seçici gösteriliyor (kullanıcı isteği).
+    const isletmeDuzenleHtml = S.isletmeler.length ? `
+          <div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px;">
+            <label>${cell.isletme ? "İşletmeyi değiştir" : "İşletmeyi belirle"}</label>
+            <select id="tgrid-isletme-duzenle" style="width:100%">
+              <option value="">İşletme seçin</option>
+              ${S.isletmeler.map(isl => `<option value="${isl.id}">${escHtml(isl.name)}</option>`).join("")}
+            </select>
+            <div class="row"><button class="btn primary" onclick="teacherGridSetKoordIsletme('${cell.classId}','${cell.assignmentId}')">Kaydet</button></div>
+          </div>` : ``;
     root.innerHTML = `
       <div class="modal-bg" onclick="if(event.target===this) closeModal()">
         <div class="modal">
           <h3>${t.name} · ${DAYS[day]} · ${hour + 1}. saat</h3>
           <p class="small"><b>Koordinatörlük</b> — ${escHtml(cell.isletme || 'işletme belirlenmedi')}</p>
+          ${isletmeDuzenleHtml}
           <div class="row"><button class="btn danger" onclick="teacherGridRemoveCell('${cell.classId}',${day},${hour},'${cell.assignmentId}')">Kaldır</button></div>
           <div class="row"><button class="btn" onclick="closeModal()">Kapat</button></div>
         </div>
@@ -12527,18 +12552,17 @@ function openTeacherCellModal(teacherId, day, hour) {
         <select id="tgrid-assignment" style="width:100%" onchange="renderTeacherGridPicker('${teacherId}',${day},${hour})">${options || '<option value="">Bu öğretmen için açık ders yok</option>'}</select>
         <div id="tgrid-teacher-picker"></div>
         <div class="row"><button class="btn primary" onclick="teacherGridAddCell('${teacherId}',${day},${hour})">Ekle</button></div>
-        ${S.isletmeler.length ? `
         <div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px;">
           <label>Buraya koordinatörlük (işletme ziyareti) ekle</label>
           <select id="tgrid-isletme" style="width:100%">
-            <option value="">İşletme seçin</option>
+            <option value="">İşletme seçin (henüz belli değilse boş bırakın)</option>
             ${isletmeOptions}
           </select>
           <label class="small" style="display:flex;align-items:center;gap:4px;margin-top:6px;">Kaç saat:
             <input type="number" id="tgrid-koord-saat" min="1" max="${maxKoordSaat}" value="${Math.min(KOORD_BLOCK_LEN, maxKoordSaat)}" style="width:60px">
           </label>
           <div class="row"><button class="btn primary" onclick="teacherGridAddKoordCell('${teacherId}',${day},${hour})">Koordinatörlük Ekle</button></div>
-        </div>` : ``}
+        </div>
         <div class="row"><button class="btn danger" onclick="teacherBlockSlot('${teacherId}',${day},${hour})">Bu saati boşta kilitle</button></div>
         <div class="row"><button class="btn" onclick="closeModal()">Kapat</button></div>
       </div>
@@ -12548,11 +12572,42 @@ function openTeacherCellModal(teacherId, day, hour) {
 function teacherGridAddKoordCell(teacherId, day, hour) {
   const sel = document.getElementById("tgrid-isletme");
   const saatInput = document.getElementById("tgrid-koord-saat");
-  if (!sel || !sel.value) { alert("Bir işletme seçin."); return; }
   let saat = parseInt(saatInput ? saatInput.value : "", 10);
   if (!Number.isFinite(saat) || saat < 1) saat = 1;
-  const result = addManualKoordCell(teacherId, sel.value, day, hour, saat);
+  // Kullanıcı isteği: işletme yıl başında henüz netleşmemişken de
+  // Koordinatörlük eklenebilsin — işletme seçimi ZORUNLU değil, sadece
+  // "Koordinatörlük" olarak eklenir, işletme belli olunca aynı hücreden
+  // düzenlenir. Seçilmediyse engellemiyoruz, sadece bilgilendiriyoruz.
+  const isletmeId = sel ? sel.value : "";
+  const result = addManualKoordCell(teacherId, isletmeId, day, hour, saat);
   if (!result.ok) { alert(result.error); return; }
+  save(); closeModal(); renderMain();
+  if (result.isletmeBelirsiz) alert("Koordinatörlük eklendi — işletme seçilmedi, sadece \"Koordinatörlük\" olarak görünecek. İşletme belli olunca bu hücreyi tekrar açıp düzenleyebilirsiniz.");
+}
+// İşletmesiz eklenmiş (ya da işletmesi değişen) bir koordinatörlük bloğunu
+// gerçek bir işletmeye taşır — blok birden çok saat (KOORD_BLOCK_LEN)
+// kapsayabildiği için AYNI classId+assignmentId'ye sahip TÜM hücreler
+// (sadece tıklanan tek saat değil) birlikte taşınır.
+function teacherGridSetKoordIsletme(classId, assignmentId) {
+  const sel = document.getElementById("tgrid-isletme-duzenle");
+  if (!sel || !sel.value) { alert("Bir işletme seçin."); return; }
+  const isl = isletmeById(sel.value);
+  if (!isl) { alert("İşletme bulunamadı."); return; }
+  const eskiHucreler = Object.entries(S.schedule).filter(([, c]) => c.classId === classId && c.assignmentId === assignmentId);
+  if (eskiHucreler.length === 0) { alert("Hücre bulunamadı."); return; }
+  const yeniClassId = "isletme-" + isl.id;
+  if (yeniClassId !== classId) {
+    for (const [, c] of eskiHucreler) {
+      if (!isClassFree(yeniClassId, c.day, c.hour)) { alert(`${DAYS[c.day]} · ${c.hour + 1}. saat "${isl.name}" işletmesinde zaten dolu.`); return; }
+    }
+  }
+  if (!classById(yeniClassId)) {
+    S.classes.push({ id: yeniClassId, name: isl.name, grade: 0, dal: "KOORD", excludeFromDistribution: true, maxTeachersPerCourse: 1, assignments: [] });
+  }
+  eskiHucreler.forEach(([k, c]) => {
+    delete S.schedule[k];
+    S.schedule[scheduleKey(yeniClassId, c.day, c.hour)] = Object.assign({}, c, { classId: yeniClassId, isletme: isl.name });
+  });
   save(); closeModal(); renderMain();
 }
 
