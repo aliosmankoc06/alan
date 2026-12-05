@@ -4537,7 +4537,21 @@ function genisletYetersizHavuz(classId) {
     if (!course || course.name === "Rehberlik") return;
     const gerekli = a.teacherCount || 1;
     const havuz = (a.eligibleTeacherIds || []).length;
-    if (havuz < gerekli && havuz < allTeacherIds.length) {
+    if (havuz >= allTeacherIds.length) return;
+    if (havuz < gerekli) { a.eligibleTeacherIds = allTeacherIds.slice(); degisti = true; return; }
+    // Kullanıcı bulgusu (2026 Aralık): havuz SAYI olarak yeterli görünse bile
+    // (ör. 3 öğretmen gerekiyor, havuzda tam 3 kişi var) o 3 kişi HİÇBİR ZAMAN
+    // aynı anda müsait olmayabilir (ör. biri haftanın 2 gününü kendi takviminde
+    // kapalı işaretlemiş, kalan günler de başka derslerle dolu) — bu durumda
+    // dağıtım motoru elinden geleni yapıp eksik bir takımla (ör. 3 yerine 2
+    // öğretmenle) yerleştiriyor. Sadece sayıya bakmak bunu yakalayamaz; GERÇEKTEN
+    // yerleşmiş (farklı) öğretmen sayısına bakılır — eksikse ve kilitli
+    // değilse havuz herkese açılır ki bir sonraki dağıtımda dar üçlünün dışından
+    // da aday bulunabilsin (kullanıcı isteği: "önemli olan dersi dağıtmak").
+    if (isAssignmentLocked(classId, a.id)) return;
+    const yerlesenIds = new Set();
+    Object.values(S.schedule).forEach(c => { if (c.classId === classId && c.assignmentId === a.id) (c.teacherIds || []).forEach(id => yerlesenIds.add(id)); });
+    if (yerlesenIds.size > 0 && yerlesenIds.size < gerekli) {
       a.eligibleTeacherIds = allTeacherIds.slice();
       degisti = true;
     }
