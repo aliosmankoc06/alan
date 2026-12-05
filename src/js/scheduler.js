@@ -162,7 +162,13 @@ function combinations(arr, k) {
   helper(0, []);
   return result;
 }
-function sumLoad(combo) { return combo.reduce((s, id) => s + teacherLoad(id), 0); }
+// teacherLoad (ham toplam) DEĞİL teacherDersLoad (fiili ders — Koordinatörlük
+// VE idari/şeflik hariç) kullanılıyor: aksi halde ör. 10 saat Planlama Bakım
+// Onarım görevi olan bir öğretmen bu ek görevi yüzünden "zaten dolu"
+// görünüp, takım seçiminde SÜREKLİ yeni ders ataması için es geçiliyordu —
+// kullanıcı isteği: idari görev gerçek ders dağıtımını/adaletini
+// ETKİLEMEMELİ, sadece üstüne eklenen ayrı bir yük olmalı.
+function sumLoad(combo) { return combo.reduce((s, id) => s + teacherDersLoad(id), 0); }
 // "min" modundaki bir öğretmenin hedefine ne kadar UZAK olduğu (0 = hedefe
 // zaten ulaşmış/aşmış ya da hedefi yok). findBestTeamForAssignment'taki
 // takım seçimi eskiden SADECE en düşük toplam yükü (sumLoad) tercih
@@ -251,8 +257,29 @@ function teacherMaxHours(teacherId) {
   if (exactCap !== null && elleCap !== null) return Math.min(exactCap, elleCap);
   return exactCap !== null ? exactCap : elleCap;
 }
+// "cl-idari" sınıfına atanan dersler (ör. "Planlama Bakım Onarım" — Alan
+// Şefi/Atölye Şefi ek görev ücreti) gerçek bir sınıfa ders anlatmak değil,
+// idari/şeflik görevi — kullanıcı isteği: bunlar HİÇBİR ZAMAN "fiili ders
+// saati" sayılmaz (asgari haftalık ders yükü hesabına dahil edilmez),
+// Genel Toplam'a ayrı bir sütun olarak üstüne eklenmeye devam eder.
+function teacherIdariSaat(teacherId) {
+  return Object.values(S.schedule).filter(c => c.teacherIds.includes(teacherId) && c.classId === "cl-idari").length;
+}
+// "Ders Saati"/"fiili ders" artık ne Koordinatörlük'ü NE DE idari/şeflik
+// (Planlama Bakım Onarım) saatini kapsar — sadece gerçek sınıflara
+// anlatılan derslerin saatidir. Asgari/tam ders saati hedefi (hoursTarget)
+// yönetmelikteki "en az X saat FİİLEN derse girme" zorunluluğu olduğu
+// için (ek görev ücreti alınan koordinatörlük/idari görevler bu sayıma
+// girmez), zamanlama motoru hedefe ulaşmayı değerlendirirken SADECE bu
+// sayıya bakmalı — önceden idari saatler de "ders" sayıldığı için
+// (teacherLoad - teacherCoordHours), bir öğretmen 10 saat idari görev
+// alınca motor "zaten 10 saate ulaştı" sanıp gerçek ders atamasını
+// erken durduruyordu (kullanıcı bulgusu: 10 saat Planlama Bakım Onarım +
+// sadece 19 saat gerçek ders = 29 toplam, hedef 20 olduğu halde "Uygun"
+// gösteriliyordu — oysa fiilen sadece 19 saat derse giriyordu, 20'nin
+// altında).
 function teacherDersLoad(teacherId) {
-  return teacherLoad(teacherId) - teacherCoordHours(teacherId);
+  return teacherLoad(teacherId) - teacherCoordHours(teacherId) - teacherIdariSaat(teacherId);
 }
 
 function teacherGapCount(teacherId) {
@@ -356,18 +383,30 @@ function scheduleQualityScore() {
     });
   });
   const poolTeachers = S.teachers.filter(t => t.coordEligible !== false);
-  const poolHours = poolTeachers.map(t => teacherTotalHours(t.id));
-  const maxH = poolHours.length ? Math.max(...poolHours) : 0;
-  const minH = poolHours.length ? Math.min(...poolHours) : 0;
+  // "Ders saati adaleti" (kullanıcı kuralı: öğretmenler arası fark en fazla
+  // 2 saat olmalı, biri 35 diğeri 28 gibi büyük farklar OLMAZ) SADECE esnek
+  // (sabit "tam X saat" hedefi OLMAYAN) öğretmenler arasında ölçülür — bir
+  // öğretmen "bana tam N saat ver" deyip hoursMode="exact" ile sabitlemişse
+  // (ör. kısmi zamanlı/vekil bir öğretmenin 6 saati), bu kendi isteğiyle
+  // belirlenmiş bir sayı ve diğerleriyle eşit olması beklenmez — onu eşitlik
+  // havuzuna dahil etmek spread'i yapay olarak devasa gösterip (ör. 35-6=29)
+  // asıl sorunu (esnek öğretmenler arasındaki 35 vs 28 farkını) etkisiz bir
+  // sinyale dönüştürüyordu. Fiili ders saati (teacherDersLoad) kullanılıyor
+  // ki idari/şeflik görevi olan biri bu yüzden "zaten yeterince yüklü"
+  // sayılıp adalet karşılaştırmasından haksız yere avantajlı çıkmasın.
+  const fairnessPool = S.teachers.filter(t => t.hoursMode !== "exact");
+  const fairnessHours = fairnessPool.map(t => teacherDersLoad(t.id));
+  const maxH = fairnessHours.length ? Math.max(...fairnessHours) : 0;
+  const minH = fairnessHours.length ? Math.min(...fairnessHours) : 0;
   const spread = maxH - minH;
-  const under20 = poolTeachers.map(t => teacherTotalHours(t.id) - teacherCoordHours(t.id)).filter(h => h < 20).length;
+  const under20 = poolTeachers.map(t => teacherDersLoad(t.id)).filter(h => h < 20).length;
   const koordHoursArr = poolTeachers.map(t => teacherCoordHours(t.id));
   const koordMax = koordHoursArr.length ? Math.max(...koordHoursArr) : 0;
   const koordMin = koordHoursArr.length ? Math.min(...koordHoursArr) : 0;
   const koordSpread = koordMax - koordMin;
   let capPenalty = 0;
   S.teachers.forEach(t => {
-    const dersSaat = teacherTotalHours(t.id) - teacherCoordHours(t.id); // hedef sadece ders saatini kapsar, koordinatörlük ayrıca üstüne eklenir
+    const dersSaat = teacherDersLoad(t.id); // hedef SADECE fiili ders saatini kapsar — koordinatörlük VE idari/şeflik (Planlama Bakım Onarım) ayrıca üstüne eklenir, hedefe sayılmaz
     if (t.hoursMode === "exact" && typeof t.hoursTarget === "number") {
       capPenalty += Math.abs(dersSaat - t.hoursTarget) * 800;
     } else if (t.hoursMode === "min" && typeof t.hoursTarget === "number") {
@@ -381,7 +420,12 @@ function scheduleQualityScore() {
       capPenalty += Math.max(0, t.hoursTarget - dersSaat) * 900;
     }
   });
-  const spreadPenalty = spread <= 3 ? spread : (spread - 3) * 120 + 3;
+  // Kullanıcı kuralı: "2 saat fark olabilir ama bu kadar çok fark
+  // olmaması lazım" — serbest eşik 3'ten 2'ye indirildi, eşiği aşan her
+  // saat de (120→170/saat) daha ağır cezalandırılıyor; asgari hedef
+  // cezası (900/saat) kadar ağır değil ama gap/geç başlama gibi diğer
+  // tüm kalite tercihlerini ezecek kadar güçlü.
+  const spreadPenalty = spread <= 2 ? spread : (spread - 2) * 170 + 2;
   // Kullanıcının gerçek programında koordinatörlük saatleri öğretmenler
   // arasında eşit değil (14-21 saat arası doğal bir fark var) — önemli olan
   // MÜMKÜN OLDUĞUNCA ÇOK koordinatörlüğün yerleşmesi, birebir eşitlik değil.

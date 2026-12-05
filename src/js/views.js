@@ -11711,11 +11711,16 @@ function viewProgramlar() {
   if (activeProgramlarOgretmenId !== "__ALL__" && !S.teachers.some(t => t.id === activeProgramlarOgretmenId)) activeProgramlarOgretmenId = "__ALL__";
   const hoursSummary = S.teachers.map(t => {
     const h = teacherTotalHours(t.id);
+    // Uygun/Hedefte-değil rengi SADECE fiili ders saatine (teacherDersLoad —
+    // Koordinatörlük ve idari/şeflik hariç) bakarak belirleniyor, pill'de
+    // yine de genel toplam saat gösteriliyor — bkz. aşağıdaki teacherRows
+    // tablosundaki aynı düzeltmenin gerekçesi.
+    const dersH = teacherDersLoad(t.id);
     const mode = t.hoursMode || "min";
     const target = t.hoursTarget;
     let ok;
-    if (mode === "exact") ok = (h === target);
-    else ok = (typeof target !== "number") || (h >= target);
+    if (mode === "exact") ok = (dersH === target);
+    else ok = (typeof target !== "number") || (dersH >= target);
     return `<span class="pill ${ok ? 'ok' : 'warn'}" style="margin-right:6px;">${t.name}: ${h} sa</span>`;
   }).join("");
   const secilenOgretmen = teacherById(activeProgramlarOgretmenId);
@@ -11726,17 +11731,31 @@ function viewProgramlar() {
   const teacherRows = S.teachers.map(t => {
     const hrs = teacherTotalHours(t.id);
     const koordH = teacherCoordHours(t.id);
-    const dersH = hrs - koordH;
+    const idariH = teacherIdariSaat(t.id);
+    // "Ders Saati" artık SADECE fiili (gerçek sınıfa anlatılan) ders —
+    // Koordinatörlük VE idari/şeflik (Planlama Bakım Onarım) hariç.
+    // Hedef/Durum da bu sayıya bakıyor: önceden "Genel Toplam" (hrs,
+    // idari dahil) kullanılıyordu, bu yüzden ör. 10 saat idari görevi
+    // olan bir öğretmen sadece 19 saat GERÇEKTEN derse girse bile
+    // toplamı (19+10=29) hedefi (20) geçtiği için "Uygun" görünüyordu —
+    // oysa yönetmelikteki asgari haftalık ders yükü sadece fiili dersi
+    // kapsar, idari görev ayrıca ücretlendirilir ama bu sayıma girmez
+    // (kullanıcı bulgusu).
+    const dersH = teacherDersLoad(t.id);
     const mode = t.hoursMode || "min";
     const target = t.hoursTarget;
     let ok;
-    if (mode === "exact") ok = (hrs === target);
-    else ok = (typeof target !== "number") || (hrs >= target);
+    if (mode === "exact") ok = (dersH === target);
+    else ok = (typeof target !== "number") || (dersH >= target);
     const modeLabel = mode === "exact" ? "tam " + target + " saat hedefi" : (typeof target === "number" ? "en az " + target + " saat" : "hedef yok");
-    return `<tr><td>${t.name}</td><td>${dersH}</td><td>${koordH}</td><td><b>${hrs}</b></td><td>${modeLabel}</td><td><span class="pill ${ok ? 'ok' : 'warn'}">${ok ? 'Uygun' : 'Hedefte değil'}</span></td></tr>`;
+    return `<tr><td>${t.name}</td><td>${dersH}</td><td>${koordH}</td><td>${idariH}</td><td><b>${hrs}</b></td><td>${modeLabel}</td><td><span class="pill ${ok ? 'ok' : 'warn'}">${ok ? 'Uygun' : 'Hedefte değil'}</span></td></tr>`;
   }).join("");
-  const allHours = S.teachers.map(t => teacherTotalHours(t.id));
-  const spreadNow = allHours.length ? Math.max(...allHours) - Math.min(...allHours) : 0;
+  // Öğretmenler arası "ders saati adaleti" gösterge amaçlı bu özette de
+  // SADECE esnek (sabit hedefi olmayan) öğretmenler ve SADECE fiili ders
+  // saati üzerinden hesaplanıyor — bkz. scheduler.js scheduleQualityScore
+  // içindeki aynı mantığın (ve gerekçesinin) ayrıntılı açıklaması.
+  const fairnessHoursNow = S.teachers.filter(t => t.hoursMode !== "exact").map(t => teacherDersLoad(t.id));
+  const spreadNow = fairnessHoursNow.length ? Math.max(...fairnessHoursNow) - Math.min(...fairnessHoursNow) : 0;
   return `
   <div class="card no-print">
     <h2>Programlar</h2>
@@ -11752,9 +11771,9 @@ function viewProgramlar() {
     </div>
   </div>
   <div class="card no-print">
-    <h2>Öğretmen Haftalık Saat Kontrolü (ders + koordinatörlük, adalet hedefi: en fazla 3 saat fark)</h2>
-    <p class="small">En yüksek ile en düşük genel toplam saat arasındaki fark şu an: <b>${spreadNow} saat</b> ${spreadNow <= 3 ? '(uygun)' : '(hedefin üzerinde — "Programı Yenile" ile yeniden dengelenebilir)'}</p>
-    <table><tr><th>Öğretmen</th><th>Ders Saati</th><th>Koordinatörlük Saati</th><th>Genel Toplam</th><th>Hedef</th><th>Durum</th></tr>${teacherRows}</table>
+    <h2>Öğretmen Haftalık Saat Kontrolü (fiili ders saati, adalet hedefi: en fazla 2 saat fark)</h2>
+    <p class="small">"Ders Saati" SADECE gerçek sınıflara anlatılan dersleri sayar — Koordinatörlük ve idari/şeflik (Planlama Bakım Onarım) görevleri ayrı sütunlarda gösterilip Genel Toplam'a eklenir ama Hedef/Durum'u ETKİLEMEZ: Alan/Atölye Şefliği gibi sabit ("tam X saat") bir görevi olan öğretmenler bu adalet karşılaştırmasına hiç dahil edilmez. Esnek (sabit hedefi olmayan) öğretmenler arasında en yüksek ile en düşük fiili ders saati arasındaki fark şu an: <b>${spreadNow} saat</b> ${spreadNow <= 2 ? '(uygun)' : '(hedefin üzerinde — "Programı Yenile" ile yeniden dengelenebilir)'}</p>
+    <table><tr><th>Öğretmen</th><th>Ders Saati (fiili)</th><th>Koordinatörlük Saati</th><th>İdari/Şeflik Saati</th><th>Genel Toplam</th><th>Hedef</th><th>Durum</th></tr>${teacherRows}</table>
   </div>
   <div class="card no-print">${belgeAracCubugu(dosyaAdi, true, "indirProgramlarScheduleExcel")}</div>
   <div class="print-area">${body}</div>`;
