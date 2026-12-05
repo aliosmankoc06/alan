@@ -128,13 +128,13 @@ function defaultState() {
     courses: [
       { id: "c9-1", code: "MGA", name: "Mesleki Gelişim Atölyesi", dal: "ORTAK9", grade: 9, hours: 2, blocks: [2] },
       { id: "c9-2", code: "TRS", name: "Teknik Resim", dal: "ORTAK9", grade: 9, hours: 2, blocks: [2] },
-      { id: "c9-3", code: "TIİ", name: "Temel İmalat İşlemleri", dal: "ORTAK9", grade: 9, hours: 8, blocks: [4, 4] },
-      { id: "c10mbo-1", code: "İYT", name: "İmalat Yöntemleri", dal: "MBO", grade: 10, hours: 6, blocks: [3, 3] },
+      { id: "c9-3", code: "TIİ", name: "Temel İmalat İşlemleri", dal: "ORTAK9", grade: 9, hours: 8, blocks: [8] },
+      { id: "c10mbo-1", code: "İYT", name: "İmalat Yöntemleri", dal: "MBO", grade: 10, hours: 6, blocks: [6] },
       { id: "c10mbo-2", code: "BOM", name: "Bakım Onarım Meslek Resmi", dal: "MBO", grade: 10, hours: 3, blocks: [3] },
       { id: "c10mbo-3", code: "ÖLÇ", name: "Ölçme ve Kontrol", dal: "MBO", grade: 10, hours: 2, blocks: [2] },
       { id: "c10mbo-4", code: "MLZ", name: "Malzeme Bilgisi", dal: "MBO", grade: 10, hours: 2, blocks: [2] },
-      { id: "c11mbo-1", code: "MBO", name: "Mekanik Bakım Onarım", dal: "MBO", grade: 11, hours: 6, blocks: [3, 3] },
-      { id: "c11mbo-2", code: "OKS", name: "Otomatik Kontrol Sistemleri", dal: "MBO", grade: 11, hours: 6, blocks: [3, 3] },
+      { id: "c11mbo-1", code: "MBO", name: "Mekanik Bakım Onarım", dal: "MBO", grade: 11, hours: 6, blocks: [6] },
+      { id: "c11mbo-2", code: "OKS", name: "Otomatik Kontrol Sistemleri", dal: "MBO", grade: 11, hours: 6, blocks: [6] },
       { id: "c11mbo-3", code: "MKZ", name: "Mekanizmalar", dal: "MBO", grade: 11, hours: 3, blocks: [3] },
       { id: "c11mbo-4", code: "TEL", name: "Temel Elektrik", dal: "MBO", grade: 11, hours: 2, blocks: [2] },
       { id: "sec-3", code: "SEÇ3", name: "Seçmeli Dersler (3 Saat)", dal: "SERT", grade: 12, hours: 3, blocks: [3] },
@@ -354,6 +354,26 @@ function normalizeState(s) {
     // bölünüp işletme kontenjanı eşleşmesini bozuyordu.
     if (st.dal === "BMİ") st.dal = "BMI";
   });
+  // Kullanıcı isteği (2026 Aralık): atölye/mesleki ana dersler GÜN İÇİNDE/
+  // ARASINDA bölünmesin — öğrenciler alanımıza geldiğinde ardı ardına vakit
+  // geçirsin, programı parçalanmasın. Bu 4 ders eskiden 2 eşit bloğa (ör.
+  // Temel İmalat İşlemleri 8 saat → [4,4]) bölünmüş tanımlanmıştı, bu da
+  // gerçek kayıtlı veride (ör. Ali Osman Koç'un haftalık programı) dersin
+  // 2 FARKLI güne (Perşembe + Cuma) dağılmasına yol açtığı doğrulandı.
+  // Artık TEK blok (course.hours ile aynı) olarak tanımlanıyor — yeni
+  // kurulumlarda defaultState() zaten böyle, burada var olan kayıtlı
+  // derslerde de aynı şekilde düzeltiliyor. Sadece toplam saat hâlâ
+  // tutuyorsa (kullanıcı hours'u elle değiştirmemişse) dokunuluyor —
+  // aksi halde olası bir özelleştirmeyi ezmemek için atlanıyor.
+  if (Array.isArray(s.courses)) {
+    const BOLUNMEYECEK_DERS_IDLERI = ["c9-3", "c10mbo-1", "c11mbo-1", "c11mbo-2"];
+    s.courses.forEach(c => {
+      if (BOLUNMEYECEK_DERS_IDLERI.includes(c.id) && Array.isArray(c.blocks) && c.blocks.length > 1 &&
+          c.blocks.reduce((sum, b) => sum + b, 0) === c.hours) {
+        c.blocks = [c.hours];
+      }
+    });
+  }
   if (!Array.isArray(s.stajdakiOgrenciler)) s.stajdakiOgrenciler = [];
   s.stajdakiOgrenciler.forEach(st => {
     // Aynı "BMİ" (noktalı İ) / "BMI" (düz I) karışıklığı bu serbest metin

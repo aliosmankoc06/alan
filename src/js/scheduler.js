@@ -433,7 +433,16 @@ function scheduleQualityScore() {
   const koordSpreadPenalty = koordSpread <= 8 ? koordSpread : (koordSpread - 8) * 100 + 8;
   const workingDays = totalTeacherWorkingDays();
   const workingDayExcess = totalTeacherWorkingDayExcess();
-  return { unplaced, spread, koordSpread, under20, capPenalty, gaps: totalGapCount(), workingDays, workingDayExcess, score: unplaced * 1000 + totalGapCount() * 300 + workingDayExcess * 320 + under20 * 40 + totalClassGapCount() * 15 + totalLateStartSum() * 3 + spreadPenalty + koordSpreadPenalty + capPenalty };
+  // Kullanıcı kuralı (2026 Aralık, "temel kural" olarak belirtildi): bir
+  // sınıf alanımıza (atölyeye) geldiğinde dersleri ARDI ARDINA olsun,
+  // günün içinde boş saatle bölünmesin — "program parçalanmasın, okul
+  // idaresi de diğer branş derslerini kalan günlere daha rahat yerleştirsin".
+  // totalClassGapCount() zaten tam bunu ölçüyordu (bir sınıfın BU alanın
+  // kendi derslerindeki boş saat sayısı) ama ağırlığı (15) gap/under20 gibi
+  // diğer tercihlerin yanında neredeyse etkisizdi. Artık öğretmen boşluğuna
+  // (300) yakın, ciddi bir ağırlıkla cezalandırılıyor.
+  const classGapPenalty = totalClassGapCount() * 220;
+  return { unplaced, spread, koordSpread, under20, capPenalty, gaps: totalGapCount(), workingDays, workingDayExcess, score: unplaced * 1000 + totalGapCount() * 300 + workingDayExcess * 320 + under20 * 40 + classGapPenalty + totalLateStartSum() * 3 + spreadPenalty + koordSpreadPenalty + capPenalty };
 }
 
 function taskDifficulty(t) {
