@@ -11887,7 +11887,11 @@ function viewDersDoluluk() {
       let durum, pillClass;
       if (yerlesen === 0) { durum = "Henüz yerleşmedi"; pillClass = "warn"; }
       else if (yerlesen < gerekli) { durum = `Eksik (${yerlesen}/${gerekli})`; pillClass = "warn"; }
-      else if (yerlesen > gerekli) { durum = `Fazla (${yerlesen}/${gerekli}) — "Programı Yenile" ile düzelir`; pillClass = "info"; }
+      else if (yerlesen > gerekli) {
+        const kilitli = isAssignmentLocked(cls.id, a.id);
+        durum = `Fazla (${yerlesen}/${gerekli})` + (kilitli ? ' — kilitli, önce kilidi kaldırıp yeniden dağıtmanız gerekir' : ' — "Programı Yenile" ile düzelir');
+        pillClass = "info";
+      }
       else { durum = "Tamam"; pillClass = "ok"; }
       rows.push({ sinif: cls.name, ders: course.name, gerekli, havuz, yerlesen, durum, pillClass, potansiyel: havuz > gerekli });
     });
