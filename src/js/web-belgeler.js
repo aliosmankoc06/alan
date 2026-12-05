@@ -754,6 +754,10 @@ function webBuildWordHtml(innerHtml, landscape) {
      (.norm-kadro-tablo .nk-sinif-blok) açıklaması; Word da sınıf başlığını
      kendi ders satırlarından koparmasın diye aynı kural burada da var. */
   .norm-kadro-tablo tbody.nk-sinif-blok { page-break-inside: avoid; mso-break-type: avoid; }
+  .norm-kadro-tablo { table-layout: fixed; font-size: 7.5pt; }
+  .norm-kadro-tablo th, .norm-kadro-tablo td { padding: 2pt 3pt; }
+  .norm-kadro-tablo .pill { white-space: nowrap; }
+  .nk-genel-toplam { font-size: 8pt; }
   input, textarea, select, button { display: none; }
 </style>
 </head>

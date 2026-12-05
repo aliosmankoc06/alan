@@ -1550,7 +1550,7 @@ function viewStajTakipNotFisi() {
     const nf = (st.notFisi && st.notFisi[donem]) || {};
     return `<td class="no-print"><input type="number" min="0" max="100" style="width:55px;text-align:center;" value="${escHtml(nf[field] || '')}" title="${label}" onchange="updateStajTakipNotFisiAlan('${st.id}','${donem}','${field}',this.value)"></td><td class="print-only-cell" style="text-align:center;">${escHtml(nf[field] || '')}</td>`;
   };
-  const gruplar = gosterilecekIsletmeler.length ? gosterilecekIsletmeler.map(isletmeAdi => {
+  const gruplar = gosterilecekIsletmeler.length ? gosterilecekIsletmeler.map((isletmeAdi, i) => {
     const ogrenciler = S.stajdakiOgrenciler.filter(st => st.isletme === isletmeAdi);
     const rows = ogrenciler.map(st => {
       const ort = stajNotFisiOrtalama(st.notFisi && st.notFisi[donem]);
@@ -1567,8 +1567,13 @@ function viewStajTakipNotFisi() {
         <td style="text-align:center;font-weight:600;">${ortGosterim}</td><td class="small">${ortYazi}</td>
       </tr>`;
     }).join("") || `<tr><td colspan="11" class="small">Bu işletmede öğrenci yok.</td></tr>`;
+    // Kullanıcı isteği: her işletmenin Dönem Not Fişi KENDİ sayfasında,
+    // karışık/iç içe değil ayrı ayrı çıksın — bir önceki işletmenin kartı
+    // sayfanın neresinde bitmiş olursa olsun (ör. 2 öğrencilik kısa bir
+    // işletme bile tek başına bir sayfa kaplar), ilk işletme hariç her
+    // kartın önüne zorla sayfa sonu (.print-page-break) konuyor.
     return `
-    <div class="card" style="overflow-x:auto;margin-bottom:14px;">
+    <div class="card${i > 0 ? ' print-page-break' : ''} print-no-break" style="overflow-x:auto;margin-bottom:14px;">
       <p style="text-align:center;font-weight:700;margin:0 0 6px 0;">İŞLETMELERDE MESLEK EĞİTİMİ GÖREN ÖĞRENCİLERE AİT DÖNEM NOT FİŞİ</p>
       <table style="margin-bottom:10px;"><tr><td><b>Okul/Kurumun Adı</b></td><td>${escHtml(k.okulAdi)} / ${escHtml(k.alanAdi)}</td><td><b>Öğretim Yılı</b></td><td>${escHtml(ogretimYili)}</td><td><b>Dönemi</b></td><td>${donem}. Dönem</td></tr>
       <tr><td><b>İşletmenin Adı</b></td><td colspan="5">${escHtml(isletmeAdi)}</td></tr></table>
@@ -4597,6 +4602,7 @@ function viewNormKadro() {
     ${belgeYazdirmaBasligi(dosyaAdi)}
     <div class="card" style="overflow-x:auto;">
       <table class="norm-kadro-tablo">
+        <colgroup><col style="width:3%"><col style="width:8%"><col style="width:8%"><col style="width:25%"><col style="width:9%"><col style="width:13%"><col style="width:12%"><col style="width:22%"></colgroup>
         <thead><tr><th>No</th><th>Sınıf</th><th>Öğrenci Sayısı</th><th>Ders Adı</th><th>Haftalık Saat</th><th>Grup Sayısı</th><th>Toplam Ders Saati</th><th>Açıklama</th></tr></thead>
         <tbody>${normKadroBolumBasligi("AMP MESLEKİ ALAN DERSLERİ")}</tbody>
         ${ampSatirlari}
@@ -4608,7 +4614,7 @@ function viewNormKadro() {
           ${normKadroBolumBasligi("ŞEFLİK DERS YÜKLERİ")}
           ${seflikRows || `<tr><td colspan="8" class="small">Ders Programı → Sınıflar ve Ders Atama → İdari Görevler'den ekleyin.</td></tr>`}
           ${normKadroToplamSatiri("Şeflik Ders Yükleri Toplamı", seflikToplam)}
-          <tr style="font-weight:700;font-size:13px;"><td colspan="6">GENEL TOPLAM DERS YÜKÜ</td><td>${genelToplam}</td><td></td></tr>
+          <tr class="nk-genel-toplam" style="font-weight:700;"><td colspan="6">GENEL TOPLAM DERS YÜKÜ</td><td>${genelToplam}</td><td></td></tr>
         </tbody>
       </table>
       <div class="row no-print" style="margin-top:10px;"><button class="btn" onclick="addKoordSatir()">Koordinatörlük Satırı Ekle</button></div>
