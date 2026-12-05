@@ -357,21 +357,34 @@ function teacherMaxHours(teacherId) {
 function teacherIdariSaat(teacherId) {
   return Object.values(S.schedule).filter(c => c.teacherIds.includes(teacherId) && c.classId === "cl-idari").length;
 }
-// "Ders Saati"/"fiili ders" artık ne Koordinatörlük'ü NE DE idari/şeflik
-// (Planlama Bakım Onarım) saatini kapsar — sadece gerçek sınıflara
-// anlatılan derslerin saatidir. Asgari/tam ders saati hedefi (hoursTarget)
-// yönetmelikteki "en az X saat FİİLEN derse girme" zorunluluğu olduğu
-// için (ek görev ücreti alınan koordinatörlük/idari görevler bu sayıma
-// girmez), zamanlama motoru hedefe ulaşmayı değerlendirirken SADECE bu
-// sayıya bakmalı — önceden idari saatler de "ders" sayıldığı için
-// (teacherLoad - teacherCoordHours), bir öğretmen 10 saat idari görev
-// alınca motor "zaten 10 saate ulaştı" sanıp gerçek ders atamasını
-// erken durduruyordu (kullanıcı bulgusu: 10 saat Planlama Bakım Onarım +
-// sadece 19 saat gerçek ders = 29 toplam, hedef 20 olduğu halde "Uygun"
-// gösteriliyordu — oysa fiilen sadece 19 saat derse giriyordu, 20'nin
-// altında).
+// "Rehberlik" dersi de gerçek alan dersi değil — kullanıcı isteği: bu da
+// hiçbir zaman "fiili ders saati"/asgari hedef hesabına girmesin, ayrıca
+// SONRADAN ELLE eklenen bir ders olduğu için otomatik dağıtıma da hiç
+// dahil edilmesin (bkz. distributeAllBestAsync'teki hariç tutma). Tek bir
+// paylaşılan "Rehberlik" ders kaydı (courseId) tüm sınıflarda aynı —
+// isme göre eşleniyor.
+function teacherRehberlikSaat(teacherId) {
+  return Object.values(S.schedule).filter(c => {
+    if (!c.teacherIds.includes(teacherId)) return false;
+    const course = courseById(c.courseId);
+    return course && course.name === "Rehberlik";
+  }).length;
+}
+// "Ders Saati"/"fiili ders" artık ne Koordinatörlük'ü, ne idari/şeflik
+// (Planlama Bakım Onarım), ne de Rehberlik'i kapsar — sadece gerçek
+// sınıflara anlatılan alan derslerinin saatidir. Asgari/tam ders saati
+// hedefi (hoursTarget) yönetmelikteki "en az X saat FİİLEN derse girme"
+// zorunluluğu olduğu için (ek görev ücreti alınan koordinatörlük/idari
+// görevler VE sonradan elle eklenen Rehberlik bu sayıma girmez),
+// zamanlama motoru hedefe ulaşmayı değerlendirirken SADECE bu sayıya
+// bakmalı — önceden idari saatler de "ders" sayıldığı için (teacherLoad -
+// teacherCoordHours), bir öğretmen 10 saat idari görev alınca motor
+// "zaten 10 saate ulaştı" sanıp gerçek ders atamasını erken durduruyordu
+// (kullanıcı bulgusu: 10 saat Planlama Bakım Onarım + sadece 19 saat
+// gerçek ders = 29 toplam, hedef 20 olduğu halde "Uygun" gösteriliyordu
+// — oysa fiilen sadece 19 saat derse giriyordu, 20'nin altında).
 function teacherDersLoad(teacherId) {
-  return teacherLoad(teacherId) - teacherCoordHours(teacherId) - teacherIdariSaat(teacherId);
+  return teacherLoad(teacherId) - teacherCoordHours(teacherId) - teacherIdariSaat(teacherId) - teacherRehberlikSaat(teacherId);
 }
 
 function teacherGapCount(teacherId) {
@@ -701,7 +714,14 @@ function distributeAllBestAsync(attempts, onDone, onProgress) {
   Object.keys(S.schedule).forEach(k => {
     const cell = S.schedule[k];
     const cls = classById(cell.classId);
-    if ((cls && cls.excludeFromDistribution) || cell.locked) {
+    // Rehberlik de (Koordinatörlük gibi) kullanıcı isteğiyle otomatik
+    // dağıtıma hiç dahil edilmiyor, sadece elle boş hücreye eklenebiliyor
+    // — zaten yerleştirilmiş bir Rehberlik hücresi KİLİTLİ olmasa bile
+    // "Programı Yenile" onu silip tekrar yerleştirmeye çalışmamalı,
+    // olduğu gibi korunmalı.
+    const course = courseById(cell.courseId);
+    const isRehberlik = course && course.name === "Rehberlik";
+    if ((cls && cls.excludeFromDistribution) || cell.locked || isRehberlik) {
       frozenSnapshot[k] = JSON.parse(JSON.stringify(cell));
       if (cell.locked) lockedAssignmentKeys.add(cell.classId + "|" + cell.assignmentId);
     }
@@ -715,6 +735,8 @@ function distributeAllBestAsync(attempts, onDone, onProgress) {
       if (cls.excludeFromDistribution) return;
       cls.assignments.forEach(a => {
         if (lockedAssignmentKeys.has(cls.id + "|" + a.id)) return;
+        const course = courseById(a.courseId);
+        if (course && course.name === "Rehberlik") return;
         tasks.push({ cls, assignment: a });
       });
     });

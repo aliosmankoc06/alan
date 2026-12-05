@@ -10473,6 +10473,11 @@ function anaSayfaUyarilari() {
         if (!course) return null;
         const placed = Object.values(S.schedule).filter(x => x.classId === cls.id && x.assignmentId === a.id).length;
         if (placed >= course.hours) return null;
+        // Rehberlik (ve Koordinatörlük gibi) otomatik dağıtıma hiç dahil
+        // edilmiyor (kullanıcı isteği: elle boş hücreye eklenir) — bu
+        // yüzden diagnoseFailure'ın "neden yerleştirilemedi" araması
+        // burada anlamsız/yanıltıcı olurdu, ayrı net bir mesaj gösteriliyor.
+        if (course.name === "Rehberlik") return `${course.name} (${placed}/${course.hours} saat — otomatik dağıtıma dahil değil, Programlar ekranından boş bir hücreye elle eklenmesi gerekiyor)`;
         const blocks = (course.blocks && course.blocks.length) ? course.blocks : [course.hours];
         const neden = diagnoseFailure(cls, a, blocks[0]);
         return `${course.name} (${placed}/${course.hours} saat — ${neden})`;
@@ -11777,15 +11782,17 @@ function viewProgramlar() {
     const hrs = teacherTotalHours(t.id);
     const koordH = teacherCoordHours(t.id);
     const idariH = teacherIdariSaat(t.id);
+    const rehberlikH = teacherRehberlikSaat(t.id);
     // "Ders Saati" artık SADECE fiili (gerçek sınıfa anlatılan) ders —
-    // Koordinatörlük VE idari/şeflik (Planlama Bakım Onarım) hariç.
-    // Hedef/Durum da bu sayıya bakıyor: önceden "Genel Toplam" (hrs,
+    // Koordinatörlük, idari/şeflik (Planlama Bakım Onarım) VE Rehberlik
+    // hariç. Hedef/Durum da bu sayıya bakıyor: önceden "Genel Toplam" (hrs,
     // idari dahil) kullanılıyordu, bu yüzden ör. 10 saat idari görevi
     // olan bir öğretmen sadece 19 saat GERÇEKTEN derse girse bile
     // toplamı (19+10=29) hedefi (20) geçtiği için "Uygun" görünüyordu —
     // oysa yönetmelikteki asgari haftalık ders yükü sadece fiili dersi
     // kapsar, idari görev ayrıca ücretlendirilir ama bu sayıma girmez
-    // (kullanıcı bulgusu).
+    // (kullanıcı bulgusu). Rehberlik de aynı şekilde: sonradan elle
+    // eklenen ayrı bir ders, asgari hedefe sayılmaz (kullanıcı isteği).
     const dersH = teacherDersLoad(t.id);
     const mode = t.hoursMode || "min";
     const target = t.hoursTarget;
@@ -11800,7 +11807,7 @@ function viewProgramlar() {
     // ipucunda (fare üzerine gelince) gösteriliyor, diagnoseTeacherShortfall
     // ile hesaplanıyor.
     const nedenMetni = !ok ? diagnoseTeacherShortfall(t.id) : "";
-    return `<tr><td>${t.name}</td><td>${dersH}</td><td>${koordH}</td><td>${idariH}</td><td><b>${hrs}</b></td><td>${modeLabel}</td><td><span class="pill ${ok ? 'ok' : 'warn'}" ${nedenMetni ? `title="${escHtml(nedenMetni)}"` : ''}>${ok ? 'Uygun' : 'Hedefte değil'}</span>${nedenMetni ? `<div class="small" style="margin-top:2px;color:var(--ink-soft);">${escHtml(nedenMetni)}</div>` : ''}</td></tr>`;
+    return `<tr><td>${t.name}</td><td>${dersH}</td><td>${koordH}</td><td>${idariH}</td><td>${rehberlikH}</td><td><b>${hrs}</b></td><td>${modeLabel}</td><td><span class="pill ${ok ? 'ok' : 'warn'}" ${nedenMetni ? `title="${escHtml(nedenMetni)}"` : ''}>${ok ? 'Uygun' : 'Hedefte değil'}</span>${nedenMetni ? `<div class="small" style="margin-top:2px;color:var(--ink-soft);">${escHtml(nedenMetni)}</div>` : ''}</td></tr>`;
   }).join("");
   // Öğretmenler arası "ders saati adaleti" gösterge amaçlı bu özette de
   // SADECE esnek (sabit hedefi olmayan) öğretmenler ve SADECE fiili ders
@@ -11824,8 +11831,8 @@ function viewProgramlar() {
   </div>
   <div class="card no-print">
     <h2>Öğretmen Haftalık Saat Kontrolü (fiili ders saati, adalet hedefi: en fazla 2 saat fark)</h2>
-    <p class="small">"Ders Saati" SADECE gerçek sınıflara anlatılan dersleri sayar — Koordinatörlük ve idari/şeflik (Planlama Bakım Onarım) görevleri ayrı sütunlarda gösterilip Genel Toplam'a eklenir ama Hedef/Durum'u ETKİLEMEZ: Alan/Atölye Şefliği gibi sabit ("tam X saat") bir görevi olan öğretmenler bu adalet karşılaştırmasına hiç dahil edilmez. Esnek (sabit hedefi olmayan) öğretmenler arasında en yüksek ile en düşük fiili ders saati arasındaki fark şu an: <b>${spreadNow} saat</b> ${spreadNow <= 2 ? '(uygun)' : '(hedefin üzerinde — "Programı Yenile" ile yeniden dengelenebilir)'}${spreadNow > 2 ? `<br><span style="color:var(--warn);">${escHtml(diagnoseSpreadBlock())}</span>` : ''}</p>
-    <table><tr><th>Öğretmen</th><th>Ders Saati (fiili)</th><th>Koordinatörlük Saati</th><th>İdari/Şeflik Saati</th><th>Genel Toplam</th><th>Hedef</th><th>Durum</th></tr>${teacherRows}</table>
+    <p class="small">"Ders Saati" SADECE gerçek sınıflara anlatılan dersleri sayar — Koordinatörlük, idari/şeflik (Planlama Bakım Onarım) ve Rehberlik ayrı sütunlarda gösterilip Genel Toplam'a eklenir ama Hedef/Durum'u ETKİLEMEZ (Rehberlik ayrıca otomatik dağıtıma hiç dahil edilmez, boş bir hücreye elle eklenir): Alan/Atölye Şefliği gibi sabit ("tam X saat") bir görevi olan öğretmenler bu adalet karşılaştırmasına hiç dahil edilmez. Esnek (sabit hedefi olmayan) öğretmenler arasında en yüksek ile en düşük fiili ders saati arasındaki fark şu an: <b>${spreadNow} saat</b> ${spreadNow <= 2 ? '(uygun)' : '(hedefin üzerinde — "Programı Yenile" ile yeniden dengelenebilir)'}${spreadNow > 2 ? `<br><span style="color:var(--warn);">${escHtml(diagnoseSpreadBlock())}</span>` : ''}</p>
+    <table><tr><th>Öğretmen</th><th>Ders Saati (fiili)</th><th>Koordinatörlük Saati</th><th>İdari/Şeflik Saati</th><th>Rehberlik Saati</th><th>Genel Toplam</th><th>Hedef</th><th>Durum</th></tr>${teacherRows}</table>
   </div>
   <div class="card no-print">${belgeAracCubugu(dosyaAdi, true, "indirProgramlarScheduleExcel")}</div>
   <div class="print-area">${body}</div>`;
