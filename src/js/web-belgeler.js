@@ -732,6 +732,11 @@ function webBuildWordHtml(innerHtml, landscape) {
   .staj-devam-tablo td .print-only-inline { display: block; overflow: hidden; white-space: nowrap; }
   .sn-roster-tablo { table-layout: fixed; }
   .sn-roster-tablo .pill { display: block; width: 100%; box-sizing: border-box; text-align: center; overflow-wrap: break-word; white-space: normal; }
+  /* Makine Durum Tespit ve Eksiklik Belirleme Formu — bkz. app.css'teki
+     @media print açıklaması (aynı 14 sütunluk tablo, aynı taşma/kırpılma
+     sebebi; app.css ile burada aynı kurulum tutarlı tutuluyor). */
+  .durum-tespit-tablo { table-layout: fixed; font-size: 7.5pt; }
+  .durum-tespit-tablo th, .durum-tespit-tablo td { padding: 2pt 3pt; }
   .maarif-yillik-tablo { table-layout: fixed; font-size: 7.5pt; }
   .maarif-yillik-tablo td, .maarif-yillik-tablo th { padding: 2pt 3pt; }
   .maarif-meta-tablo { table-layout: fixed; }

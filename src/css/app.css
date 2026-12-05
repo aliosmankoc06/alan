@@ -433,6 +433,17 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
   .staj-devam-tablo td .print-only-inline{display:block;overflow:hidden;white-space:nowrap;}
   .sn-roster-tablo{table-layout:fixed;}
   .sn-roster-tablo .pill{display:block;width:100%;box-sizing:border-box;text-align:center;overflow-wrap:break-word;white-space:normal;}
+  /* Makine Durum Tespit ve Eksiklik Belirleme Formu (renderDurumTespitDetay,
+     views.js) — 14 yazdırılan sütun (S.N, Makine Adı, Marka, Model, Seri No,
+     7 kontrol maddesi, Genel Durum, Notlar/Açıklama). colgroup/table-layout:
+     fixed olmadan gerçek PDF'te doğrulandı: tarayıcı her sütunu içeriğine
+     göre genişletip tabloyu sayfa genişliğinin çok üstüne taşırıyor, sağdaki
+     sütunlar (Elektrik Kabloları, Temizlik, Bakım, Genel Durum, Notlar)
+     sayfa kenarından tamamen kırpılıp kayboluyordu (veri kaybı). Ekrandaki
+     auto düzen değişmiyor (giriş alanları hâlâ rahat genişlikte), sadece
+     yazdırma sabit yüzdeli düzene geçiyor. */
+  .durum-tespit-tablo{table-layout:fixed;font-size:8px;}
+  .durum-tespit-tablo th,.durum-tespit-tablo td{padding:3px 4px;overflow-wrap:break-word;word-break:break-word;}
   .maarif-yillik-tablo{table-layout:fixed;font-size:7px;line-height:1.25;}
   .maarif-yillik-tablo td,.maarif-yillik-tablo th{overflow-wrap:break-word;word-break:break-word;padding:2px 3px;}
   .maarif-yillik-tablo th{font-size:7px;}

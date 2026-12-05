@@ -5932,7 +5932,7 @@ function talimatBlok(m, field, label) {
 }
 function renderMakineDetay(m) {
   const genel = `
-  <div class="card">
+  <div class="card print-no-break">
     <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:wrap;">
       <table style="flex:1;min-width:260px;">
         <tbody>
@@ -6225,7 +6225,13 @@ function renderDurumTespitDetay(f) {
   <div class="card">
     <p class="small">VAR / YOK — EVET / HAYIR — TAMAM / EKSİK şeklinde doldurunuz. Eksiklik veya arıza varsa NOTLAR sütununa açıklama yazınız.</p>
     <div style="overflow-x:auto;">
-    <table><thead><tr>
+    <table class="durum-tespit-tablo">
+    <colgroup>
+      <col style="width:3%"><col style="width:11%"><col style="width:8%"><col style="width:8%"><col style="width:8%">
+      ${kontrolAlanlari.map(() => `<col style="width:6%">`).join("")}
+      <col style="width:7%"><col style="width:13%">
+    </colgroup>
+    <thead><tr>
       <th>S.N</th><th>Makine Adı</th><th>Marka</th><th>Model</th><th>Seri No</th>
       ${kontrolAlanlari.map(([, label]) => `<th>${escHtml(label)}</th>`).join("")}
       <th>Genel Durum</th><th>Notlar/Açıklama</th><th class="no-print"></th>
@@ -6241,13 +6247,13 @@ function renderDurumTespitDetay(f) {
     </div>
     <div class="small" style="margin-top:8px;">Toplam Makine Sayısı: ${toplam} &nbsp;·&nbsp; Eksiklik/Arıza Tespit Edilen Makine Sayısı: ${eksik}</div>
   </div>
-  <div class="card">
+  <div class="card print-no-break">
     <h2 class="no-print">Açıklama ve Görüş</h2>
     <b class="print-only-inline">Açıklama ve Görüş</b>
     <textarea class="no-print" rows="4" style="width:100%;margin-top:6px;border:1px solid var(--line);border-radius:4px;padding:6px;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="updateDurumTespitAciklama('${f.id}',this.value)" onblur="save()">${escHtml(f.aciklamaGorus)}</textarea>
     <div class="print-only" style="margin-top:4px;">${nlToBr(f.aciklamaGorus) || '<span class="small">—</span>'}</div>
   </div>
-  <div class="card" style="text-align:right;">
+  <div class="card print-no-break" style="text-align:right;">
     <div style="font-weight:600;">${escHtml(f.atolyeSefi || '')}</div>
     <div>Laboratuvar Şefi</div>
   </div>`;
@@ -6276,7 +6282,7 @@ function viewDurumTespitBolumu() {
       <button class="btn primary" onclick="addDurumTespit()">Yeni Form Ekle</button>
       ${active ? `<button class="btn danger" onclick="deleteDurumTespit('${active.id}')">Bu Formu Sil</button>` : ""}
     </div>
-    ${belgeAracCubugu(dosyaAdi)}
+    ${belgeAracCubugu(dosyaAdi, true)}
   </div>
   ${listHtml}
   <div class="print-area">
