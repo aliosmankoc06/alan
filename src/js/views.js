@@ -11105,7 +11105,10 @@ function viewSinif() {
         <p class="small" style="margin-top:8px;">İşaretlediğiniz saatlere dağıtım motoru ("Programı Dağıt/Yenile") hiçbir ders yerleştirmez. Zaten ders olan bir saat önce o dersi kaldırmadan kapatılamaz.</p>
         <div style="overflow-x:auto;"><table style="font-size:11px;"><thead><tr><th></th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${kapaliSaatSatirlari}</tbody></table></div>
       </details>`}
-      <h2>${cls.name} — Atanmış Dersler</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;">${cls.name} — Atanmış Dersler</h2>
+        ${cls.assignments.length && cls.id !== "cl-idari" ? `<button class="btn" onclick="resetAllEligibleForClass('${cls.id}')" title="Bu sınıftaki TÜM derslerin öğretmen kısıtlamasını kaldırıp herkese açar">Tüm Öğretmen Kısıtlarını Kaldır (${cls.name})</button>` : ''}
+      </div>
       ${assignedRows || '<p class="small">Henüz ders atanmadı.</p>'}
       ${dersHavuzuDropdown ? `<div style="margin-top:20px;">${dersHavuzuDropdown}</div>` : ``}
     `;
@@ -11280,6 +11283,20 @@ function setAllEligible(classId, assignmentId, on) {
   const cls = classById(classId);
   const a = cls.assignments.find(x => x.id === assignmentId);
   a.eligibleTeacherIds = on ? S.teachers.map(t => t.id) : [];
+  save(); renderMain();
+}
+// Kullanıcı isteği: her dönem ders kısıtlamaları aynı kalmayacak, her
+// dersin "Herkese Aç"ını tek tek tıklamak yerine bir sınıfın TÜM
+// derslerini tek seferde sıfırlayabilecek bir buton — dar/kısıtlı bir
+// öğretmen havuzu dağıtımı tıkıyorsa, önce burada tamamen açıp (dağıtım
+// motoruna en geniş seçeneği verip) sonra gerekiyorsa tekrar daraltmak
+// için.
+function resetAllEligibleForClass(classId) {
+  const cls = classById(classId);
+  if (!cls) return;
+  if (!confirm(`${cls.name} sınıfındaki TÜM derslerin öğretmen kısıtlaması kaldırılıp herkese açılsın mı?`)) return;
+  const allTeacherIds = S.teachers.map(t => t.id);
+  cls.assignments.forEach(a => { a.eligibleTeacherIds = allTeacherIds.slice(); });
   save(); renderMain();
 }
 /* Bir derse mekan/atölye seçmek, zaten dağıtılmış (S.schedule'a yerleşmiş)
