@@ -140,6 +140,81 @@ function diagnoseFailure(cls, assignment, blockLen) {
   return "bilinmeyen bir çakışma nedeniyle yerleştirilemedi";
 }
 
+// Bir öğretmen asgari ("en az X saat") hedefinin altında kaldığında NEDEN
+// (Ana Sayfa/Programlar'daki dersSaati uyarısıyla aynı mantık,
+// diagnoseFailure'ı yeniden kullanır) — kullanıcı bulgusu: "Hedefte değil"
+// yazısı tek başına "sistem tembellik etti" izlenimi veriyordu, oysa genelde
+// gerçek bir neden var: ya bu öğretmenin eligibleTeacherIds'e girdiği
+// derslerin TOPLAM saati zaten hedefin altında (havuz dar/örtüşmüyor), ya
+// da bir çakışma (ör. idari görev kilidi) bazı saatleri yerleştirilemez
+// yapıyor.
+function diagnoseTeacherShortfall(teacherId) {
+  const t = teacherById(teacherId);
+  if (!t) return "";
+  const ilgiliDersler = [];
+  let toplamHavuzSaati = 0;
+  S.classes.forEach(cls => {
+    if (cls.excludeFromDistribution || cls.id === "cl-idari") return;
+    (cls.assignments || []).forEach(a => {
+      if (!(a.eligibleTeacherIds || []).includes(teacherId)) return;
+      const course = courseById(a.courseId);
+      if (!course) return;
+      toplamHavuzSaati += course.hours;
+      const placed = Object.values(S.schedule).filter(x => x.classId === cls.id && x.assignmentId === a.id).length;
+      if (placed < course.hours) {
+        const blocks = (course.blocks && course.blocks.length) ? course.blocks : [course.hours];
+        ilgiliDersler.push({ cls, a, course, placed, neden: diagnoseFailure(cls, a, blocks[0]) });
+      }
+    });
+  });
+  if (toplamHavuzSaati < (t.hoursTarget || 0)) {
+    return `bu öğretmenin atanabileceği derslerin TOPLAM saati (${toplamHavuzSaati} saat — Sınıflar ve Ders Atama'daki öğretmen havuzları) hedefin (${t.hoursTarget} saat) zaten altında; hedefi karşılamak için bu öğretmeni başka derslerin havuzuna da eklemeniz gerekir`;
+  }
+  if (ilgiliDersler.length === 0) return "";
+  const ilk = ilgiliDersler[0];
+  return `${ilk.cls.name} — ${ilk.course.name} (${ilk.placed}/${ilk.course.hours} saat): ${ilk.neden}`;
+}
+
+// Esnek öğretmenler arasındaki fark 2 saati aşınca (rebalanceAfterGreedy
+// yine de kapatamadıysa) kullanıcıya SOMUT bir neden göstermek için — en
+// yüklü ile en az yüklü öğretmeni bulur, en yüklünün bir dersini en az
+// yüklüye vermenin neden mümkün olmadığını (paylaşılan uygun bir ders yok,
+// ya da en az yüklü o saatlerde zaten başka bir şeyle — ör. idari görevi —
+// meşgul) açıklar. rebalanceAfterGreedy'nin AYNI arama mantığını kullanır
+// ama hücreleri değiştirmek yerine İLK bloklayan nedeni döndürür.
+function diagnoseSpreadBlock() {
+  const flexPool = S.teachers.filter(t => t.hoursMode !== "exact" && typeof t.hoursTarget === "number");
+  if (flexPool.length < 2) return "";
+  const loads = flexPool.map(t => ({ id: t.id, name: teacherById(t.id).name, load: teacherDersLoad(t.id) }));
+  const over = loads.slice().sort((a, b) => b.load - a.load)[0];
+  const under = loads.slice().sort((a, b) => a.load - b.load)[0];
+  if (over.load - under.load <= 2 || over.id === under.id) return "";
+  const groups = {};
+  Object.values(S.schedule).forEach(cell => {
+    if (cell.courseId === KOORD_COURSE_ID || cell.classId === "cl-idari") return;
+    if (!cell.teacherIds.includes(over.id)) return;
+    const gKey = cell.classId + "|" + cell.assignmentId;
+    (groups[gKey] = groups[gKey] || []).push(cell);
+  });
+  for (const gKey in groups) {
+    const cells = groups[gKey];
+    const [classId, assignmentId] = gKey.split("|");
+    const cls = classById(classId);
+    if (!cls) continue;
+    const a = (cls.assignments || []).find(x => x.id === assignmentId);
+    if (!a || !(a.eligibleTeacherIds || []).includes(under.id)) continue;
+    if (cells.some(c => c.teacherIds.includes(under.id))) continue;
+    const course = courseById(a.courseId);
+    const busy = cells.map(c => Object.values(S.schedule).find(x => x !== c && x.day === c.day && x.hour === c.hour && x.teacherIds.includes(under.id))).find(Boolean);
+    if (busy) {
+      const meslekAdi = courseById(busy.courseId) ? courseById(busy.courseId).name : (busy.courseId === KOORD_COURSE_ID ? "Koordinatörlük" : busy.courseId);
+      const meslekSinif = classById(busy.classId) ? classById(busy.classId).name : "";
+      return `${over.name} (${over.load} saat) ile ${under.name} (${under.load} saat) arasında ${over.load - under.load} saat fark var: ${cls.name} — ${course ? course.name : ""} dersi ${under.name}'e verilebilirdi, ama tam o saatlerde ${under.name} zaten ${meslekSinif ? meslekSinif + " — " : ""}${meslekAdi} ile meşgul.`;
+    }
+  }
+  return `${over.name} (${over.load} saat) ile ${under.name} (${under.load} saat) arasında ${over.load - under.load} saat fark var; ikisinin birden uygun olduğu, henüz ${under.name}'e verilmemiş bir ders/saat bulunamadı.`;
+}
+
 function runChunked(totalAttempts, attemptFn, onProgress, onDone, batchSize) {
   let i = 0;
   const size = batchSize || 3;
@@ -372,6 +447,67 @@ function totalTeacherWorkingDayExcess() {
   return S.teachers.reduce((s, t) => s + teacherWorkingDayExcess(t.id), 0);
 }
 
+// Açgözlü (greedy) yerleştirme, dersleri işlenme SIRASINA göre dolduruyor —
+// bu yüzden tek başına her zaman en adil sonucu bulamıyor (bir dersin
+// takımı erken kurulup kilitlenince, daha sonra "aslında burada az yüklü
+// X öğretmeni, çok yüklü Y yerine daha uygun olurdu" fırsatı
+// değerlendirilemiyor). Bu fonksiyon yerleştirme TAMAMLANDIKTAN SONRA
+// çalışır: en yüklü ile en az yüklü esnek (hoursMode!=="exact") öğretmeni
+// bulur, ikisinin de uygun olduğu ("eligibleTeacherIds") bir dersin TÜM
+// saatlerini (bir bloğun yarısını değil, assignment'ın bütününü — tutarsız,
+// yarı-yarıya bölünmüş bir takım oluşmasın diye) en yüklüden en az yükle
+// takas eder; en az yüklü öğretmen o saatlerin HEPSİNDE gerçekten müsaitse
+// VE zaten o takımda değilse takas uygulanır. Fark 2 saate inince ya da
+// uygun bir takas kalmayınca durur — asgari hedefleri bozmaz (sadece
+// eligibleTeacherIds içindeki öğretmenler arasında yer değiştirir, toplam
+// yerleştirilmiş saat sayısı hiç değişmez).
+function rebalanceAfterGreedy(maxIters) {
+  for (let iter = 0; iter < maxIters; iter++) {
+    const flexPool = S.teachers.filter(t => t.hoursMode !== "exact" && typeof t.hoursTarget === "number");
+    if (flexPool.length < 2) return;
+    const loads = flexPool.map(t => ({ id: t.id, load: teacherDersLoad(t.id) }));
+    const maxLoad = Math.max(...loads.map(x => x.load));
+    const minLoad = Math.min(...loads.map(x => x.load));
+    if (maxLoad - minLoad <= 2) return;
+    // SADECE en yüklü ile en az yüklü ikiliyi denemek yetersizdi — tam o
+    // ikisi arasında uygun bir takas yoksa (ör. en az yüklü öğretmen tam o
+    // saatlerde zaten başka bir şeyle meşgul), aslında üçüncü/dördüncü
+    // sıradaki bir öğretmenle feasible bir takas varken arama erken
+    // bitiyordu. Artık fark>2 olan HER (yüklü, az yüklü) çiftini, bulunan
+    // ilk uygun takasa kadar sırayla dener.
+    const overCandidates = loads.filter(x => x.load > minLoad).sort((a, b) => b.load - a.load);
+    const underCandidates = loads.filter(x => x.load < maxLoad).sort((a, b) => a.load - b.load);
+    let swapped = false;
+    outer:
+    for (const over of overCandidates) {
+      for (const under of underCandidates) {
+        if (over.id === under.id || over.load - under.load <= 2) continue;
+        const groups = {};
+        Object.entries(S.schedule).forEach(([key, cell]) => {
+          if (cell.courseId === KOORD_COURSE_ID || cell.classId === "cl-idari") return;
+          if (!cell.teacherIds.includes(over.id)) return;
+          const gKey = cell.classId + "|" + cell.assignmentId;
+          (groups[gKey] = groups[gKey] || []).push(cell);
+        });
+        for (const gKey in groups) {
+          const cells = groups[gKey];
+          const [classId, assignmentId] = gKey.split("|");
+          const cls = classById(classId);
+          if (!cls) continue;
+          const a = (cls.assignments || []).find(x => x.id === assignmentId);
+          if (!a || !(a.eligibleTeacherIds || []).includes(under.id)) continue;
+          if (cells.some(cell => cell.teacherIds.includes(under.id))) continue;
+          if (!cells.every(cell => isTeacherFreeAt(under.id, cell.day, cell.hour))) continue;
+          cells.forEach(cell => { cell.teacherIds[cell.teacherIds.indexOf(over.id)] = under.id; });
+          swapped = true;
+          break outer;
+        }
+      }
+    }
+    if (!swapped) return;
+  }
+}
+
 function scheduleQualityScore() {
   let unplaced = 0;
   S.classes.forEach(cls => {
@@ -418,6 +554,19 @@ function scheduleQualityScore() {
       // matematiksel olarak mümkün olduğu her durumda asgari hedef dolmadan
       // "en iyi" sonuç asla seçilmez.
       capPenalty += Math.max(0, t.hoursTarget - dersSaat) * 900;
+      // Asgari hedefin ALTINDA kalmak ağır cezalandırılıyordu ama hedefin
+      // ÇOK ÜZERİNE çıkmanın hiçbir maliyeti yoktu — bu da bazı derslerde
+      // paylaşılan öğretmen havuzu dar olduğunda (ör. iki ders de sadece
+      // aynı iki öğretmene açıksa) bir öğretmenin 33 saate çıkıp bir
+      // başkasının 28'de kalmasına, adalet kuralını (en fazla 2 saat fark)
+      // hiçbir şeyin durdurmamasına yol açıyordu (kullanıcı bulgusu). Küçük
+      // ama kalıcı bir fazlalık cezası (spreadPenalty'den ayrı, HER
+      // öğretmen için tek başına) her ek saati biraz pahalı hale getirip,
+      // uygun olduğunda (paylaşılan öğretmen varsa) fazladan saatlerin
+      // hâlâ hedefte veya hedefe yakın olan başka bir öğretmene kaymasını
+      // teşvik ediyor — unplaced cezasının (1000/saat) çok altında kalacak
+      // kadar hafif, hiçbir zaman bir saati BOŞTA bırakmayı tercih ettirmez.
+      capPenalty += Math.max(0, dersSaat - t.hoursTarget) * 20;
     }
   });
   // Kullanıcı kuralı: "2 saat fark olabilir ama bu kadar çok fark
@@ -546,6 +695,18 @@ function distributeAllBestAsync(attempts, onDone, onProgress) {
       tryPlaceAssignmentWithTeam(cls, a, blocks, team, true);
       placed += blocks.length;
     });
+    // Kullanıcı kuralı: "biri 35 diğeri 28 olmasın, en fazla 2 saat fark
+    // olsun" — açgözlü (greedy) yerleştirme, hücreleri işlenme SIRASINA
+    // göre doldurduğu için tek başına her zaman en adil sonucu bulamıyor
+    // (ör. bir dersin takımı erken kurulup kilitlenince, daha sonra ortaya
+    // çıkan "aslında X öğretmeni burada Y'nin yerine daha uygun olurdu"
+    // fırsatını değerlendiremez). rebalanceAfterGreedy bu YERLEŞTİRME
+    // BİTTİKTEN SONRA, en yüklü ile en az yüklü esnek öğretmen arasında
+    // ikisinin de uygun olduğu ("eligibleTeacherIds") bir dersin TÜM
+    // saatlerini (bir bloğun yarısını değil) bütün halinde en az yükten
+    // en çok yüke doğru TAKAS ederek asgari hedefi bozmadan farkı
+    // küçültmeye çalışır.
+    rebalanceAfterGreedy(60);
     const q = scheduleQualityScore();
     const combinedScore = q.score;
     const snapshot = JSON.parse(JSON.stringify(S.schedule));
