@@ -5509,10 +5509,15 @@ function closeBakimKarti() { activeBakimKartId = null; renderMain(); }
 function bakimKartiYeniDonemBaslat(id) {
   const kart = bakimKartiById(id);
   if (!kart) return;
-  if (!confirm("Bu kart olduğu gibi arşivde kalacak (Bakım Yapılan Tezgahlar sekmesinden her zaman erişebilirsiniz) ve aynı makine/tür için boş, temiz yeni bir kart açılacak. Bu sayfa kapanıp listeye dönülecek. Devam edilsin mi?")) return;
+  if (!confirm("Bu kart olduğu gibi arşivde kalacak (Bakım Yapılan Tezgahlar sekmesinden her zaman erişebilirsiniz) ve aynı makine/tür için boş, temiz yeni bir kart açılıp hemen gösterilecek. Devam edilsin mi?")) return;
   const yeni = { id: uid("bk"), makineId: kart.makineId, tur: kart.tur, ay: "", olusturmaTarihi: formatTrTarih(new Date()), imzaOgretmeni: kart.imzaOgretmeni, durumlar: {}, tarihler: {}, aciklama: "" };
   S.bakimKartlari.push(yeni);
-  activeBakimKartId = null;
+  // Eskiden burada activeBakimKartId=null yapılıp listeye dönülüyordu — ama
+  // bu, "Yeni Sayfa Aç" denen butonun kendi sözünü tutmuyordu (kullanıcı
+  // "açılacak" ifadesini okuyup yeni boş kartı doğrudan görmeyi bekliyor,
+  // ama ekranda listeye düşüyordu). "Yeni Bakım Kartı Oluştur" modalındaki
+  // saveNewBakimKarti ile TUTARLI olacak şekilde yeni kart doğrudan açılır.
+  activeBakimKartId = yeni.id;
   save(); renderMain();
 }
 function bakimKartiTarihleriOtomaticDoldur(id) {
@@ -5625,7 +5630,7 @@ function renderBakimKartiDetay(kart) {
     <label class="small" style="white-space:nowrap;">İmza Atacak Öğretmen:</label>
     <select style="width:100%" onchange="updateBakimKartiImza('${kart.id}',this.value)">${ogretmenSecenekleriHtml(kart.imzaOgretmeni)}</select>
   </div>
-  <div style="margin-top:18px;text-align:right;">
+  <div class="print-no-break" style="margin-top:18px;text-align:right;">
     <div style="display:inline-block;text-align:center;">
       <div>.../.../20....</div>
       <div style="margin-top:28px;font-weight:600;">${escHtml(kart.imzaOgretmeni || "…………………")}</div>
@@ -5719,16 +5724,23 @@ function viewBakimGecmisiBolumu() {
         <td style="text-align:center;">${kartlar.length}</td>
         <td style="text-align:center;">${sonTarih || "—"}</td>
         <td style="text-align:center;">${sorunluKartSayisi ? `<span class="pill warn">${sorunluKartSayisi}</span>` : "0"}</td>
-        <td><button class="btn" onclick="setBakimGecmisiMakine('${m.id}')">Bakım Kayıtlarını Gör</button></td>
+        <td class="no-print"><button class="btn" onclick="setBakimGecmisiMakine('${m.id}')">Bakım Kayıtlarını Gör</button></td>
       </tr>`;
     }).join("");
+    const dosyaAdi = "Bakım Yapılan Tezgahlar";
     return `
     <div class="card no-print">
       <h2>Bakım Yapılan Tezgahlar</h2>
       <p class="small">Her makine için oluşturulmuş bakım kartlarının sayısını, son bakım tarihini ve sorun tespit edilen kart sayısını buradan görebilirsiniz. Detay için bir makineye tıklayın.</p>
-      <div style="overflow-x:auto;">
-      <table><thead><tr><th>Makine</th><th>Laboratuvar/Atölye</th><th>Bakım Kartı Sayısı</th><th>Son Bakım Tarihi</th><th>Sorunlu Kart</th><th></th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="6" class="small">Henüz makine eklenmedi.</td></tr>`}</tbody></table>
+      ${belgeAracCubugu(dosyaAdi)}
+    </div>
+    <div class="print-area">
+      ${belgeYazdirmaBasligi(dosyaAdi)}
+      <div class="card">
+        <div style="overflow-x:auto;">
+        <table><thead><tr><th>Makine</th><th>Laboratuvar/Atölye</th><th>Bakım Kartı Sayısı</th><th>Son Bakım Tarihi</th><th>Sorunlu Kart</th><th class="no-print"></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="6" class="small">Henüz makine eklenmedi.</td></tr>`}</tbody></table>
+        </div>
       </div>
     </div>`;
   }
@@ -5744,9 +5756,10 @@ function viewBakimGecmisiBolumu() {
       <td>${escHtml(k.olusturmaTarihi || "—")}</td>
       <td>${escHtml(k.imzaOgretmeni || "—")}</td>
       <td style="text-align:center;">${sorun ? `<span class="pill warn">${sorun}</span>` : "0"}</td>
-      <td><button class="btn" onclick="acBakimKartindan('${k.id}')">Kartı Aç</button></td>
+      <td class="no-print"><button class="btn" onclick="acBakimKartindan('${k.id}')">Kartı Aç</button></td>
     </tr>`;
   }).join("");
+  const dosyaAdi = "Bakım Yapılan Tezgahlar - " + m.ad;
   return `
   <div class="card no-print">
     <div class="row" style="justify-content:space-between;align-items:center;">
@@ -5754,9 +5767,16 @@ function viewBakimGecmisiBolumu() {
       <button class="btn" onclick="setBakimGecmisiMakine('__ALL__')">◀ Tezgah Listesine Dön</button>
     </div>
     <p class="small">${escHtml(m.lab || "")}</p>
-    <div style="overflow-x:auto;">
-    <table><thead><tr><th>Bakım Türü</th><th>Ay</th><th>Oluşturulma Tarihi</th><th>İmza Atacak Öğretmen</th><th>Sorunlu Madde</th><th></th></tr></thead>
-    <tbody>${rows || `<tr><td colspan="6" class="small">Bu makine için henüz bakım kartı oluşturulmadı.</td></tr>`}</tbody></table>
+    ${belgeAracCubugu(dosyaAdi)}
+  </div>
+  <div class="print-area">
+    ${belgeYazdirmaBasligi(dosyaAdi)}
+    <div class="card">
+      <p class="small print-only" style="margin-top:0;">${escHtml(m.lab || "")}</p>
+      <div style="overflow-x:auto;">
+      <table><thead><tr><th>Bakım Türü</th><th>Ay</th><th>Oluşturulma Tarihi</th><th>İmza Atacak Öğretmen</th><th>Sorunlu Madde</th><th class="no-print"></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="6" class="small">Bu makine için henüz bakım kartı oluşturulmadı.</td></tr>`}</tbody></table>
+      </div>
     </div>
   </div>`;
 }
