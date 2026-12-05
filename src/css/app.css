@@ -467,30 +467,25 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      sınırsız uzayabilir ve zorla bölünmezlik "neredeyse boş sayfa"
      hatasını geri getirir. */
   .norm-kadro-tablo tbody.nk-sinif-blok{page-break-inside:avoid;}
-  /* Norm Kadro (viewNormKadro) tablosu ekrandaki normal punto/boşlukla
-     yazdırılınca (kullanıcı bulgusu, gerçek yazdırma önizlemesinde
-     doğrulandı) sınıf+ders say ısı fazla olan alanlarda tek sayfaya
-     sığmayıp 2 sayfaya bölünüyordu — ortada çirkin bir sayfa kesimi
-     oluşuyordu. Diğer kompakt yazdırılan tablolarla (maarif-yillik-tablo,
-     durum-tespit-tablo) aynı desen: table-layout:fixed + yukarıdaki
-     colgroup + küçültülmüş punto/dolgu, içeriği olabildiğince tek sayfaya
-     sığdırıyor (hâlâ sığmıyorsa, yukarıdaki nk-sinif-blok kuralı en azından
-     bir sınıfın başlığıyla derslerinin AYRI sayfalara düşmesini önlüyor).
-     (2026 Aralık, REGRESYON DÜZELTMESİ: dersler arttıkça 9px/2px dolgu
-     yetmez oldu, gerçek PDF'te 2 sayfaya bölünüyordu — 7px/1px'e düşürüldü,
-     gerçek PDF'te tek sayfaya sığdığı doğrulandı.) */
-  .norm-kadro-tablo{table-layout:fixed;font-size:6.5px;line-height:1.15;}
-  .norm-kadro-tablo th,.norm-kadro-tablo td{padding:0.75px 2.5px;overflow-wrap:break-word;word-break:break-word;}
+  /* (2026 Aralık) Norm Kadro KASITLI OLARAK DİKEY (portrait) yazdırılıyor —
+     kullanıcı isteği: "Dikey olsun. 2 sayfa da olabilir. Problem değil.
+     Önlü arkalı bastırırız. Öyle imzalatırız." Yani tek sayfaya sıkıştırma
+     ÇABASI (ve bunun gerektirdiği aşırı küçük punto) KALDIRILDI — ders
+     sayısı arttıkça birden fazla sayfaya bölünmesi kabul edilen, normal
+     bir durum. Yine de okunaklı/kaliteli görünmesi için normal tablolardan
+     biraz daha kompakt bir punto kullanılıyor (sütun sayısı fazla: No/
+     Sınıf/Öğrenci Sayısı/Ders Adı/Haftalık Saat/Grup Sayısı/Toplam Ders
+     Saati/Açıklama) — "ne çok büyük ne çok küçük" diye gerçek PDF'te
+     göz kararıyla değil ölçülerek ayarlandı. nk-sinif-blok kuralı (yukarıda)
+     bir sınıfın başlığıyla derslerinin ayrı sayfalara düşmesini engellemeye
+     devam ediyor. */
+  .norm-kadro-tablo{table-layout:fixed;font-size:9px;}
+  .norm-kadro-tablo th,.norm-kadro-tablo td{padding:2px 4px;overflow-wrap:break-word;word-break:break-word;}
   /* "öğr. sayısı girin" uyarı rozeti (öğrenci sayısı henüz girilmemiş
      sınıflarda) dar Grup Sayısı sütununda 2 satıra bölünüp o satırın
      yüksekliğini 2 katına çıkarıyordu — gerçek PDF'te doğrulandı, sütun
      genişliği + nowrap ile tek satıra sabitlendi. */
-  /* Gerçek PDF'te ölçüldü: .pill'in genel/ekran boyutu (10px punto,
-     2.5px 9px dolgu, app.css:274) tablo kendi puntosunu küçültse bile
-     SABİT kalıyordu — satır yüksekliğini bu rozet belirliyordu, tüm
-     tabloyu 6.5px'e indirmek tek başına yetmemişti. Rozet de tabloyla
-     aynı yoğunluğa indirildi. */
-  .norm-kadro-tablo .pill{white-space:nowrap;font-size:6.5px;padding:0.5px 4px;}
+  .norm-kadro-tablo .pill{white-space:nowrap;font-size:9px;padding:1.5px 6px;}
   .nk-genel-toplam{font-size:10px;}
   /* Ders Dağılım Çizelgesi (viewDersDagitimCizelgesi, views.js) — kullanıcının
      gösterdiği referans çizelgeye göre GÜN×SAAT×ÖĞRETMEN ızgarası (5 gün ×

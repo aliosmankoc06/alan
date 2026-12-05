@@ -4726,13 +4726,13 @@ function viewNormKadro() {
     <h2>Norm Kadro Hesabı</h2>
     <p class="small">Ders Programı'ndaki güncel ders atamalarınızdan otomatik hesaplanır — sınıflara ders/öğretmen ekledikçe/çıkardıkça burası da güncellenir. Öğrenci sayılarını ve koordinatörlük satırlarını elle girin.</p>
     ${dalFiltresi !== "ALL" && dalTanimiById(dalFiltresi) ? `<p class="pill info">Gösterilen AMP dersleri "${escHtml(dalTanimiById(dalFiltresi).ad)}" ile sınırlı — Koordinatörlük ve Şeflik satırları her zaman alan geneli gösterilir. Resmî Norm Kadro sayısını kontrol ederken sol menüden "Tüm Dallar"ı seçin; Excel'e aktarma her zaman alan genelini içerir.</p>` : ""}
-    ${belgeAracCubugu(dosyaAdi, true, "indirNormKadroExcel")}
+    ${belgeAracCubugu(dosyaAdi, false, "indirNormKadroExcel")}
   </div>
   <div class="print-area">
     ${belgeYazdirmaBasligi(dosyaAdi)}
     <div class="card" style="overflow-x:auto;">
       <table class="norm-kadro-tablo">
-        <colgroup><col style="width:3%"><col style="width:8%"><col style="width:8%"><col style="width:25%"><col style="width:9%"><col style="width:13%"><col style="width:12%"><col style="width:22%"></colgroup>
+        <colgroup><col style="width:5%"><col style="width:8%"><col style="width:8%"><col style="width:25%"><col style="width:9%"><col style="width:13%"><col style="width:12%"><col style="width:20%"></colgroup>
         <thead><tr><th>No</th><th>Sınıf</th><th>Öğrenci Sayısı</th><th>Ders Adı</th><th>Haftalık Saat</th><th>Grup Sayısı</th><th>Toplam Ders Saati</th><th>Açıklama</th></tr></thead>
         <tbody>${normKadroBolumBasligi("AMP MESLEKİ ALAN DERSLERİ")}</tbody>
         ${ampSatirlari}
