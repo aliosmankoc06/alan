@@ -12502,7 +12502,12 @@ function openTeacherCellModal(teacherId, day, hour) {
           <h3>${t.name} · ${DAYS[day]} · ${hour + 1}. saat</h3>
           <p class="small"><b>Koordinatörlük</b> — ${escHtml(cell.isletme || 'işletme belirlenmedi')}</p>
           ${isletmeDuzenleHtml}
-          <div class="row"><button class="btn danger" onclick="teacherGridRemoveCell('${cell.classId}',${day},${hour},'${cell.assignmentId}')">Kaldır</button></div>
+          <div class="row">
+            ${cell.locked
+              ? `<button class="btn" onclick="teacherGridToggleKoordLock('${cell.classId}','${cell.assignmentId}')">Kilidi Kaldır</button>`
+              : `<button class="btn" onclick="teacherGridToggleKoordLock('${cell.classId}','${cell.assignmentId}')">Kilitle</button>`}
+            <button class="btn danger" onclick="teacherGridRemoveCell('${cell.classId}',${day},${hour},'${cell.assignmentId}')">Kaldır</button>
+          </div>
           <div class="row"><button class="btn" onclick="closeModal()">Kapat</button></div>
         </div>
       </div>`;
@@ -12614,6 +12619,21 @@ function teacherGridSetKoordIsletme(classId, assignmentId) {
     delete S.schedule[k];
     S.schedule[scheduleKey(yeniClassId, c.day, c.hour)] = Object.assign({}, c, { classId: yeniClassId, isletme: isl.name });
   });
+  save(); closeModal(); renderMain();
+}
+// Kullanıcı isteği: diğer tüm ders hücrelerinde olduğu gibi Koordinatörlük
+// hücrelerinde de Kilitle/Kilidi Kaldır seçeneği bulunsun — tutarlılık için.
+// (Not: Koordinatörlük zaten "excludeFromDistribution" sınıfında olduğu
+// için "Programı Yenile" bu hücrelere hiç dokunmuyor, kilit durumundan
+// bağımsız olarak — bkz. distributeAllBestAsync. Yani bu kilit, dağıtım
+// motorunu etkilemez; sadece 🔒 işaretini ve görsel/anlamsal tutarlılığı
+// kontrol eder.) Blok birden çok saat kapsayabildiği için AYNI classId+
+// assignmentId'ye sahip TÜM hücreler birlikte kilitlenir/kilidi açılır.
+function teacherGridToggleKoordLock(classId, assignmentId) {
+  const hucreler = Object.values(S.schedule).filter(c => c.classId === classId && c.assignmentId === assignmentId);
+  if (hucreler.length === 0) return;
+  const yeniDurum = !hucreler[0].locked;
+  hucreler.forEach(c => { c.locked = yeniDurum; });
   save(); closeModal(); renderMain();
 }
 
