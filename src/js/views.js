@@ -4829,53 +4829,68 @@ async function indirNormKadroExcel(dosyaAdi) {
 /* ---- Ders Dağılım Çizelgesi (öğretmenlerin ders programı tek sayfada,
    müdür onayına sunulacak resmi özet) — kullanıcı isteği (2026 Aralık):
    "bütün öğretmenlerin ders programının içeriğinin kapsamlı göründüğü,
-   müdürün imza atacağı tek bir kağıt". Mevcut yerleştirilmiş S.schedule'dan
-   (gerçek program neyse o) türetilir — ayrı bir veri girişi gerektirmez.
-   İdari/Koordinatörlük saatleri AYRI SATIR olarak değil (gerçek PDF'te
-   ölçüldü: 6 öğretmen × her dersi için satır zaten tek sayfaya sığmayacak
-   kadar kalabalık çıkıyordu), sadece her öğretmenin alt toplam satırında
-   sayı olarak gösterilir — "Hepsi gösterilsin" isteği bu şekilde, satır
-   sayısını şişirmeden karşılanıyor. Kendi özel sıkışık sınıfı
-   (.ders-dagitim-tablo) var — Norm Kadro'nunkinden (.norm-kadro-tablo)
-   KASITLI OLARAK ayrı, çünkü bu tablo satır sayısı çok daha fazla ve daha
-   da sıkışık bir punto/dolgu gerektiriyor; ikisini aynı sınıfa bağlamak
-   Norm Kadro'nun kendi görünümünü de istemeden değiştirirdi. */
-function dersDagitimOgretmenSatirlari(teacherId) {
-  const gruplar = {};
-  Object.values(S.schedule).forEach(c => {
-    if (!c.teacherIds.includes(teacherId)) return;
-    if (c.classId === "cl-idari" || c.courseId === KOORD_COURSE_ID) return;
-    const cls = classById(c.classId);
-    const course = courseById(c.courseId);
-    if (!cls || !course) return;
-    const key = c.classId + "|" + c.assignmentId;
-    if (!gruplar[key]) gruplar[key] = { sinif: cls.name, ders: course.name, saat: 0 };
-    gruplar[key].saat++;
-  });
-  return Object.values(gruplar).sort((a, b) => a.sinif.localeCompare(b.sinif, "tr") || a.ders.localeCompare(b.ders, "tr"));
-}
+   müdürün imza atacağı tek bir kağıt". İlk sürüm (satır-listesi, öğretmen
+   başına sınıf/ders/saat dökümü) kullanıcının gördüğü GERÇEK referans
+   çizelgeye (kendi okulunun daha önce kullandığı Excel) göre kullanıcının
+   açık isteğiyle GÜN×SAAT×ÖĞRETMEN ızgarasına çevrildi: "Hangi gün, hangi
+   saat, hangi derse girecekleri belli olsun." Mevcut yerleştirilmiş
+   S.schedule'dan (gerçek program neyse o) türetilir — ayrı bir veri girişi
+   gerektirmez. Hücre etiketleme kuralı, zaten güvenilir olan
+   renderEditableTeacherGrid ile BİREBİR aynı (satır1: ders/Koordinatörlük
+   adı + kilitliyse 🔒, satır2: sınıf adı ya da işletme adı) — tutarlılık
+   için kasıtlı olarak kopyalandı. Referans dosyadaki "D.D.H NÖBET KULÜP"
+   satırı bu sistemde hiç TAKİP EDİLMEDİĞİ için (nöbet/kulüp ayrı bir veri
+   modeli değil) kasıtlı olarak eklenmedi — sessizce atlamak yerine altına
+   açık bir not düşülüyor. Kendi özel sıkışık sınıfı (.ders-dagitim-tablo)
+   var — Norm Kadro'nunkinden (.norm-kadro-tablo) KASITLI OLARAK ayrı,
+   çünkü sütun sayısı öğretmen sayısına göre DEĞİŞKEN ve çok daha sıkışık
+   bir punto/dolgu gerektiriyor. */
 function viewDersDagitimCizelgesi() {
   const kb = S.kurumBilgileri;
-  let siraNo = 0;
-  let genelToplamTumOgretmenler = 0;
-  const ogretmenBloklari = S.teachers.map(t => {
-    const rows = dersDagitimOgretmenSatirlari(t.id);
-    const dersSatirlari = rows.map(r => { siraNo++; return `<tr><td>${siraNo}</td><td>${escHtml(r.sinif)}</td><td>${escHtml(r.ders)}</td><td>${r.saat}</td></tr>`; }).join("")
-      || `<tr><td>${++siraNo}</td><td colspan="3" class="small">Henüz ders yerleşmedi.</td></tr>`;
-    const dersH = teacherDersLoad(t.id);
-    const koordH = teacherCoordHours(t.id);
-    const idariH = teacherIdariSaat(t.id);
-    const genel = teacherTotalHours(t.id);
-    genelToplamTumOgretmenler += genel;
-    const unvanEtiketi = t.unvan ? ` — ${escHtml(t.unvan)}` : "";
-    return `<tbody class="nk-sinif-blok">
-      <tr><td colspan="4" style="font-weight:700;background:var(--panel-2);">${escHtml(t.name)}${unvanEtiketi}</td></tr>
-      ${dersSatirlari}
-      <tr style="font-weight:700;"><td colspan="4">
-        Ders Saati (fiili): ${dersH} &nbsp;·&nbsp; Koordinatörlük: ${koordH} &nbsp;·&nbsp; İdari/Şeflik: ${idariH} &nbsp;·&nbsp; GENEL TOPLAM: ${genel} saat
-      </td></tr>
-    </tbody>`;
-  }).join("");
+  const teachers = S.teachers;
+  const grids = teachers.map(t => teacherWeeklySchedule(t.id));
+
+  function hucreIcerik(cell) {
+    if (!cell) return "";
+    const isKoord = cell.courseId === KOORD_COURSE_ID;
+    const isIdari = cell.classId === "cl-idari";
+    const course = courseById(cell.courseId);
+    let satir1, satir2;
+    if (isKoord) {
+      satir1 = "Koordinatörlük";
+      satir2 = cell.isletme || "İşletme belirlenmedi";
+    } else if (isIdari) {
+      satir1 = course ? course.name : "İdari Görev";
+      satir2 = "İdari Görev";
+    } else {
+      const cls = classById(cell.classId);
+      satir1 = course ? course.name : "?";
+      satir2 = cls ? cls.name : "";
+    }
+    return `<div class="ddc-c1">${escHtml(satir1)}${cell.locked ? " 🔒" : ""}</div><div class="ddc-c2">${escHtml(satir2)}</div>`;
+  }
+
+  let gridRows = "";
+  for (let day = 0; day < DAYS.length; day++) {
+    let gunSatirlari = "";
+    for (let h = 0; h < S.hoursPerDay; h++) {
+      const gunHucresi = h === 0 ? `<td rowspan="${S.hoursPerDay}" class="ddc-gun">${escHtml(DAYS[day])}</td>` : "";
+      const teacherHucreleri = grids.map(g => `<td>${hucreIcerik(g[day + "_" + h])}</td>`).join("");
+      gunSatirlari += `<tr>${gunHucresi}<td class="ddc-saat">${h + 1}</td>${teacherHucreleri}</tr>`;
+    }
+    gridRows += `<tbody class="ddc-gun-blok">${gunSatirlari}</tbody>`;
+  }
+
+  const dersRow = teachers.map(t => `<td>${teacherDersLoad(t.id)}</td>`).join("");
+  const koordRow = teachers.map(t => `<td>${teacherCoordHours(t.id)}</td>`).join("");
+  const idariRow = teachers.map(t => `<td>${teacherIdariSaat(t.id)}</td>`).join("");
+  const rehberlikRow = teachers.map(t => `<td>${teacherRehberlikSaat(t.id)}</td>`).join("");
+  const toplamRow = teachers.map(t => `<td>${teacherTotalHours(t.id)}</td>`).join("");
+
+  const sabitKolonSayisi = 2;
+  const teacherGenislik = (89 / Math.max(teachers.length, 1)).toFixed(2);
+  const colgroup = `<colgroup><col style="width:6%"><col style="width:5%">${teachers.map(() => `<col style="width:${teacherGenislik}%">`).join("")}</colgroup>`;
+  const baslikSatiri = `<tr><th colspan="${sabitKolonSayisi}">Gün / Saat</th>${teachers.map(t => `<th>${escHtml(t.name)}${t.unvan ? `<br><span style="font-weight:400;">${escHtml(t.unvan)}</span>` : ""}</th>`).join("")}</tr>`;
 
   const dosyaAdi = "Ders Dağılım Çizelgesi" + (S.akademikTakvim && S.akademikTakvim.ogretimYili ? " " + S.akademikTakvim.ogretimYili : "");
   const alanSefiEntry = S.yillikPlanImzaListesi.find(e => (e.unvan || "").toLocaleLowerCase("tr-TR").includes("alan şefi"));
@@ -4886,18 +4901,23 @@ function viewDersDagitimCizelgesi() {
   return `
   <div class="card no-print">
     <h2>Ders Dağılım Çizelgesi</h2>
-    <p class="small">Ders Programı'ndaki güncel, fiilen yerleştirilmiş programdan otomatik üretilir — her öğretmenin girdiği sınıf/ders/saat dökümü ve toplamları tek sayfada. Okul Müdürü onayına sunmak için yazdırın/indirin.</p>
+    <p class="small">Ders Programı'ndaki güncel, fiilen yerleştirilmiş programdan otomatik üretilir — hangi öğretmenin hangi gün/saatte hangi derse/sınıfa girdiği tek bir ızgarada, altında da öğretmen başına haftalık saat toplamları. Okul Müdürü onayına sunmak için yazdırın/indirin.</p>
+    <p class="small">Not: "D.D.H Nöbet/Kulüp" saatleri bu sistemde ayrı bir veri olarak takip edilmediği için çizelgeye dahil edilmemiştir.</p>
     ${belgeAracCubugu(dosyaAdi, true, null)}
   </div>
   <div class="print-area">
     ${belgeYazdirmaBasligi(dosyaAdi)}
     <div class="card" style="overflow-x:auto;">
       <table class="ders-dagitim-tablo">
-        <colgroup><col style="width:5%"><col style="width:18%"><col style="width:57%"><col style="width:20%"></colgroup>
-        <thead><tr><th>No</th><th>Sınıf</th><th>Ders</th><th>Haftalık Saat</th></tr></thead>
-        ${ogretmenBloklari}
-        <tbody>
-          <tr class="nk-genel-toplam" style="font-weight:700;"><td colspan="3">TÜM ÖĞRETMENLER GENEL TOPLAM</td><td>${genelToplamTumOgretmenler}</td></tr>
+        ${colgroup}
+        <thead>${baslikSatiri}</thead>
+        ${gridRows}
+        <tbody class="nk-sinif-blok">
+          <tr><td colspan="${sabitKolonSayisi}">Ders Saati (fiili)</td>${dersRow}</tr>
+          <tr><td colspan="${sabitKolonSayisi}">Koordinatörlük/İşletme</td>${koordRow}</tr>
+          <tr><td colspan="${sabitKolonSayisi}">İdari/Şeflik</td>${idariRow}</tr>
+          <tr><td colspan="${sabitKolonSayisi}">Rehberlik</td>${rehberlikRow}</tr>
+          <tr class="nk-genel-toplam" style="font-weight:700;"><td colspan="${sabitKolonSayisi}">GENEL TOPLAM</td>${toplamRow}</tr>
         </tbody>
       </table>
     </div>

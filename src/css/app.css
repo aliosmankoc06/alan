@@ -484,15 +484,29 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      genişliği + nowrap ile tek satıra sabitlendi. */
   .norm-kadro-tablo .pill{white-space:nowrap;}
   .nk-genel-toplam{font-size:10px;}
-  /* Ders Dağılım Çizelgesi (viewDersDagitimCizelgesi, views.js) — 6 öğretmenin
-     HER DERSİ satır satır listelendiği için Norm Kadro'dan (sınıf başına tek
-     satır) çok daha kalabalık; gerçek PDF'te ölçüldü, norm-kadro-tablo'nun
-     9px puntosuyla tek sayfaya hiç sığmıyordu (2 sayfaya bölünüyordu).
-     Maarif yıllık plan tablosuyla (37 haftalık, benzer yoğunlukta) aynı
-     deseni (7px punto + dar dolgu) kullanıyor — tek sayfaya sığdırıyor. */
-  .ders-dagitim-tablo{table-layout:fixed;font-size:7px;line-height:1.25;}
-  .ders-dagitim-tablo th,.ders-dagitim-tablo td{padding:1.5px 3px;overflow-wrap:break-word;word-break:break-word;}
-  .ders-dagitim-tablo th{font-size:7px;}
+  /* Ders Dağılım Çizelgesi (viewDersDagitimCizelgesi, views.js) — kullanıcının
+     gösterdiği referans çizelgeye göre GÜN×SAAT×ÖĞRETMEN ızgarası (5 gün ×
+     S.hoursPerDay saat satırı + 5 özet satırı, öğretmen sayısı kadar sütun).
+     Maarif yıllık plan tablosuyla aynı yoğun desen (çok küçük punto + dar
+     dolgu) kullanıyor, ama gerçek PDF'te ÖLÇÜLDÜ: 6 öğretmenlik test
+     verisiyle bile (50 satır + 5 özet satırı + imza bloğu) yazı okunabilir
+     kalacak en küçük boyuttayken dahi TEK sayfaya sığmıyor (2 sayfa
+     çıkıyor, her gün bloğu bölünmeden) — kullanıcıyla konuşulup bu 2
+     sayfalık sonuç KASITLI OLARAK kabul edildi (bkz. CLAUDE.md'deki uzun
+     veri tablosu istisnası). Daha da küçültmeye ÇALIŞILMASIN, 5 punto
+     altı pratikte okunamaz hale gelir. */
+  .ders-dagitim-tablo{table-layout:fixed;font-size:6.5px;line-height:1.15;}
+  .ders-dagitim-tablo th,.ders-dagitim-tablo td{padding:1px 2px;overflow-wrap:break-word;word-break:break-word;text-align:center;vertical-align:top;}
+  .ders-dagitim-tablo th{font-size:6.5px;}
+  .ders-dagitim-tablo .ddc-gun{font-weight:700;writing-mode:horizontal-tb;}
+  .ders-dagitim-tablo .ddc-saat{font-weight:600;}
+  .ders-dagitim-tablo .ddc-c1{font-weight:700;}
+  .ders-dagitim-tablo .ddc-c2{opacity:.8;}
+  /* Her gün bloğu (Pazartesi-Cuma, S.hoursPerDay satır) kendi tbody'sine
+     sarılıyor — Norm Kadro'nun nk-sinif-blok'uyla aynı mantık: rowspan'lı
+     "Gün" hücresi bir sayfanın ortasında öksüz kalmasın diye blok bütün
+     halinde bir sonraki sayfaya kaydırılır. */
+  .ders-dagitim-tablo tbody.ddc-gun-blok{page-break-inside:avoid;}
   /* Bir haftanın satırı tek sayfaya SIĞMIYORSA tarayıcı
      page-break-inside:avoid'i yok sayıp satırı ortadan bölüyordu — küçük
      font bunu neredeyse hep önlüyor, ama garanti olsun diye satır

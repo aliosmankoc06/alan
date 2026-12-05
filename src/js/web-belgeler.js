@@ -759,9 +759,12 @@ function webBuildWordHtml(innerHtml, landscape) {
   .norm-kadro-tablo .pill { white-space: nowrap; }
   .nk-genel-toplam { font-size: 8pt; }
   /* Ders Dağılım Çizelgesi — bkz. app.css'teki aynı kuralın (.ders-dagitim-tablo)
-     açıklaması; nk-sinif-blok kuralı yukarıda zaten tanımlı, aynen uygulanır. */
-  .ders-dagitim-tablo { table-layout: fixed; font-size: 6.5pt; line-height: 1.25; }
-  .ders-dagitim-tablo th, .ders-dagitim-tablo td { padding: 1pt 2.5pt; }
+     açıklaması: GÜN×SAAT×ÖĞRETMEN ızgarası, her gün bloğu kendi tbody'sinde. */
+  .ders-dagitim-tablo { table-layout: fixed; font-size: 6pt; line-height: 1.1; }
+  .ders-dagitim-tablo th, .ders-dagitim-tablo td { padding: 0.75pt 1.5pt; text-align: center; vertical-align: top; }
+  .ders-dagitim-tablo .ddc-c1 { font-weight: 700; }
+  .ders-dagitim-tablo .ddc-c2 { }
+  .ders-dagitim-tablo tbody.ddc-gun-blok { page-break-inside: avoid; mso-break-type: avoid; }
   input, textarea, select, button { display: none; }
 </style>
 </head>
