@@ -4826,6 +4826,16 @@ async function indirNormKadroExcel(dosyaAdi) {
   if (path) alert("Excel olarak kaydedildi:\n" + path);
 }
 
+/* Kullanıcı isteği: "ben program ikiyi oluşturdum, hangi programı imzaya
+   çıkacağımı oradan seçeyim, sistem otomatik çeksin" — "Kayıtlı
+   Programlarım" (Farklı Kaydet ile alınan isimli tam-kopya sürümler,
+   bkz. farkliKaydetSurum) arasından hangisinin Ders Dağılım Çizelgesi'ne
+   kaynak olacağını seçebilsin diye. null = şu anki (canlı) çalışma alanı. */
+let dersDagitimKaynakSurumId = null;
+function setDersDagitimKaynak(id) {
+  dersDagitimKaynakSurumId = id || null;
+  renderMain();
+}
 /* ---- Ders Dağılım Çizelgesi (öğretmenlerin ders programı tek sayfada,
    müdür onayına sunulacak resmi özet) — kullanıcı isteği (2026 Aralık):
    "bütün öğretmenlerin ders programının içeriğinin kapsamlı göründüğü,
@@ -4846,6 +4856,35 @@ async function indirNormKadroExcel(dosyaAdi) {
    çünkü sütun sayısı öğretmen sayısına göre DEĞİŞKEN ve çok daha sıkışık
    bir punto/dolgu gerektiriyor. */
 function viewDersDagitimCizelgesi() {
+  const versions = loadVersions();
+  const seciliSurum = dersDagitimKaynakSurumId ? versions.find(v => v.id === dersDagitimKaynakSurumId) : null;
+  if (dersDagitimKaynakSurumId && !seciliSurum) dersDagitimKaynakSurumId = null; // silinmiş sürüm — canlıya düş
+
+  const kaynakSeciciHtml = `<div class="no-print" style="margin:10px 0;">
+    <label class="small" style="display:block;margin-bottom:4px;">Hangi programdan oluşturulsun?</label>
+    <select onchange="setDersDagitimKaynak(this.value)" style="max-width:420px;">
+      <option value="" ${!seciliSurum ? "selected" : ""}>Şu Anki (Canlı) Program</option>
+      ${versions.slice().reverse().map(v => `<option value="${v.id}" ${seciliSurum && seciliSurum.id === v.id ? "selected" : ""}>${escHtml(v.name)}</option>`).join("")}
+    </select>
+    ${seciliSurum ? `<p class="small" style="margin-top:4px;">"${escHtml(seciliSurum.name)}" adlı kayıtlı programdan gösteriliyor — çalışma alanınız değişmedi, hiçbir şey açılmadı/üzerine yazılmadı.</p>` : ""}
+  </div>`;
+
+  // Seçili bir kayıtlı sürüm varsa, belge S'in GERÇEK canlı halini DEĞİL,
+  // o sürümün dondurulmuş verisini kullanarak üretilsin diye S GEÇİCİ
+  // OLARAK değiştiriliyor (openSavedProgram'daki gibi normalizeState +
+  // derin kopya) — ama openSavedProgram'ın aksine save() hiç çağrılmıyor
+  // ve fonksiyon bitmeden (senkron, hiçbir await yok) finally bloğunda
+  // GERÇEK S'e geri dönülüyor; kullanıcının canlı çalışma alanı hiç
+  // etkilenmiyor, sadece bu belgenin HTML'i o sürümün verisiyle kuruluyor.
+  const gercekS = S;
+  if (seciliSurum) S = normalizeState(JSON.parse(JSON.stringify(seciliSurum.data)));
+  try {
+    return gercekDersDagitimCizelgesiHtml(kaynakSeciciHtml);
+  } finally {
+    S = gercekS;
+  }
+}
+function gercekDersDagitimCizelgesiHtml(kaynakSeciciHtml) {
   const kb = S.kurumBilgileri;
   const teachers = S.teachers;
   const grids = teachers.map(t => teacherWeeklySchedule(t.id));
@@ -4913,6 +4952,7 @@ function viewDersDagitimCizelgesi() {
     <h2>Ders Dağılım Çizelgesi</h2>
     <p class="small">Ders Programı'ndaki güncel, fiilen yerleştirilmiş programdan otomatik üretilir — hangi öğretmenin hangi gün/saatte hangi derse/sınıfa girdiği tek bir ızgarada, altında da öğretmen başına haftalık saat toplamları. Okul Müdürü onayına sunmak için yazdırın/indirin.</p>
     <p class="small">Not: "D.D.H Nöbet/Kulüp" saatleri bu sistemde ayrı bir veri olarak takip edilmediği için çizelgeye dahil edilmemiştir.</p>
+    ${kaynakSeciciHtml}
     ${belgeAracCubugu(dosyaAdi, true, null)}
   </div>
   <div class="print-area">
@@ -4937,7 +4977,6 @@ function viewDersDagitimCizelgesi() {
           <div style="height:46px;border-bottom:1px solid #999;margin-bottom:8px;"></div>
           <div style="font-weight:700;">${escHtml(alanSefiAdi)}</div>
           <div style="font-size:11px;">${escHtml(kb.alanAdi || "")} Alan Şefi</div>
-          <div style="font-size:11px;">Hazırlayan</div>
         </td>
         <td style="border:none;text-align:center;width:50%;padding:0 12px;">
           <div style="height:46px;border-bottom:1px solid #999;margin-bottom:8px;"></div>
