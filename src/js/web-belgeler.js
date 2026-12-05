@@ -765,6 +765,7 @@ function webBuildWordHtml(innerHtml, landscape) {
   .ders-dagitim-tablo .ddc-c1 { font-weight: 700; }
   .ders-dagitim-tablo .ddc-c2 { }
   .ders-dagitim-tablo tbody.ddc-gun-blok { page-break-inside: avoid; mso-break-type: avoid; }
+  .ders-dagitim-tablo tr.ddc-ayrac td { border: none; padding: 0; height: 4pt; }
   input, textarea, select, button { display: none; }
 </style>
 </head>

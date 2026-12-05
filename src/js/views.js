@@ -4867,9 +4867,13 @@ function viewDersDagitimCizelgesi() {
       satir1 = course ? course.name : "?";
       satir2 = cls ? cls.name : "";
     }
-    return `<div class="ddc-c1">${escHtml(satir1)}${cell.locked ? " 🔒" : ""}</div><div class="ddc-c2">${escHtml(satir2)}</div>`;
+    // Resmi/imzalanacak bir belge olduğu için kilit işareti (🔒) kullanıcı
+    // isteğiyle bu çizelgede hiç gösterilmiyor (editable öğretmen
+    // programındaki 🔒 kuralına dokunulmadı, bu sadece bu belgeye özel).
+    return `<div class="ddc-c1">${escHtml(satir1)}</div><div class="ddc-c2">${escHtml(satir2)}</div>`;
   }
 
+  const toplamKolon = 2 + teachers.length;
   let gridRows = "";
   for (let day = 0; day < DAYS.length; day++) {
     let gunSatirlari = "";
@@ -4878,7 +4882,13 @@ function viewDersDagitimCizelgesi() {
       const teacherHucreleri = grids.map(g => `<td>${hucreIcerik(g[day + "_" + h])}</td>`).join("");
       gunSatirlari += `<tr>${gunHucresi}<td class="ddc-saat">${h + 1}</td>${teacherHucreleri}</tr>`;
     }
-    gridRows += `<tbody class="ddc-gun-blok">${gunSatirlari}</tbody>`;
+    // Kullanıcı isteği: günler tablo gibi kesintisiz/bütün görünmesin,
+    // birbirine karışmasın diye her günün sonuna (son gün hariç) boş bir
+    // ayraç satırı ekleniyor — bu satır day'in KENDİ tbody'sine ait
+    // (page-break-inside:avoid bloğunun dışına taşmasın, Gün hücresinin
+    // rowspan'ını da etkilemesin diye).
+    const ayracSatiri = day < DAYS.length - 1 ? `<tr class="ddc-ayrac"><td colspan="${toplamKolon}"></td></tr>` : "";
+    gridRows += `<tbody class="ddc-gun-blok">${gunSatirlari}${ayracSatiri}</tbody>`;
   }
 
   const dersRow = teachers.map(t => `<td>${teacherDersLoad(t.id)}</td>`).join("");
