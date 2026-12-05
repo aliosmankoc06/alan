@@ -245,6 +245,7 @@ function yatayKaydirmaButonlariniGuncelle() {
 // "return" olursa olsun) her zaman yatay kaydırma butonlarını güncelleyen
 // tek giriş noktası — gerçek içerik doldurma mantığı renderMainIcerik()'te.
 function renderMain() {
+  tumSiniflaraOtomatikOgretmenSayisiUygula();
   renderMainIcerik();
   yatayKaydirmaButonlariniGuncelle();
 }
@@ -4462,7 +4463,20 @@ function normKadroGrupSayisi(grade, ogrenciSayisi) {
    eklemek, toplam ders saatini arttırıp adaleti kolaylaştırmak için)
    isteniyor — bu yüzden elle arttırmaya izin veriliyor (setAssignmentTeacherCount),
    sadece formülün ALTINA düşürülemiyor. */
-function sinifOgrenciSayisi(classId) { return S.normKadro.ogrenciSayilari[classId]; }
+// Kullanıcı bulgusu (2026 Aralık): "Sistemden otomatik çekecek sayıyı" dedi —
+// Norm Kadro'da elle girilmiş bir sayı yoksa bile, Öğrenci Listesi
+// modülünde o sınıfın gerçek kaydı varsa (okul zaten PDF/Word'den
+// yüklemiş), hiçbir elle müdahale GEREKMEDEN oradan otomatik okunur.
+// Elle girilmiş bir sayı varsa o önceliklidir (ör. henüz Öğrenci
+// Listesi'ne işlenmemiş yeni bir dönem için geçici bir tahmin girilebilsin).
+function sinifOgrenciSayisi(classId) {
+  const manuel = S.normKadro.ogrenciSayilari[classId];
+  if (typeof manuel === "number") return manuel;
+  const cls = classById(classId);
+  if (!cls) return undefined;
+  const n = ogrencilerForSinif(cls.name).length;
+  return n > 0 ? n : undefined;
+}
 function otomatikOgretmenSayisi(cls) { return normKadroGrupSayisi(cls.grade, sinifOgrenciSayisi(cls.id)); }
 function uygulaOtomatikOgretmenSayisi(classId) {
   const cls = classById(classId);
@@ -4479,10 +4493,24 @@ function uygulaOtomatikOgretmenSayisi(classId) {
   // olmasın (burada SADECE "gerekli öğretmen sayısı" bilgisi güncelleniyor,
   // zaten yerleştirilmiş programa/hücrelere dokunulmuyor — o koruma hâlâ
   // geçerli, bkz. distributeAllBestAsync'in kilitli atamaları atlaması).
+  let degisti = false;
   cls.assignments.forEach(a => {
     if (a.manualTeacherCount && (a.teacherCount || 0) >= grup) return;
-    a.teacherCount = grup;
+    if (a.teacherCount !== grup) { a.teacherCount = grup; degisti = true; }
   });
+  return degisti;
+}
+// Kullanıcı isteği: "sistemden otomatik çekecek, elle hiçbir şey yapmama
+// gerek kalmayacak" — bu yüzden tek bir ekrana/butona bağlı kalmadan, HER
+// render'da sessizce tüm sınıflar için çalıştırılır (ucuz bir işlem — sınıf×
+// ders sayısı kadar basit bir döngü). Gerçekten bir şey değiştiyse hemen
+// save() da ediliyor — kullanıcı başka hiçbir işlem yapmadan sekmeyi
+// kapatsa bile düzeltme kalıcı olsun diye (sadece ekranda görünüp
+// kaydedilmeyen "hayalet" bir düzelt me olmasın).
+function tumSiniflaraOtomatikOgretmenSayisiUygula() {
+  let herhangiDegisti = false;
+  S.classes.forEach(cls => { if (cls.id !== "cl-idari" && !cls.id.startsWith("isletme-")) { if (uygulaOtomatikOgretmenSayisi(cls.id)) herhangiDegisti = true; } });
+  if (herhangiDegisti) save();
 }
 function setNormKadroOgrenciSayisi(classId, value) {
   const n = parseInt(value);
