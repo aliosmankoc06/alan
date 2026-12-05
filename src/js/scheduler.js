@@ -7,8 +7,25 @@ function blockKey(classId, day, hour) { return classId + "_" + day + "_" + hour;
 function teacherBlockKey(teacherId, day, hour) { return teacherId + "_" + day + "_" + hour; }
 
 function isClassFree(classId, day, hour) {
+  // "İdari Görevler" (Planlama Bakım Onarım) gerçek bir sınıf değil —
+  // birden çok öğretmen kendi ayrı bakım/planlama görevini AYNI ANDA
+  // yapabilir (kullanıcı isteği: "isterse 4 öğretmen de aynı gün aynı
+  // saatte planlama bakım onarım alabilir, bunun için bir derslik yok").
+  // Normal sınıflarda "aynı anda iki ders olamaz" kısıtı anlamlı ama
+  // idaride hiç uygulanmaz — her öğretmenin kendi müsaitliği zaten ayrıca
+  // (isTeacherFreeAt) kontrol ediliyor.
+  if (classId === "cl-idari") return true;
   if (S.blockedSlots[blockKey(classId, day, hour)]) return false;
   return !S.schedule[scheduleKey(classId, day, hour)];
+}
+// İdari Görevler'de birden çok öğretmenin aynı gün/saate yazılabilmesi için
+// (bkz. isClassFree) yazma/silme anahtarına assignmentId de eklenir —
+// aksi halde farklı öğretmenlerin hücreleri aynı "cl-idari_gün_saat"
+// anahtarını paylaşıp birbirinin üzerine yazardı. Gerçek sınıflarda
+// davranış DEĞİŞMEDİ (scheduleKey ile birebir aynı sonucu verir).
+function scheduleWriteKey(classId, assignmentId, day, hour) {
+  if (classId === "cl-idari") return classId + "-" + assignmentId + "_" + day + "_" + hour;
+  return scheduleKey(classId, day, hour);
 }
 
 function isTeacherOffAt(teacherId, day, hour) {

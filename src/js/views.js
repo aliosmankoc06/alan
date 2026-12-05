@@ -12030,7 +12030,7 @@ function bulkAddCourseToSelected(teacherId) {
     if (isTeacherOffAt(teacherId, day, hour)) { skipped.push(`${DAYS[day]} ${hour + 1}. saat (izinli)`); return; }
     if (S.teacherBlockedSlots[teacherBlockKey(teacherId, day, hour)]) { skipped.push(`${DAYS[day]} ${hour + 1}. saat (kilitli-boş)`); return; }
     if (!isClassFree(classId, day, hour)) { skipped.push(`${DAYS[day]} ${hour + 1}. saat (sınıfın başka dersi var)`); return; }
-    const key = scheduleKey(classId, day, hour);
+    const key = scheduleWriteKey(classId, a.id, day, hour);
     if (!areRoomsFree(a.roomIds, day, hour, key)) { skipped.push(`${DAYS[day]} ${hour + 1}. saat (mekan dolu)`); return; }
     S.schedule[key] = { day, hour, classId, assignmentId: a.id, courseId: a.courseId, teacherIds: [teacherId], roomIds: (a.roomIds || []).slice() };
     placed++;
@@ -12106,7 +12106,7 @@ function openTeacherCellModal(teacherId, day, hour) {
         <div class="modal">
           <h3>${t.name} · ${DAYS[day]} · ${hour + 1}. saat</h3>
           <p class="small"><b>Koordinatörlük</b> — ${escHtml(cell.isletme || 'işletme belirlenmedi')}</p>
-          <div class="row"><button class="btn danger" onclick="teacherGridRemoveCell('${cell.classId}',${day},${hour})">Kaldır</button></div>
+          <div class="row"><button class="btn danger" onclick="teacherGridRemoveCell('${cell.classId}',${day},${hour},'${cell.assignmentId}')">Kaldır</button></div>
           <div class="row"><button class="btn" onclick="closeModal()">Kapat</button></div>
         </div>
       </div>`;
@@ -12125,7 +12125,7 @@ function openTeacherCellModal(teacherId, day, hour) {
             ${cell.locked
               ? `<button class="btn" onclick="unlockAssignment('${cell.classId}','${cell.assignmentId}'); closeModal();">Kilidi Kaldır</button>`
               : `<button class="btn" onclick="lockAssignment('${cell.classId}','${cell.assignmentId}'); closeModal();">Kilitle</button>`}
-            <button class="btn danger" onclick="teacherGridRemoveCell('${cell.classId}',${day},${hour})">Kaldır</button>
+            <button class="btn danger" onclick="teacherGridRemoveCell('${cell.classId}',${day},${hour},'${cell.assignmentId}')">Kaldır</button>
           </div>
           <div class="row"><button class="btn" onclick="closeModal()">Kapat</button></div>
         </div>
@@ -12220,14 +12220,14 @@ function teacherGridAddCell(teacherId, day, hour) {
   if (!a) { alert("Geçerli bir ders seçin."); return; }
   const checked = Array.from(document.querySelectorAll(".tgrid-t-check:checked")).map(el => el.value);
   if (!checked.includes(teacherId)) checked.push(teacherId);
-  const key = scheduleKey(classId, day, hour);
+  const key = scheduleWriteKey(classId, a.id, day, hour);
   if (!isClassFree(classId, day, hour)) { alert("Bu saatte sınıfın başka bir dersi var."); return; }
   if (!areRoomsFree(a.roomIds, day, hour, key)) { alert("Bu saatte seçili mekan(lar)dan biri kullanılıyor."); return; }
   S.schedule[key] = { day, hour, classId, assignmentId: a.id, courseId: a.courseId, teacherIds: checked, roomIds: (a.roomIds || []).slice(), locked: true };
   save(); closeModal(); renderMain();
 }
-function teacherGridRemoveCell(classId, day, hour) {
-  delete S.schedule[scheduleKey(classId, day, hour)];
+function teacherGridRemoveCell(classId, day, hour, assignmentId) {
+  delete S.schedule[scheduleWriteKey(classId, assignmentId, day, hour)];
   save(); closeModal(); renderMain();
 }
 function teacherBlockSlot(teacherId, day, hour) {
