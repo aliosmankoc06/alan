@@ -484,6 +484,15 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      genişliği + nowrap ile tek satıra sabitlendi. */
   .norm-kadro-tablo .pill{white-space:nowrap;}
   .nk-genel-toplam{font-size:10px;}
+  /* Ders Dağılım Çizelgesi (viewDersDagitimCizelgesi, views.js) — 6 öğretmenin
+     HER DERSİ satır satır listelendiği için Norm Kadro'dan (sınıf başına tek
+     satır) çok daha kalabalık; gerçek PDF'te ölçüldü, norm-kadro-tablo'nun
+     9px puntosuyla tek sayfaya hiç sığmıyordu (2 sayfaya bölünüyordu).
+     Maarif yıllık plan tablosuyla (37 haftalık, benzer yoğunlukta) aynı
+     deseni (7px punto + dar dolgu) kullanıyor — tek sayfaya sığdırıyor. */
+  .ders-dagitim-tablo{table-layout:fixed;font-size:7px;line-height:1.25;}
+  .ders-dagitim-tablo th,.ders-dagitim-tablo td{padding:1.5px 3px;overflow-wrap:break-word;word-break:break-word;}
+  .ders-dagitim-tablo th{font-size:7px;}
   /* Bir haftanın satırı tek sayfaya SIĞMIYORSA tarayıcı
      page-break-inside:avoid'i yok sayıp satırı ortadan bölüyordu — küçük
      font bunu neredeyse hep önlüyor, ama garanti olsun diye satır

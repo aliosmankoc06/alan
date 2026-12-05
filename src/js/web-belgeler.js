@@ -758,6 +758,10 @@ function webBuildWordHtml(innerHtml, landscape) {
   .norm-kadro-tablo th, .norm-kadro-tablo td { padding: 2pt 3pt; }
   .norm-kadro-tablo .pill { white-space: nowrap; }
   .nk-genel-toplam { font-size: 8pt; }
+  /* Ders Dağılım Çizelgesi — bkz. app.css'teki aynı kuralın (.ders-dagitim-tablo)
+     açıklaması; nk-sinif-blok kuralı yukarıda zaten tanımlı, aynen uygulanır. */
+  .ders-dagitim-tablo { table-layout: fixed; font-size: 6.5pt; line-height: 1.25; }
+  .ders-dagitim-tablo th, .ders-dagitim-tablo td { padding: 1pt 2.5pt; }
   input, textarea, select, button { display: none; }
 </style>
 </head>

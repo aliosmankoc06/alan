@@ -10,6 +10,7 @@ const MODULES = [
   { id: "ders-bilgi-formu", label: "Ders Bilgi Formları", icon: "stack", group: "Ders Planlama" },
   { id: "ogrenci-listesi", label: "Öğrenci Listesi", icon: "school", group: "Öğrenci & Kadro" },
   { id: "norm-kadro", label: "Norm Kadro", icon: "chart", group: "Öğrenci & Kadro" },
+  { id: "ders-dagitim-cizelgesi", label: "Ders Dağılım Çizelgesi", icon: "report", group: "Öğrenci & Kadro" },
   { id: "toplantilar", label: "Toplantılar", icon: "users", group: "Toplantılar" },
   { id: "dal-yerlestirme", label: "Dal Yerleştirme", icon: "shuffle", group: "Dal Yerleştirme" },
   { id: "staj-yerlestirme", label: "Staj Yerleştirme", icon: "briefcase", group: "Staj" },
@@ -258,6 +259,7 @@ function renderMainIcerik() {
   if (activeModule === "ders-bilgi-formu") { el.innerHTML = viewDersBilgiFormu(); return; }
   if (activeModule === "ogrenci-listesi") { el.innerHTML = viewOgrenciListesi(); return; }
   if (activeModule === "norm-kadro") { el.innerHTML = viewNormKadro(); return; }
+  if (activeModule === "ders-dagitim-cizelgesi") { el.innerHTML = viewDersDagitimCizelgesi(); return; }
   if (activeModule === "toplantilar") {
     el.innerHTML = activeToplantiTab === "il" ? viewPlaceholderModule("İl Zümresi", "İl zümre toplantı tutanaklarınızı buraya birlikte kuracağız.")
       : activeToplantiTab === "rehberlik-raporu" ? viewRehberlikFaaliyetRaporu()
@@ -4822,6 +4824,100 @@ async function indirNormKadroExcel(dosyaAdi) {
   const payload = extractNormKadroForExcel();
   const path = await belge.exportNormKadroExcel(guvenliDosyaAdi(dosyaAdi) + ".xlsx", payload);
   if (path) alert("Excel olarak kaydedildi:\n" + path);
+}
+
+/* ---- Ders Dağılım Çizelgesi (öğretmenlerin ders programı tek sayfada,
+   müdür onayına sunulacak resmi özet) — kullanıcı isteği (2026 Aralık):
+   "bütün öğretmenlerin ders programının içeriğinin kapsamlı göründüğü,
+   müdürün imza atacağı tek bir kağıt". Mevcut yerleştirilmiş S.schedule'dan
+   (gerçek program neyse o) türetilir — ayrı bir veri girişi gerektirmez.
+   İdari/Koordinatörlük saatleri AYRI SATIR olarak değil (gerçek PDF'te
+   ölçüldü: 6 öğretmen × her dersi için satır zaten tek sayfaya sığmayacak
+   kadar kalabalık çıkıyordu), sadece her öğretmenin alt toplam satırında
+   sayı olarak gösterilir — "Hepsi gösterilsin" isteği bu şekilde, satır
+   sayısını şişirmeden karşılanıyor. Kendi özel sıkışık sınıfı
+   (.ders-dagitim-tablo) var — Norm Kadro'nunkinden (.norm-kadro-tablo)
+   KASITLI OLARAK ayrı, çünkü bu tablo satır sayısı çok daha fazla ve daha
+   da sıkışık bir punto/dolgu gerektiriyor; ikisini aynı sınıfa bağlamak
+   Norm Kadro'nun kendi görünümünü de istemeden değiştirirdi. */
+function dersDagitimOgretmenSatirlari(teacherId) {
+  const gruplar = {};
+  Object.values(S.schedule).forEach(c => {
+    if (!c.teacherIds.includes(teacherId)) return;
+    if (c.classId === "cl-idari" || c.courseId === KOORD_COURSE_ID) return;
+    const cls = classById(c.classId);
+    const course = courseById(c.courseId);
+    if (!cls || !course) return;
+    const key = c.classId + "|" + c.assignmentId;
+    if (!gruplar[key]) gruplar[key] = { sinif: cls.name, ders: course.name, saat: 0 };
+    gruplar[key].saat++;
+  });
+  return Object.values(gruplar).sort((a, b) => a.sinif.localeCompare(b.sinif, "tr") || a.ders.localeCompare(b.ders, "tr"));
+}
+function viewDersDagitimCizelgesi() {
+  const kb = S.kurumBilgileri;
+  let siraNo = 0;
+  let genelToplamTumOgretmenler = 0;
+  const ogretmenBloklari = S.teachers.map(t => {
+    const rows = dersDagitimOgretmenSatirlari(t.id);
+    const dersSatirlari = rows.map(r => { siraNo++; return `<tr><td>${siraNo}</td><td>${escHtml(r.sinif)}</td><td>${escHtml(r.ders)}</td><td>${r.saat}</td></tr>`; }).join("")
+      || `<tr><td>${++siraNo}</td><td colspan="3" class="small">Henüz ders yerleşmedi.</td></tr>`;
+    const dersH = teacherDersLoad(t.id);
+    const koordH = teacherCoordHours(t.id);
+    const idariH = teacherIdariSaat(t.id);
+    const genel = teacherTotalHours(t.id);
+    genelToplamTumOgretmenler += genel;
+    const unvanEtiketi = t.unvan ? ` — ${escHtml(t.unvan)}` : "";
+    return `<tbody class="nk-sinif-blok">
+      <tr><td colspan="4" style="font-weight:700;background:var(--panel-2);">${escHtml(t.name)}${unvanEtiketi}</td></tr>
+      ${dersSatirlari}
+      <tr style="font-weight:700;"><td colspan="4">
+        Ders Saati (fiili): ${dersH} &nbsp;·&nbsp; Koordinatörlük: ${koordH} &nbsp;·&nbsp; İdari/Şeflik: ${idariH} &nbsp;·&nbsp; GENEL TOPLAM: ${genel} saat
+      </td></tr>
+    </tbody>`;
+  }).join("");
+
+  const dosyaAdi = "Ders Dağılım Çizelgesi" + (S.akademikTakvim && S.akademikTakvim.ogretimYili ? " " + S.akademikTakvim.ogretimYili : "");
+  const alanSefiEntry = S.yillikPlanImzaListesi.find(e => (e.unvan || "").toLocaleLowerCase("tr-TR").includes("alan şefi"));
+  const idariGorevler = classById("cl-idari");
+  const idariAlanSefi = S.teachers.find(t => (idariGorevler ? idariGorevler.assignments : []).some(a => a.courseId === "pbo-10" && (a.eligibleTeacherIds || []).includes(t.id)));
+  const alanSefiAdi = (alanSefiEntry && alanSefiEntry.ad) || (idariAlanSefi && idariAlanSefi.name) || "";
+
+  return `
+  <div class="card no-print">
+    <h2>Ders Dağılım Çizelgesi</h2>
+    <p class="small">Ders Programı'ndaki güncel, fiilen yerleştirilmiş programdan otomatik üretilir — her öğretmenin girdiği sınıf/ders/saat dökümü ve toplamları tek sayfada. Okul Müdürü onayına sunmak için yazdırın/indirin.</p>
+    ${belgeAracCubugu(dosyaAdi, true, null)}
+  </div>
+  <div class="print-area">
+    ${belgeYazdirmaBasligi(dosyaAdi)}
+    <div class="card" style="overflow-x:auto;">
+      <table class="ders-dagitim-tablo">
+        <colgroup><col style="width:5%"><col style="width:18%"><col style="width:57%"><col style="width:20%"></colgroup>
+        <thead><tr><th>No</th><th>Sınıf</th><th>Ders</th><th>Haftalık Saat</th></tr></thead>
+        ${ogretmenBloklari}
+        <tbody>
+          <tr class="nk-genel-toplam" style="font-weight:700;"><td colspan="3">TÜM ÖĞRETMENLER GENEL TOPLAM</td><td>${genelToplamTumOgretmenler}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card print-no-break">
+      <table style="table-layout:fixed;width:100%;border:none;margin-top:28px;"><tr>
+        <td style="border:none;text-align:center;width:50%;padding:0 12px;">
+          <div style="height:46px;border-bottom:1px solid #999;margin-bottom:8px;"></div>
+          <div style="font-weight:700;">${escHtml(alanSefiAdi)}</div>
+          <div style="font-size:11px;">${escHtml(kb.alanAdi || "")} Alan Şefi</div>
+          <div style="font-size:11px;">Hazırlayan</div>
+        </td>
+        <td style="border:none;text-align:center;width:50%;padding:0 12px;">
+          <div style="height:46px;border-bottom:1px solid #999;margin-bottom:8px;"></div>
+          <div style="font-weight:700;">UYGUNDUR<br>${escHtml(kb.mudurAdi || "")}</div>
+          <div style="font-size:11px;">OKUL MÜDÜRÜ</div>
+          <div style="font-size:11px;">…../…../..........</div>
+        </td>
+      </tr></table>
+    </div>
+  </div>`;
 }
 
 /* ---- Toplantı Tutanakları (Şube Öğretmenler Kurulu / Zümre Toplantısı / Veli Toplantısı) ---- */
