@@ -4481,8 +4481,21 @@ function otomatikOgretmenSayisi(cls) { return normKadroGrupSayisi(cls.grade, sin
 function uygulaOtomatikOgretmenSayisi(classId) {
   const cls = classById(classId);
   if (!cls || cls.id === "cl-idari" || cls.id.startsWith("isletme-")) return;
+  let degisti = false;
+  // Kullanıcı bulgusu (2026 Aralık): "Rehberlik'e hep uyarı veriyor, o da
+  // ekstra bir şey, ders sayısından saymıyoruz zaten — bir öğretmen girecek
+  // şekilde net olsun." Rehberlik sonradan ELLE eklenen, tek öğretmenli,
+  // sınıf mevcuduyla hiç ilgisi olmayan ayrı bir görev (bkz. scheduler.js
+  // teacherRehberlikSaat) — Norm Kadro formülüne göre ÖLÇEKLENMEMELİ, her
+  // zaman TAM 1 öğretmen gerektirir. Bu kontrol, altındaki "mevcut henüz
+  // girilmedi" erken çıkışından ÖNCE, KOŞULSUZ yapılır — yoksa mevcut hiç
+  // girilmemiş bir sınıfta Rehberlik'in eski/bozuk bir sayısı hiç düzelmezdi.
+  cls.assignments.forEach(a => {
+    const course = courseById(a.courseId);
+    if (course && course.name === "Rehberlik" && a.teacherCount !== 1) { a.teacherCount = 1; degisti = true; }
+  });
   const grup = otomatikOgretmenSayisi(cls);
-  if (grup === null) return;
+  if (grup === null) return degisti;
   // Kullanıcı bulgusu (2026 Aralık): "Malzeme Bilgisi"ne (10-A, 20 öğrenci —
   // formül 2 diyor) ESKİ, sistemin bu özellikten önceki varsayılan verisinden
   // kalma 3 sayısı yazılıydı; önceki Math.max koruması bunu "kullanıcı bilinçli
@@ -4493,8 +4506,9 @@ function uygulaOtomatikOgretmenSayisi(classId) {
   // olmasın (burada SADECE "gerekli öğretmen sayısı" bilgisi güncelleniyor,
   // zaten yerleştirilmiş programa/hücrelere dokunulmuyor — o koruma hâlâ
   // geçerli, bkz. distributeAllBestAsync'in kilitli atamaları atlaması).
-  let degisti = false;
   cls.assignments.forEach(a => {
+    const course = courseById(a.courseId);
+    if (course && course.name === "Rehberlik") return;
     if (a.manualTeacherCount && (a.teacherCount || 0) >= grup) return;
     if (a.teacherCount !== grup) { a.teacherCount = grup; degisti = true; }
   });
@@ -11165,8 +11179,10 @@ function viewSinif() {
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <span><strong>${course.name}</strong> <span class="small">— ${course.hours} saat/hafta · bloklar: ${(course.blocks || []).join("+")}</span></span>
             <div style="display:flex;align-items:center;gap:8px;">
-              <label class="small">Öğretmen sayısı:</label>
-              <input type="number" min="${otomatikOgretmenSayisi(cls) || 1}" max="6" value="${a.teacherCount || 1}" style="width:60px" onchange="setAssignmentTeacherCount('${cls.id}','${a.id}',this.value)" ${locked ? 'disabled' : ''} title="Norm Kadro formülüne göre en az ${otomatikOgretmenSayisi(cls) || 1} — Sınıf Mevcudu arttıkça bu da otomatik yükselir. Daha fazla öğretmene (ör. iş yükünü dengelemek için) ihtiyacınız varsa buradan arttırabilirsiniz, ama formülün altına inemezsiniz.">
+              ${course.name === "Rehberlik"
+                ? `<span class="pill info" title="Rehberlik sonradan elle eklenen, tek öğretmenli ayrı bir görev — Norm Kadro formülüne göre ölçeklenmez">Öğretmen: 1 (sabit)</span>`
+                : `<label class="small">Öğretmen sayısı:</label>
+              <input type="number" min="${otomatikOgretmenSayisi(cls) || 1}" max="6" value="${a.teacherCount || 1}" style="width:60px" onchange="setAssignmentTeacherCount('${cls.id}','${a.id}',this.value)" ${locked ? 'disabled' : ''} title="Norm Kadro formülüne göre en az ${otomatikOgretmenSayisi(cls) || 1} — Sınıf Mevcudu arttıkça bu da otomatik yükselir. Daha fazla öğretmene (ör. iş yükünü dengelemek için) ihtiyacınız varsa buradan arttırabilirsiniz, ama formülün altına inemezsiniz.">`}
               <button class="btn danger" onclick="removeAssignment('${cls.id}','${a.id}')">Kaldır</button>
             </div>
           </div>
@@ -11401,7 +11417,8 @@ function setAssignmentTeacherCount(classId, assignmentId, value) {
   const cls = classById(classId);
   const a = cls.assignments.find(x => x.id === assignmentId);
   if (!a) return;
-  const taban = cls.id === "cl-idari" ? 1 : (otomatikOgretmenSayisi(cls) || 1);
+  const course = courseById(a.courseId);
+  const taban = (cls.id === "cl-idari" || (course && course.name === "Rehberlik")) ? 1 : (otomatikOgretmenSayisi(cls) || 1);
   a.teacherCount = Math.max(taban, parseInt(value) || taban);
   // Formülün ÜZERİNE bilinçli çıkarılmışsa işaretlenir (uygulaOtomatikOgretmenSayisi
   // bunu daha sonra geri düşürmesin diye) — tam tabana denk geliyorsa (ya da
@@ -11635,7 +11652,7 @@ function preDistributionChecks() {
     if (cls.excludeFromDistribution) return;
     cls.assignments.forEach(a => {
       const course = courseById(a.courseId);
-      if (!course) return;
+      if (!course || course.name === "Rehberlik") return;
       const poolSize = (a.eligibleTeacherIds || []).length;
       if ((a.teacherCount || 0) > 0 && poolSize === 0) {
         warnings.push({
