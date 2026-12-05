@@ -754,9 +754,9 @@ function webBuildWordHtml(innerHtml, landscape) {
      (.norm-kadro-tablo .nk-sinif-blok) açıklaması; Word da sınıf başlığını
      kendi ders satırlarından koparmasın diye aynı kural burada da var. */
   .norm-kadro-tablo tbody.nk-sinif-blok { page-break-inside: avoid; mso-break-type: avoid; }
-  .norm-kadro-tablo { table-layout: fixed; font-size: 7.5pt; }
-  .norm-kadro-tablo th, .norm-kadro-tablo td { padding: 2pt 3pt; }
-  .norm-kadro-tablo .pill { white-space: nowrap; }
+  .norm-kadro-tablo { table-layout: fixed; font-size: 5.5pt; line-height: 1.15; }
+  .norm-kadro-tablo th, .norm-kadro-tablo td { padding: 0.5pt 2pt; }
+  .norm-kadro-tablo .pill { white-space: nowrap; font-size: 6.5pt; padding: 0.5pt 3pt; }
   .nk-genel-toplam { font-size: 8pt; }
   /* Ders Dağılım Çizelgesi — bkz. app.css'teki aynı kuralın (.ders-dagitim-tablo)
      açıklaması: GÜN×SAAT×ÖĞRETMEN ızgarası, her gün bloğu kendi tbody'sinde. */

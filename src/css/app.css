@@ -475,14 +475,22 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      durum-tespit-tablo) aynı desen: table-layout:fixed + yukarıdaki
      colgroup + küçültülmüş punto/dolgu, içeriği olabildiğince tek sayfaya
      sığdırıyor (hâlâ sığmıyorsa, yukarıdaki nk-sinif-blok kuralı en azından
-     bir sınıfın başlığıyla derslerinin AYRI sayfalara düşmesini önlüyor). */
-  .norm-kadro-tablo{table-layout:fixed;font-size:9px;}
-  .norm-kadro-tablo th,.norm-kadro-tablo td{padding:2px 4px;overflow-wrap:break-word;word-break:break-word;}
+     bir sınıfın başlığıyla derslerinin AYRI sayfalara düşmesini önlüyor).
+     (2026 Aralık, REGRESYON DÜZELTMESİ: dersler arttıkça 9px/2px dolgu
+     yetmez oldu, gerçek PDF'te 2 sayfaya bölünüyordu — 7px/1px'e düşürüldü,
+     gerçek PDF'te tek sayfaya sığdığı doğrulandı.) */
+  .norm-kadro-tablo{table-layout:fixed;font-size:6.5px;line-height:1.15;}
+  .norm-kadro-tablo th,.norm-kadro-tablo td{padding:0.75px 2.5px;overflow-wrap:break-word;word-break:break-word;}
   /* "öğr. sayısı girin" uyarı rozeti (öğrenci sayısı henüz girilmemiş
      sınıflarda) dar Grup Sayısı sütununda 2 satıra bölünüp o satırın
      yüksekliğini 2 katına çıkarıyordu — gerçek PDF'te doğrulandı, sütun
      genişliği + nowrap ile tek satıra sabitlendi. */
-  .norm-kadro-tablo .pill{white-space:nowrap;}
+  /* Gerçek PDF'te ölçüldü: .pill'in genel/ekran boyutu (10px punto,
+     2.5px 9px dolgu, app.css:274) tablo kendi puntosunu küçültse bile
+     SABİT kalıyordu — satır yüksekliğini bu rozet belirliyordu, tüm
+     tabloyu 6.5px'e indirmek tek başına yetmemişti. Rozet de tabloyla
+     aynı yoğunluğa indirildi. */
+  .norm-kadro-tablo .pill{white-space:nowrap;font-size:6.5px;padding:0.5px 4px;}
   .nk-genel-toplam{font-size:10px;}
   /* Ders Dağılım Çizelgesi (viewDersDagitimCizelgesi, views.js) — kullanıcının
      gösterdiği referans çizelgeye göre GÜN×SAAT×ÖĞRETMEN ızgarası (5 gün ×
