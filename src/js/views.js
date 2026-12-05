@@ -10672,13 +10672,17 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
   });
 
   // Sınıflar: 9-11 bir üst sınıfa (ders ataması sıfırlanır), 12 mezun olup kaldırılır.
+  // (classId AYNI kalır — sadece name/grade değişir — bu yüzden classId'ye
+  // bağlı HER ŞEYİN aşağıda ayrıca temizlenmesi gerekiyor, bkz. iki not.)
   const mezunSinifIdleri = new Set();
+  const bumpedSinifIdleri = new Set();
   S.classes.forEach(c => {
     if (c.grade >= 9 && c.grade <= 11) {
       const yeniAd = sinifAdiBirUstSinifaBump(c.name);
       if (yeniAd) c.name = yeniAd;
       c.grade += 1;
       c.assignments = [];
+      bumpedSinifIdleri.add(c.id);
       // assignments sıfırlanınca eski S.schedule hücreleri (eski
       // ders/öğretmen atamalarına ait) yetim kalıyordu — isClassFree/
       // isTeacherFreeAt bunları hâlâ "dolu" sayıp yeni yılın Otomatik
@@ -10690,6 +10694,15 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
     }
   });
   mezunSinifIdleri.forEach(id => clearClassSchedule(id));
+  // Norm Kadro'daki ELLE girilmiş öğrenci sayısı classId'ye bağlı — bumped
+  // bir sınıfta (ör. eski 10-A, şimdi 11-A, AYNI id) eski mevcut sayısı
+  // (ör. 22) öylece kalıp yeni sınıfın gerçek öğrenci sayısından TAMAMEN
+  // bağımsız, yanlış bir Norm Kadro hesabına yol açıyordu (denetimde
+  // bulundu, gerçek geçişle doğrulandı: manuel sayı aynen taşınıyordu).
+  // Silinince sinifOgrenciSayisi() otomatik olarak güncel Öğrenci
+  // Listesi'nden gerçek sayıyı çeker (zaten mevcut davranış) — kullanıcı
+  // isterse yine elle üzerine yazabilir.
+  [...bumpedSinifIdleri, ...mezunSinifIdleri].forEach(id => { delete S.normKadro.ogrenciSayilari[id]; });
   S.classes = S.classes.filter(c => !mezunSinifIdleri.has(c.id));
   if (activeClassId && mezunSinifIdleri.has(activeClassId)) activeClassId = S.classes[0] ? S.classes[0].id : null;
 
