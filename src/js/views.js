@@ -4469,9 +4469,20 @@ function uygulaOtomatikOgretmenSayisi(classId) {
   if (!cls || cls.id === "cl-idari" || cls.id.startsWith("isletme-")) return;
   const grup = otomatikOgretmenSayisi(cls);
   if (grup === null) return;
-  // Math.max: formülün ALTINDA kalan bir sayıyı tabana çeker, ama kullanıcının
-  // elle tabanın ÜZERİNE çıkardığı bir sayıyı asla geri düşürmez.
-  cls.assignments.forEach(a => { if (!isAssignmentLocked(classId, a.id)) a.teacherCount = Math.max(grup, a.teacherCount || 0); });
+  // Kullanıcı bulgusu (2026 Aralık): "Malzeme Bilgisi"ne (10-A, 20 öğrenci —
+  // formül 2 diyor) ESKİ, sistemin bu özellikten önceki varsayılan verisinden
+  // kalma 3 sayısı yazılıydı; önceki Math.max koruması bunu "kullanıcı bilinçli
+  // arttırmış" sanıp HİÇ düzeltmiyordu. Artık gerçek bilinçli bir arttırma
+  // SADECE setAssignmentTeacherCount'un bıraktığı manualTeacherCount
+  // bayrağıyla ayırt ediliyor — bayrak yoksa (eski veri ya da hiç
+  // dokunulmamış) sayı HER ZAMAN formüle birebir eşitlenir, kilitli olsun
+  // olmasın (burada SADECE "gerekli öğretmen sayısı" bilgisi güncelleniyor,
+  // zaten yerleştirilmiş programa/hücrelere dokunulmuyor — o koruma hâlâ
+  // geçerli, bkz. distributeAllBestAsync'in kilitli atamaları atlaması).
+  cls.assignments.forEach(a => {
+    if (a.manualTeacherCount && (a.teacherCount || 0) >= grup) return;
+    a.teacherCount = grup;
+  });
 }
 function setNormKadroOgrenciSayisi(classId, value) {
   const n = parseInt(value);
@@ -11330,6 +11341,11 @@ function setAssignmentTeacherCount(classId, assignmentId, value) {
   if (!a) return;
   const taban = cls.id === "cl-idari" ? 1 : (otomatikOgretmenSayisi(cls) || 1);
   a.teacherCount = Math.max(taban, parseInt(value) || taban);
+  // Formülün ÜZERİNE bilinçli çıkarılmışsa işaretlenir (uygulaOtomatikOgretmenSayisi
+  // bunu daha sonra geri düşürmesin diye) — tam tabana denk geliyorsa (ya da
+  // tabanın altına yazmaya çalışılıp kırpıldıysa) bayrak kaldırılır, böylece
+  // sonraki bir mevcut değişikliğinde yine otomatik takip eder.
+  a.manualTeacherCount = a.teacherCount > taban;
   if (!a.eligibleTeacherIds || a.eligibleTeacherIds.length === 0) {
     a.eligibleTeacherIds = S.teachers.map(t => t.id);
   }
@@ -11809,6 +11825,7 @@ function viewDersDoluluk() {
       let durum, pillClass;
       if (yerlesen === 0) { durum = "Henüz yerleşmedi"; pillClass = "warn"; }
       else if (yerlesen < gerekli) { durum = `Eksik (${yerlesen}/${gerekli})`; pillClass = "warn"; }
+      else if (yerlesen > gerekli) { durum = `Fazla (${yerlesen}/${gerekli}) — "Programı Yenile" ile düzelir`; pillClass = "info"; }
       else { durum = "Tamam"; pillClass = "ok"; }
       rows.push({ sinif: cls.name, ders: course.name, gerekli, havuz, yerlesen, durum, pillClass, potansiyel: havuz > gerekli });
     });
@@ -11816,7 +11833,7 @@ function viewDersDoluluk() {
   // Eksik/henüz yerleşmemiş olanlar üstte, sonra havuzu gerekliden büyük
   // (isterseniz öğretmen sayısını arttırabileceğiniz) dersler, sonra tamamlar.
   rows.sort((a, b) => {
-    const rank = r => r.pillClass === "warn" ? 0 : (r.potansiyel ? 1 : 2);
+    const rank = r => r.pillClass === "warn" ? 0 : (r.pillClass === "info" || r.potansiyel ? 1 : 2);
     return rank(a) - rank(b);
   });
   const body = rows.map(r => `<tr>
