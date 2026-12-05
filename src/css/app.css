@@ -335,6 +335,25 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
 .print-only-row{display:none;}
 
 @media print{
+  /* Koyu tema açıkken yazdırma/PDF'e geçildiğinde TÜM kartlar/tablolar
+     karanlık renklerde basılıyordu (gerçek PDF'te doğrulandı — .card,
+     th arka planı, metin rengi hep koyu tema değişkenlerini okuyor, body
+     arka planını beyaza çevirmek tek başına yetmiyor çünkü kartların
+     kendi arka planı var(--panel) gibi ayrı değişkenlere bağlı). Aşağıdaki
+     sınıf-seviyesi renklerle (.sched-cell) aynı mantıkla, bütün temel
+     değişkenleri burada ışık (light) değerlerine sabitliyoruz — yazdırılan
+     belge ekran teması ne olursa olsun HER ZAMAN okunaklı/açık çıksın diye.
+     Seçici olarak hem :root hem html[data-theme="dark"] hedefleniyor,
+     ikincisi normalde :root'tan daha spesifik olduğu için (aşağıdaki kural
+     kaynak sırasında SONRA geldiği için) onu da ezebiliyor. */
+  :root,html[data-theme="dark"]{
+    --bg:#EEF1F6; --panel:#FFFFFF; --panel-2:#F4F6FA; --panel-3:#E9EDF3;
+    --ink:#151A24; --ink-soft:#5B6272; --line:#E2E6EE; --line-strong:#CBD1DE;
+    --accent-bg:#FBEEDD; --accent-ink:#8A4A10;
+    --teal-bg:#E2F5EE; --teal-ink:#075A45; --teal-card-bg:#E2F5EE;
+    --warn-bg:#FCEAE6; --warn:#B3311F;
+    --heading:#0E1B33;
+  }
   .sidebar,.no-print{display:none !important;}
   .app-shell{display:block;}
   body{background:#fff;color:#000;font-size:11.5px;}
