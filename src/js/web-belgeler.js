@@ -738,6 +738,7 @@ function webBuildWordHtml(innerHtml, landscape) {
      koca bir sayfa). */
   .staj-devam-tablo { table-layout: fixed; font-size: 7pt; }
   .staj-devam-tablo th, .staj-devam-tablo td { padding: 1pt 2pt; }
+  .staj-devam-tablo .pill { font-size: 7pt; padding: 0.5pt 3pt; }
   .staj-devam-isletme { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .staj-devam-tablo td .print-only-inline { display: block; overflow: hidden; white-space: nowrap; }
   .sn-roster-tablo { table-layout: fixed; }

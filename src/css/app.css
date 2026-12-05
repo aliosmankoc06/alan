@@ -423,6 +423,11 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      bozulmasın. */
   .staj-devam-tablo{table-layout:fixed;font-size:8.5px;}
   .staj-devam-tablo th,.staj-devam-tablo td{padding:1px 2px;}
+  /* Norm Kadro'da bulunan aynı hata sınıfı: Dönem Toplam eşiği aşan
+     öğrencinin hücresindeki uyarı rozeti (.pill) genel/ekran boyutunda
+     (10px) kalıp SADECE o öğrencinin satırını diğerlerinden belirgin
+     şekilde daha uzun gösteriyordu — tablonun kendi 8.5px'ine indirildi. */
+  .staj-devam-tablo .pill{font-size:8.5px;padding:0.5px 4px;}
   .staj-devam-isletme{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   /* Gün hücrelerindeki kısa etiket (YOK/S.Yok/ÖS.Yok/Okul/Tatil) — otomatik
      okul/tatil doldurma eklendikçe bu etiketler artık neredeyse her hafta
