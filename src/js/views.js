@@ -7441,8 +7441,14 @@ function viewSonucKarnesi() {
   const sn = sinavNotlariBul(bar.cls.name, bar.course.name, activeNotDonem);
   const pn = performansNotlariBul(bar.cls.name, bar.course.name, activeNotDonem);
   const dosyaAdi = "Sonuç Karnesi - " + bar.course.name + " - " + bar.cls.name + " - " + activeNotDonem + ". Dönem";
+  // (2026 Aralık) Kullanıcı isteği doğrultusunda her belge ayrı ayrı kontrol
+  // edildi: bu tablo sadece 8-9 dar/sayısal sütun taşıyor (Sıra No/Okul No/
+  // Ad/2 sınav/Uygulama/2 performans ort./Genel Ortalama) — gerçek PDF'te
+  // ölçüldü, yatayda sayfanın ÇEYREĞİNİ bile doldurmuyordu (Norm Kadro'da
+  // bulunanın tam tersi durumu: burada gereksiz yere yatay kullanılıyordu).
+  // Dikey çok daha uygun.
   return `${bar.html}
-  <div class="card no-print">${belgeAracCubugu(dosyaAdi, true)}</div>
+  <div class="card no-print">${belgeAracCubugu(dosyaAdi, false)}</div>
   <div class="print-area"><div class="card" style="overflow-x:auto;">${renderSonucKarnesi(bar, sn, pn)}</div></div>`;
 }
 
