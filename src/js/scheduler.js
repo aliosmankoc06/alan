@@ -202,7 +202,10 @@ function diagnoseTeacherShortfall(teacherId) {
 function diagnoseSpreadBlock() {
   const flexPool = S.teachers.filter(t => t.hoursMode !== "exact" && typeof t.hoursTarget === "number");
   if (flexPool.length < 2) return "";
-  const loads = flexPool.map(t => ({ id: t.id, name: teacherById(t.id).name, load: teacherDersLoad(t.id) }));
+  // rebalanceAfterGreedy/scheduleQualityScore ile aynı ölçüt (Genel Toplam —
+  // bkz. oradaki gerekçe) kullanılmazsa bu tanı metni onlarla tutarsız,
+  // yanlış öğretmeni/sayıyı gösterebilir.
+  const loads = flexPool.map(t => ({ id: t.id, name: teacherById(t.id).name, load: teacherTotalHours(t.id) }));
   const over = loads.slice().sort((a, b) => b.load - a.load)[0];
   const under = loads.slice().sort((a, b) => a.load - b.load)[0];
   if (over.load - under.load <= 2 || over.id === under.id) return "";
@@ -495,7 +498,14 @@ function rebalanceAfterGreedy(maxIters) {
   for (let iter = 0; iter < maxIters; iter++) {
     const flexPool = S.teachers.filter(t => t.hoursMode !== "exact" && typeof t.hoursTarget === "number");
     if (flexPool.length < 2) return;
-    const loads = flexPool.map(t => ({ id: t.id, load: teacherDersLoad(t.id) }));
+    // scheduleQualityScore ile AYNI adalet ölçütü (Genel Toplam — bkz. oradaki
+    // gerekçe) kullanılmazsa, bu fonksiyon fiili ders saatini eşitlemeye
+    // çalışırken skor fonksiyonu Genel Toplam'ı eşitlemeye çalışır ve ikisi
+    // birbirini geçersiz kılar. Takas yine SADECE gerçek ders hücrelerini
+    // taşır (idari/koordinatörlük/Rehberlik hücreleri aşağıda zaten hariç) —
+    // sadece KİME daha fazla ders saati gerektiğine karar verirken Genel
+    // Toplam'a bakılıyor.
+    const loads = flexPool.map(t => ({ id: t.id, load: teacherTotalHours(t.id) }));
     const maxLoad = Math.max(...loads.map(x => x.load));
     const minLoad = Math.min(...loads.map(x => x.load));
     if (maxLoad - minLoad <= 2) return;
@@ -561,11 +571,27 @@ function scheduleQualityScore() {
   // belirlenmiş bir sayı ve diğerleriyle eşit olması beklenmez — onu eşitlik
   // havuzuna dahil etmek spread'i yapay olarak devasa gösterip (ör. 35-6=29)
   // asıl sorunu (esnek öğretmenler arasındaki 35 vs 28 farkını) etkisiz bir
-  // sinyale dönüştürüyordu. Fiili ders saati (teacherDersLoad) kullanılıyor
-  // ki idari/şeflik görevi olan biri bu yüzden "zaten yeterince yüklü"
-  // sayılıp adalet karşılaştırmasından haksız yere avantajlı çıkmasın.
+  // sinyale dönüştürüyordu.
+  // (2026 Aralık, kullanıcı bulgusu) Burada eskiden fiili ders saati
+  // (teacherDersLoad) kullanılıyordu — "idari/şeflik görevi olan biri bu
+  // yüzden zaten yeterince yüklü sayılıp adalet karşılaştırmasından haksız
+  // yere avantajlı çıkmasın" diye. Ama bu TERSİNE bir haksızlığa yol açtı:
+  // şeflik görevi (Planlama Bakım Onarım, 6-10 saat) SADECE isim olarak
+  // atanmış 4 öğretmene verilebiliyor; bu görevi olmayan bir öğretmen (ör.
+  // sıradan bir Alan Öğretmeni) sadece ders saati eşitlenince bile GENEL
+  // TOPLAMDA (ders+idari+rehberlik) şeflerin 6-10 saat gerisinde kalıyordu
+  // — "herkesin saati eşit olsun" beklentisiyle açıkça çelişiyordu. Adalet
+  // karşılaştırması artık Genel Toplam'a (teacherTotalHours — ders+
+  // koordinatörlük+idari/şeflik+Rehberlik, tabloda gösterilen aynı sayı)
+  // bakıyor; idari/şeflik görevi olmayan bir öğretmene bu farkı kapatmanın
+  // TEK yolu daha fazla ders saati olduğu için (idari/Rehberlik atamaları
+  // zaten elle, kişiye özel yapılıyor — motor bunları başka bir öğretmene
+  // kaydıramaz), bu motoru otomatik olarak "daha fazla ders ver" yönüne
+  // iter. Asgari hedef kontrolü (capPenalty, under20 — "en az X saat FİİLEN
+  // derse girme" yönetmelik zorunluluğu) KASITLI OLARAK hâlâ SADECE fiili
+  // ders saatine bakıyor, değişmedi.
   const fairnessPool = S.teachers.filter(t => t.hoursMode !== "exact");
-  const fairnessHours = fairnessPool.map(t => teacherDersLoad(t.id));
+  const fairnessHours = fairnessPool.map(t => teacherTotalHours(t.id));
   const maxH = fairnessHours.length ? Math.max(...fairnessHours) : 0;
   const minH = fairnessHours.length ? Math.min(...fairnessHours) : 0;
   const spread = maxH - minH;

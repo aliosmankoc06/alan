@@ -11814,11 +11814,13 @@ function viewProgramlar() {
     const nedenMetni = !ok ? diagnoseTeacherShortfall(t.id) : "";
     return `<tr><td>${t.name}</td><td>${dersH}</td><td>${koordH}</td><td>${idariH}</td><td>${rehberlikH}</td><td><b>${hrs}</b></td><td>${modeLabel}</td><td><span class="pill ${ok ? 'ok' : 'warn'}" ${nedenMetni ? `title="${escHtml(nedenMetni)}"` : ''}>${ok ? 'Uygun' : 'Hedefte değil'}</span>${nedenMetni ? `<div class="small" style="margin-top:2px;color:var(--ink-soft);">${escHtml(nedenMetni)}</div>` : ''}</td></tr>`;
   }).join("");
-  // Öğretmenler arası "ders saati adaleti" gösterge amaçlı bu özette de
-  // SADECE esnek (sabit hedefi olmayan) öğretmenler ve SADECE fiili ders
-  // saati üzerinden hesaplanıyor — bkz. scheduler.js scheduleQualityScore
-  // içindeki aynı mantığın (ve gerekçesinin) ayrıntılı açıklaması.
-  const fairnessHoursNow = S.teachers.filter(t => t.hoursMode !== "exact").map(t => teacherDersLoad(t.id));
+  // Öğretmenler arası "adalet" gösterge amaçlı bu özette de SADECE esnek
+  // (sabit hedefi olmayan) öğretmenler üzerinden, ama Genel Toplam'a göre
+  // hesaplanıyor — bkz. scheduler.js scheduleQualityScore içindeki aynı
+  // mantığın (ve gerekçesinin, kullanıcı bulgusu: şeflik görevi olmayan bir
+  // öğretmen sadece ders saati eşitlenince bile Genel Toplamda geride
+  // kalıyordu) ayrıntılı açıklaması.
+  const fairnessHoursNow = S.teachers.filter(t => t.hoursMode !== "exact").map(t => teacherTotalHours(t.id));
   const spreadNow = fairnessHoursNow.length ? Math.max(...fairnessHoursNow) - Math.min(...fairnessHoursNow) : 0;
   return `
   <div class="card no-print">
@@ -11835,8 +11837,8 @@ function viewProgramlar() {
     </div>
   </div>
   <div class="card no-print">
-    <h2>Öğretmen Haftalık Saat Kontrolü (fiili ders saati, adalet hedefi: en fazla 2 saat fark)</h2>
-    <p class="small">"Ders Saati" SADECE gerçek sınıflara anlatılan dersleri sayar — Koordinatörlük, idari/şeflik (Planlama Bakım Onarım) ve Rehberlik ayrı sütunlarda gösterilip Genel Toplam'a eklenir ama Hedef/Durum'u ETKİLEMEZ (Rehberlik ayrıca otomatik dağıtıma hiç dahil edilmez, boş bir hücreye elle eklenir): Alan/Atölye Şefliği gibi sabit ("tam X saat") bir görevi olan öğretmenler bu adalet karşılaştırmasına hiç dahil edilmez. Esnek (sabit hedefi olmayan) öğretmenler arasında en yüksek ile en düşük fiili ders saati arasındaki fark şu an: <b>${spreadNow} saat</b> ${spreadNow <= 2 ? '(uygun)' : '(hedefin üzerinde — "Programı Yenile" ile yeniden dengelenebilir)'}${spreadNow > 2 ? `<br><span style="color:var(--warn);">${escHtml(diagnoseSpreadBlock())}</span>` : ''}</p>
+    <h2>Öğretmen Haftalık Saat Kontrolü (Genel Toplam, adalet hedefi: en fazla 2 saat fark)</h2>
+    <p class="small">"Ders Saati" SADECE gerçek sınıflara anlatılan dersleri sayar — Koordinatörlük, idari/şeflik (Planlama Bakım Onarım) ve Rehberlik ayrı sütunlarda gösterilip Genel Toplam'a eklenir. Asgari hedef/Durum SADECE ders saatine bakar (yönetmelik zorunluluğu — idari/Rehberlik buraya sayılmaz), ama öğretmenler arası <b>adalet karşılaştırması Genel Toplam'a</b> bakar (Rehberlik ayrıca otomatik dağıtıma hiç dahil edilmez, boş bir hücreye elle eklenir): şeflik görevi olmayan bir öğretmenin bu farkı kapatmasının tek yolu daha fazla ders saati olduğu için, motor otomatik olarak buna yönelir. Alan/Atölye Şefliği gibi sabit ("tam X saat") bir hedefi olan öğretmenler bu adalet karşılaştırmasına hiç dahil edilmez. Esnek (sabit hedefi olmayan) öğretmenler arasında en yüksek ile en düşük Genel Toplam arasındaki fark şu an: <b>${spreadNow} saat</b> ${spreadNow <= 2 ? '(uygun)' : '(hedefin üzerinde — "Programı Yenile" ile yeniden dengelenebilir)'}${spreadNow > 2 ? `<br><span style="color:var(--warn);">${escHtml(diagnoseSpreadBlock())}</span>` : ''}</p>
     <table><tr><th>Öğretmen</th><th>Ders Saati (fiili)</th><th>Koordinatörlük Saati</th><th>İdari/Şeflik Saati</th><th>Rehberlik Saati</th><th>Genel Toplam</th><th>Hedef</th><th>Durum</th></tr>${teacherRows}</table>
   </div>
   <div class="card no-print">${belgeAracCubugu(dosyaAdi, true, "indirProgramlarScheduleExcel")}</div>
