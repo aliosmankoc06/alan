@@ -4326,6 +4326,20 @@ function addOgrenciListesiTek() {
   const soyad = document.getElementById("ol-yeni-soyad").value.trim();
   const cinsiyet = document.getElementById("ol-yeni-cinsiyet").value;
   const pansiyon = document.getElementById("ol-yeni-pansiyon").value.trim();
+  // mergeOgrenciListesiImport (PDF/Word yükleme) öğrenciyi SADECE okulNo'ya
+  // bakarak eşliyor (bkz. yukarısı) — bu formdan okulNo'su zaten var olan bir
+  // öğrenci eklenirse (yazım hatası veya aynı öğrencinin iki kez eklenmesi),
+  // bir sonraki PDF/Word yüklemesinde ikisinden hangisinin güncelleneceği
+  // belirsizleşir ve sessiz bir kayıt çoğalması oluşur (denetimde bulundu).
+  // Boş okulNo (henüz numarası belli olmayan yeni nakil öğrenci) kontrole
+  // dahil değil — sadece DOLU ve ÇAKIŞAN bir numara engelleniyor.
+  if (okulNo) {
+    const mevcut = S.ogrenciListesi.find(o => o.okulNo === okulNo);
+    if (mevcut) {
+      alert(`"${okulNo}" numaralı öğrenci zaten listede var: ${mevcut.ad} ${mevcut.soyad} (${mevcut.sinif}).\n\nAynı Öğrenci No ile ikinci bir kayıt eklenemez — numarayı kontrol edin veya mevcut kaydı güncelleyin.`);
+      return;
+    }
+  }
   S.ogrenciListesi.push({ id: uid("ol"), sinif: activeOgrenciListesiSinif, okulNo, ad, soyad, cinsiyet, pansiyon });
   save(); renderMain();
 }

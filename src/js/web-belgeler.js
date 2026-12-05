@@ -721,6 +721,16 @@ function webBuildWordHtml(innerHtml, landscape) {
   .print-only-cell { display: table-cell; }
   .print-only-inline { display: inline; }
   .print-no-break { page-break-inside: avoid; mso-break-type: avoid; }
+  /* .pill (ör. Öğretmenler'deki Alan/Atölye Şefi rozeti, Norm Kadro'daki
+     "öğr. sayısı girin" uyarısı) PDF'te app.css'in genel .pill kuralıyla
+     renkli/yuvarlak basılıyordu ama Word'de hiç stillenmemişti — düz,
+     biçimsiz metin olarak çıkıyordu (ekran/PDF ile Word tutarsızdı,
+     gerçek Word HTML'i açılıp görüldü). app.css'teki açık (light) tema
+     renkleriyle birebir aynı üç varyant burada da tanımlanıyor. */
+  .pill { display: inline-block; padding: 1pt 6pt; border-radius: 8pt; font-weight: 700; font-size: 9pt; }
+  .pill.ok { background: #E2F5EE; color: #075A45; }
+  .pill.warn { background: #FCEAE6; color: #B3311F; }
+  .pill.info { background: #FBEEDD; color: #8A4A10; }
   /* Maarif Model yıllık plan tablosu 9 sütun — ekrandaki/yazdırmadaki aynı
      küçük punto ve sabit sütun düzeni burada da uygulanmazsa Word her
      hücreyi 10.5pt'le, çok dar sütunlarda devasa kelime kelime satırlara
