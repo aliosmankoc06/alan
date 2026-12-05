@@ -11744,7 +11744,7 @@ function viewProgramlar() {
     <p class="small">Sistem tek denemeyle yetinmiyor — onlarca farklı sıralama/kombinasyon deneyip <b>en az boşta ders bırakan, en dengeli saat dağıtan</b> sonucu seçiyor. Bu birkaç saniye sürebilir. 12. sınıflar için önce "Sınıflar ve Ders Atama" ekranından okula geldikleri günleri seçmeniz gerekir. Koordinatörlük saatleri de bu dağıtıma dahildir — bkz. <b>Koordinatörlük</b> sekmesi.</p>
     <div class="row" style="max-width:460px"><button class="btn primary" onclick="refreshProgram()">Programı Yenile (baştan farklı kombinasyonla dağıt)</button>
     <button class="btn danger" onclick="resetAll()">Tüm Dağıtımı Sıfırla</button></div>
-    <p class="small" style="margin-top:14px;">Boş bir hücreye tıklayın: ders ekleyin ya da o saati boşta kilitleyin. Dolu bir hücreye tıklayın: dersi kilitleyin ya da kaldırın. Bir öğretmenin programında birden fazla hücrede aynı anda işlem yapmak için o öğretmenin başlığındaki <b>Çoklu Seçim</b>'i açın.</p>
+    <p class="small" style="margin-top:14px;">Boş bir hücreye tıklayın: ders ekleyin ya da o saati boşta kilitleyin. Dolu bir hücreye tıklayın: dersi kilitleyin ya da kaldırın. Bir öğretmenin programında birden fazla hücrede aynı anda işlem yapmak için o öğretmenin başlığındaki <b>Çoklu Seçim</b>'i açın: ardışık olmayan saatleri (ör. 2. ve 5.) tek tek tıklayarak seçime ekleyip <b>Uygula</b> ile toplu işleyin, ya da basılı tutup sürükleyerek bitişik bir aralığı (ör. 2-3-4-5) tek hamlede seçin — aralığı bırakınca işlem penceresi otomatik açılır.</p>
     <div style="margin-bottom:10px;">${hoursSummary}</div>
     <div class="row" style="flex-wrap:wrap;margin-bottom:6px;">
       <span class="small" style="align-self:center;font-weight:600;">Ekranda göster:</span>
@@ -11785,7 +11785,7 @@ function renderEditableTeacherGrid(teacherId) {
     <h2 style="margin:0;">${t.name} Haftalık Programı</h2>
     <div style="display:flex;gap:6px;align-items:center;">
       <button class="btn ${gridMultiSelect ? 'primary' : ''}" style="padding:4px 9px;font-size:11px;" onclick="toggleMultiSelectFor('${teacherId}')">${gridMultiSelect ? '✓ Çoklu Seçim Açık' : 'Çoklu Seçim'}</button>
-      ${gridMultiSelect && selectedTeacherCells.size > 0 ? `<button class="btn" style="padding:4px 9px;font-size:11px;" onclick="clearSelection()">Seçimi Temizle (${selectedTeacherCells.size})</button>` : ``}
+      ${gridMultiSelect && selectedTeacherCells.size > 0 ? `<button class="btn primary" style="padding:4px 9px;font-size:11px;" onclick="applySelectedCells('${teacherId}')">Uygula (${selectedTeacherCells.size})</button><button class="btn" style="padding:4px 9px;font-size:11px;" onclick="clearSelection()">Seçimi Temizle</button>` : ``}
     </div>
   </div>
   <div class="print-only" style="text-align:center;margin-bottom:22px;">
@@ -11845,30 +11845,57 @@ function clearSelection() {
   selectedTeacherCells.clear();
   renderMain();
 }
+// Önceden her tek tıklama (sürüklemeden, sadece bas-bırak) seçimi TAMAMEN
+// SIFIRLAYIP o tek hücreyle hemen toplu işlem penceresini açıyordu —
+// birbirini takip etmeyen birkaç saati (ör. 2. ve 5.) teker teker
+// tıklayarak biriktirmek mümkün değildi, her tıklama "tek tek" işlem
+// açtırıyordu (kullanıcı bulgusu). Artık GERÇEK bir sürükleme (basılı
+// tutup başka hücreye geçmek) hâlâ o aralığı seçip bırakınca otomatik
+// pencereyi açıyor (hızlı/bitişik seçim için) — ama sürüklemeden yapılan
+// tek bir tıklama artık sadece o hücreyi MEVCUT seçime ekliyor/çıkarıyor,
+// pencereyi hemen açmıyor; biriktirilen seçim üstteki "Uygula" butonuyla
+// (applySelectedCells) işleme alınıyor.
 let isDragging = false;
+let dragAnchorKey = null;
+let dragMoved = false;
+let dragAdding = true;
 function startCellDrag(e, day, hour) {
   if (e && e.preventDefault) e.preventDefault();
   isDragging = true;
-  selectedTeacherCells = new Set([day + "_" + hour]);
-  renderMain();
+  dragMoved = false;
+  dragAnchorKey = day + "_" + hour;
+  dragAdding = !selectedTeacherCells.has(dragAnchorKey);
 }
 function continueCellDrag(day, hour) {
   if (!isDragging) return;
+  dragMoved = true;
   const key = day + "_" + hour;
-  if (!selectedTeacherCells.has(key)) {
-    selectedTeacherCells.add(key);
-    renderMain();
-  }
+  if (dragAdding) { selectedTeacherCells.add(dragAnchorKey); selectedTeacherCells.add(key); }
+  else { selectedTeacherCells.delete(dragAnchorKey); selectedTeacherCells.delete(key); }
+  renderMain();
 }
 function endCellDrag() {
   if (!isDragging) return;
   isDragging = false;
-  if (!multiSelectMode || selectedTeacherCells.size === 0) return;
+  if (!multiSelectMode) { dragAnchorKey = null; return; }
+  if (!dragMoved) {
+    if (dragAdding) selectedTeacherCells.add(dragAnchorKey); else selectedTeacherCells.delete(dragAnchorKey);
+    dragAnchorKey = null;
+    renderMain();
+    return;
+  }
+  dragAnchorKey = null;
+  if (selectedTeacherCells.size === 0) return;
   if (activeTab === "ogretmen") {
     openOffBulkModal(activeOffTeacherId);
   } else if (activeTab === "programlar") {
     openBulkActionModal(activeTeacherId);
   }
+}
+function applySelectedCells(teacherId) {
+  if (selectedTeacherCells.size === 0) return;
+  if (activeTab === "ogretmen") openOffBulkModal(activeOffTeacherId);
+  else openBulkActionModal(teacherId);
 }
 function selectedDayHours() {
   return Array.from(selectedTeacherCells).map(k => {
