@@ -457,6 +457,15 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      davranmaya zorluyor — sığmıyorsa blok BÜTÜNÜYLE bir sonraki sayfaya
      kayıyor, hiçbir satırı yarıda/boş kalmıyor. */
   .maarif-yillik-tablo tbody{page-break-inside:avoid;}
+  /* Norm Kadro'da her sınıfın başlık satırı ("12-A Sınıfı") + ders
+     satırları kendi <tbody>'sine sarılıyor (viewNormKadro, views.js) —
+     gerçek PDF'te doğrulanan aynı "öksüz başlık" hatasını önlemek için
+     (yukarıdaki Maarif yıllık açıklamasıyla aynı mantık). SADECE bu
+     sınıf-bloğu tbody'leri (.nk-sinif-blok) hedefleniyor — Koordinatörlük/
+     Şeflik bölümlerini saran tbody'ler KASITLI OLARAK dışarıda, onlar
+     sınırsız uzayabilir ve zorla bölünmezlik "neredeyse boş sayfa"
+     hatasını geri getirir. */
+  .norm-kadro-tablo tbody.nk-sinif-blok{page-break-inside:avoid;}
   /* Bir haftanın satırı tek sayfaya SIĞMIYORSA tarayıcı
      page-break-inside:avoid'i yok sayıp satırı ortadan bölüyordu — küçük
      font bunu neredeyse hep önlüyor, ama garanti olsun diye satır

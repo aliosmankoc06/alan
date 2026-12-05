@@ -4505,7 +4505,18 @@ function viewNormKadro() {
         <td><b>${toplam === null ? '—' : toplam}</b></td><td></td>
       </tr>`;
     }).join("");
-    return normKadroBolumBasligi(cls.name + " Sınıfı") + dersRows;
+    // Sınıf başlığı (ör. "12-A Sınıfı") kendi ders satırlarından AYRI bir
+    // <tbody>'ye sarılmazsa, gerçek PDF'te doğrulandı: başlık bir sayfanın
+    // en altına denk geldiğinde orada YALNIZ kalıyor, o sınıfın ders
+    // satırları bambaşka (bir sonraki) sayfada başlıyordu — hangi sınıfa
+    // ait olduğu sayfa çevrilmeden anlaşılamıyordu. Maarif Model yıllık
+    // plandaki ünite-bloğu deseniyle (bkz. CLAUDE.md) aynı çözüm: her sınıf
+    // bloğu (başlık+dersleri, toplamda birkaç satır — kısa/sınırlı) kendi
+    // tbody'sine sarılıp page-break-inside:avoid uygulanıyor. Koordinatörlük/
+    // Şeflik bölümleri KASITLI OLARAK buna dahil değil — onlar sınırsız
+    // sayıda elle eklenebilen satır içerebilir, zorla bölünmez kılmak uzun
+    // bir liste birikirse "neredeyse boş sayfa" hatasını geri getirir.
+    return `<tbody class="nk-sinif-blok">${normKadroBolumBasligi(cls.name + " Sınıfı") + dersRows}</tbody>`;
   }).join("") || `<tr><td colspan="8" class="small">Ders Programı → Sınıflar ve Ders Atama'dan sınıflara ders atadıkça burada otomatik listelenecek.</td></tr>`;
 
   let koordToplam = 0;
@@ -4571,11 +4582,11 @@ function viewNormKadro() {
   <div class="print-area">
     ${belgeYazdirmaBasligi(dosyaAdi)}
     <div class="card" style="overflow-x:auto;">
-      <table>
+      <table class="norm-kadro-tablo">
         <thead><tr><th>No</th><th>Sınıf</th><th>Öğrenci Sayısı</th><th>Ders Adı</th><th>Haftalık Saat</th><th>Grup Sayısı</th><th>Toplam Ders Saati</th><th>Açıklama</th></tr></thead>
+        <tbody>${normKadroBolumBasligi("AMP MESLEKİ ALAN DERSLERİ")}</tbody>
+        ${ampSatirlari}
         <tbody>
-          ${normKadroBolumBasligi("AMP MESLEKİ ALAN DERSLERİ")}
-          ${ampSatirlari}
           ${normKadroToplamSatiri("AMP Mesleki Alan Dersleri Toplamı", ampToplam)}
           ${normKadroBolumBasligi("KOORDİNATÖRLÜK DERSLERİ")}
           ${koordRows || `<tr><td colspan="8" class="small">Henüz satır eklenmedi.</td></tr>`}

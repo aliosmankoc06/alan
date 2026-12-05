@@ -740,6 +740,10 @@ function webBuildWordHtml(innerHtml, landscape) {
   .maarif-yillik-tablo { table-layout: fixed; font-size: 7.5pt; }
   .maarif-yillik-tablo td, .maarif-yillik-tablo th { padding: 2pt 3pt; }
   .maarif-meta-tablo { table-layout: fixed; }
+  /* Norm Kadro sınıf-bloğu tbody'leri — bkz. app.css'teki aynı kural
+     (.norm-kadro-tablo .nk-sinif-blok) açıklaması; Word da sınıf başlığını
+     kendi ders satırlarından koparmasın diye aynı kural burada da var. */
+  .norm-kadro-tablo tbody.nk-sinif-blok { page-break-inside: avoid; mso-break-type: avoid; }
   input, textarea, select, button { display: none; }
 </style>
 </head>
