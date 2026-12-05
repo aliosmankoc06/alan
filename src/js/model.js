@@ -1320,6 +1320,7 @@ function normalizeState(s) {
     }
     if (typeof t.coordEligible !== "boolean") t.coordEligible = true;
     if (typeof t.unvan !== "string") t.unvan = "";
+    if (!Array.isArray(t.kacinilacakOgretmenler)) t.kacinilacakOgretmenler = [];
     // "min" modunda hoursTarget sadece ASGARİ'dir — otomatik dağıtım
     // algoritması "exact" modu dışında hiçbir üst sınır uygulamıyordu,
     // havuz küçükse bir öğretmene günün tamamına kadar ders yığabilirdi.

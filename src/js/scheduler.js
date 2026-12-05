@@ -497,6 +497,10 @@ function rebalanceAfterGreedy(maxIters) {
           const a = (cls.assignments || []).find(x => x.id === assignmentId);
           if (!a || !(a.eligibleTeacherIds || []).includes(under.id)) continue;
           if (cells.some(cell => cell.teacherIds.includes(under.id))) continue;
+          // under'ı over'ın yerine koymak, takımdaki KALAN (over hariç)
+          // diğer öğretmenlerle "birlikte girilmeyecek" bir çift
+          // oluşturmasın.
+          if (cells[0].teacherIds.some(tid => tid !== over.id && teachersIncompatible(tid, under.id))) continue;
           if (!cells.every(cell => isTeacherFreeAt(under.id, cell.day, cell.hour))) continue;
           cells.forEach(cell => { cell.teacherIds[cell.teacherIds.indexOf(over.id)] = under.id; });
           swapped = true;
@@ -624,6 +628,25 @@ function shuffleTasksByTier(tasks) {
   return result;
 }
 
+// İki öğretmen "birlikte derse girmesin" olarak işaretlenmişse (kullanıcı
+// isteği, Öğretmenler ekranı) HİÇBİR takımda birlikte yer almasınlar — tek
+// yönlü saklanıyor (A'nın listesinde B var) ama kontrol HER İKİ yönü de
+// bakıyor, kullanıcı sadece kendi kartından işaretlese yeterli olsun diye.
+function teachersIncompatible(idA, idB) {
+  if (idA === idB) return false;
+  const a = teacherById(idA), b = teacherById(idB);
+  if (a && (a.kacinilacakOgretmenler || []).includes(idB)) return true;
+  if (b && (b.kacinilacakOgretmenler || []).includes(idA)) return true;
+  return false;
+}
+function comboHasIncompatiblePair(combo) {
+  for (let i = 0; i < combo.length; i++) {
+    for (let j = i + 1; j < combo.length; j++) {
+      if (teachersIncompatible(combo[i], combo[j])) return true;
+    }
+  }
+  return false;
+}
 function findBestTeamForAssignment(cls, assignment, blocks) {
   const maxT = assignment.teacherCount || 0;
   if (maxT === 0) {
@@ -637,7 +660,7 @@ function findBestTeamForAssignment(cls, assignment, blocks) {
     return teacherDersLoad(id) + totalCourseHours <= max;
   });
   for (let size = Math.min(maxT, pool.length); size >= 1; size--) {
-    let combos = combinations(pool, size);
+    let combos = combinations(pool, size).filter(c => !comboHasIncompatiblePair(c));
     combos = shuffle(combos);
     combos.sort((a, b) => comboUnmetMinNeed(b) - comboUnmetMinNeed(a) || sumLoad(a) - sumLoad(b));
     for (const combo of combos) {

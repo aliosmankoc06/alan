@@ -10885,6 +10885,19 @@ function editTeacher(id) {
   const t = S.teachers.find(x => x.id === id);
   if (!t) return;
   const root = document.getElementById("modal-root");
+  // Kullanıcı isteği: belirli öğretmen çiftleri aynı derse (takıma) birlikte
+  // atanmasın — ör. "beni Şerif Yetim ve Arzu Kırıcı ile aynı derse denk
+  // getirme". Tek yönlü saklanıyor (t.kacinilacakOgretmenler) ama
+  // scheduler.js'teki kontrol HER İKİ yönü de kontrol ediyor (A, B'yi
+  // kaçınılacaklar listesine koymuşsa, B'nin listesinde A olmasa da ikisi
+  // birbiriyle uyumsuz sayılır) — kullanıcı sadece KENDİ kartından tek
+  // taraflı işaretleyebilsin diye.
+  const digerOgretmenler = S.teachers.filter(x => x.id !== id);
+  const kacinilacaklar = t.kacinilacakOgretmenler || [];
+  const kacinmaChecks = digerOgretmenler.length ? digerOgretmenler.map(o => `
+    <label style="display:block;margin:3px 0;font-size:12.5px;">
+      <input type="checkbox" ${kacinilacaklar.includes(o.id) ? 'checked' : ''} onchange="toggleIncompatibleTeacher('${id}','${o.id}')"> ${escHtml(o.name)}
+    </label>`).join("") : `<p class="small">Başka öğretmen yok.</p>`;
   root.innerHTML = `
     <div class="modal-bg" onclick="if(event.target===this) closeModal()">
       <div class="modal" style="width:360px;">
@@ -10894,8 +10907,22 @@ function editTeacher(id) {
           <button class="btn primary" onclick="saveTeacherEdit('${id}')">Kaydet</button>
           <button class="btn" onclick="closeModal()">İptal</button>
         </div>
+        <details style="margin-top:14px;" ${kacinilacaklar.length ? 'open' : ''}>
+          <summary class="small" style="cursor:pointer;color:var(--ink-soft);">Birlikte aynı derse (takıma) girilmeyecek öğretmenler ${kacinilacaklar.length ? `<span class="pill warn">${kacinilacaklar.length}</span>` : ''}</summary>
+          <p class="small" style="margin-top:6px;">İşaretlenen öğretmenlerle bu öğretmen, "Programı Yenile" sırasında ASLA aynı dersin takımına birlikte atanmaz (ör. 2 öğretmen gerektiren bir ders).</p>
+          <div style="margin-top:4px;">${kacinmaChecks}</div>
+        </details>
       </div>
     </div>`;
+}
+function toggleIncompatibleTeacher(teacherId, otherId) {
+  const t = S.teachers.find(x => x.id === teacherId);
+  if (!t) return;
+  if (!Array.isArray(t.kacinilacakOgretmenler)) t.kacinilacakOgretmenler = [];
+  const idx = t.kacinilacakOgretmenler.indexOf(otherId);
+  if (idx === -1) t.kacinilacakOgretmenler.push(otherId);
+  else t.kacinilacakOgretmenler.splice(idx, 1);
+  save(); editTeacher(teacherId);
 }
 function saveTeacherEdit(id) {
   const t = S.teachers.find(x => x.id === id);
@@ -10931,6 +10958,7 @@ function deleteTeacher(id) {
   // ait görünse de kimse fark etmez. Silmeden önce tespit edip bildiriyoruz.
   const etkilenenMakineler = t ? S.envanter.makineler.filter(m => m.sorumluPersonel === t.name).map(m => m.ad) : [];
   S.teachers = S.teachers.filter(x => x.id !== id);
+  S.teachers.forEach(x => { if (Array.isArray(x.kacinilacakOgretmenler)) x.kacinilacakOgretmenler = x.kacinilacakOgretmenler.filter(y => y !== id); });
   S.classes.forEach(cl => cl.assignments.forEach(a => { if (a.eligibleTeacherIds) a.eligibleTeacherIds = a.eligibleTeacherIds.filter(x => x !== id); }));
   Object.keys(S.schedule).forEach(k => { S.schedule[k].teacherIds = S.schedule[k].teacherIds.filter(x => x !== id); });
   save(); renderMain();
