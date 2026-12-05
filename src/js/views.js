@@ -32,7 +32,8 @@ const DERS_PROGRAMI_TABS = [
   { id: "ogretmen", label: "Öğretmenler", icon: "users" },
   { id: "sinif", label: "Sınıflar ve Ders Atama", icon: "school" },
   { id: "koordinatorluk", label: "Koordinatörlük", icon: "building" },
-  { id: "programlar", label: "Programlar", icon: "grid" }
+  { id: "programlar", label: "Programlar", icon: "grid" },
+  { id: "doluluk", label: "Ders Doluluk", icon: "grid" }
 ];
 /* "Dal Yerleştirme" 9. sınıf öğrencilerinin 10. sınıfa geçerken hangi dala
    (bkz. Ayarlar > Dallar, S.dalTanimlari) gideceğinin planlanmasıdır — "Staj
@@ -302,6 +303,7 @@ function renderMainIcerik() {
     : activeTab === "sinif" ? viewSinif()
     : activeTab === "koordinatorluk" ? viewKoordinatorluk()
     : activeTab === "programlar" ? viewProgramlar()
+    : activeTab === "doluluk" ? viewDersDoluluk()
     : "";
   el.innerHTML = govde;
 }
@@ -4452,9 +4454,14 @@ function normKadroGrupSayisi(grade, ogrenciSayisi) {
    ogrenciSayilari[classId] — hem Norm Kadro ekranı hem Sınıflar ve Ders
    Atama ekranı aynı sayıyı okur/yazar; kullanıcı isteği (2026 Aralık):
    "zaten o ders atamaya göre biz norm kadrosunu ayarlıyoruz, düzenlemeyi
-   de ona göre yapsın" — yani ders atamadaki öğretmen sayısı da Norm
-   Kadro'nun resmi formülünden (normKadroGrupSayisi) otomatik türetilir,
-   elle girilmez. */
+   de ona göre yapsın" — yani ders atamadaki öğretmen sayısı Norm Kadro'nun
+   resmi formülünden (normKadroGrupSayisi) otomatik türetilir. Bu sayı bir
+   TABAN (asla altına inilemez) — ama kullanıcı sonradan netleştirdi: bazı
+   derslere (ör. "Mesleki Gelişim", "Sentez Üretim") formülün gerektirdiğinden
+   FAZLA öğretmen vermek (boşta kapasitesi olan bir öğretmeni ek olarak
+   eklemek, toplam ders saatini arttırıp adaleti kolaylaştırmak için)
+   isteniyor — bu yüzden elle arttırmaya izin veriliyor (setAssignmentTeacherCount),
+   sadece formülün ALTINA düşürülemiyor. */
 function sinifOgrenciSayisi(classId) { return S.normKadro.ogrenciSayilari[classId]; }
 function otomatikOgretmenSayisi(cls) { return normKadroGrupSayisi(cls.grade, sinifOgrenciSayisi(cls.id)); }
 function uygulaOtomatikOgretmenSayisi(classId) {
@@ -4462,7 +4469,9 @@ function uygulaOtomatikOgretmenSayisi(classId) {
   if (!cls || cls.id === "cl-idari" || cls.id.startsWith("isletme-")) return;
   const grup = otomatikOgretmenSayisi(cls);
   if (grup === null) return;
-  cls.assignments.forEach(a => { if (!isAssignmentLocked(classId, a.id)) a.teacherCount = grup; });
+  // Math.max: formülün ALTINDA kalan bir sayıyı tabana çeker, ama kullanıcının
+  // elle tabanın ÜZERİNE çıkardığı bir sayıyı asla geri düşürmez.
+  cls.assignments.forEach(a => { if (!isAssignmentLocked(classId, a.id)) a.teacherCount = Math.max(grup, a.teacherCount || 0); });
 }
 function setNormKadroOgrenciSayisi(classId, value) {
   const n = parseInt(value);
@@ -11083,7 +11092,8 @@ function viewSinif() {
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <span><strong>${course.name}</strong> <span class="small">— ${course.hours} saat/hafta · bloklar: ${(course.blocks || []).join("+")}</span></span>
             <div style="display:flex;align-items:center;gap:8px;">
-              <span class="pill info" title="Norm Kadro formülüne göre otomatik hesaplanır (Sınıf Mevcudu'na bağlı) — elle değiştirilmez">Öğretmen: ${a.teacherCount || 1} (otomatik)</span>
+              <label class="small">Öğretmen sayısı:</label>
+              <input type="number" min="${otomatikOgretmenSayisi(cls) || 1}" max="6" value="${a.teacherCount || 1}" style="width:60px" onchange="setAssignmentTeacherCount('${cls.id}','${a.id}',this.value)" ${locked ? 'disabled' : ''} title="Norm Kadro formülüne göre en az ${otomatikOgretmenSayisi(cls) || 1} — Sınıf Mevcudu arttıkça bu da otomatik yükselir. Daha fazla öğretmene (ör. iş yükünü dengelemek için) ihtiyacınız varsa buradan arttırabilirsiniz, ama formülün altına inemezsiniz.">
               <button class="btn danger" onclick="removeAssignment('${cls.id}','${a.id}')">Kaldır</button>
             </div>
           </div>
@@ -11307,6 +11317,22 @@ function removeAssignment(classId, assignmentId) {
   const cls = classById(classId);
   cls.assignments = cls.assignments.filter(a => a.id !== assignmentId);
   Object.keys(S.schedule).forEach(k => { if (S.schedule[k].classId === classId && S.schedule[k].assignmentId === assignmentId) delete S.schedule[k]; });
+  save(); renderMain();
+}
+// Norm Kadro formülü (otomatikOgretmenSayisi) bir TABAN — kullanıcı isteği
+// (2026 Aralık): bazı derslere formülün gerektirdiğinden fazla öğretmen
+// vermek (boşta kapasitesi olan bir öğretmeni ek koymak, toplam ders
+// saatini arttırıp adaleti kolaylaştırmak için) isteniyor, bu yüzden
+// tabanın ÜZERİNE elle çıkmaya izin veriliyor, ALTINA asla inilemiyor.
+function setAssignmentTeacherCount(classId, assignmentId, value) {
+  const cls = classById(classId);
+  const a = cls.assignments.find(x => x.id === assignmentId);
+  if (!a) return;
+  const taban = cls.id === "cl-idari" ? 1 : (otomatikOgretmenSayisi(cls) || 1);
+  a.teacherCount = Math.max(taban, parseInt(value) || taban);
+  if (!a.eligibleTeacherIds || a.eligibleTeacherIds.length === 0) {
+    a.eligibleTeacherIds = S.teachers.map(t => t.id);
+  }
   save(); renderMain();
 }
 function toggleEligibleTeacher(classId, assignmentId, teacherId) {
@@ -11760,6 +11786,52 @@ function programSeciciWidget() {
       <div id="tabdd-program-secici" class="tab-dropdown-menu">${items}</div>
     </div>
     <button class="btn" onclick="yeniProgramEkle()">+ Yeni Program Ekle</button>
+  </div>`;
+}
+// Kullanıcı isteği (2026 Aralık): "hangi derse kaç öğretmen yerleştirildiğine
+// dair bir bilgi notu olsun ki hangi derslerde eksik kalmış, hangi derslerde
+// ne atamamış bunu göreyim" — kompakt, tek tablolu bir özet. Rehberlik
+// (zaten otomatik dağıtıma dahil değil, elle eklenir) ve cl-idari/isletme-*
+// (gerçek sınıf değil) hariç tutulur.
+function viewDersDoluluk() {
+  const rows = [];
+  S.classes.filter(c => c.id !== "cl-idari" && !c.id.startsWith("isletme-")).forEach(cls => {
+    cls.assignments.forEach(a => {
+      const course = courseById(a.courseId);
+      if (!course || course.name === "Rehberlik") return;
+      const gerekli = a.teacherCount || 1;
+      const havuz = (a.eligibleTeacherIds || []).length;
+      const yerlesenIds = new Set();
+      Object.values(S.schedule).forEach(c2 => {
+        if (c2.classId === cls.id && c2.assignmentId === a.id) (c2.teacherIds || []).forEach(id => yerlesenIds.add(id));
+      });
+      const yerlesen = yerlesenIds.size;
+      let durum, pillClass;
+      if (yerlesen === 0) { durum = "Henüz yerleşmedi"; pillClass = "warn"; }
+      else if (yerlesen < gerekli) { durum = `Eksik (${yerlesen}/${gerekli})`; pillClass = "warn"; }
+      else { durum = "Tamam"; pillClass = "ok"; }
+      rows.push({ sinif: cls.name, ders: course.name, gerekli, havuz, yerlesen, durum, pillClass, potansiyel: havuz > gerekli });
+    });
+  });
+  // Eksik/henüz yerleşmemiş olanlar üstte, sonra havuzu gerekliden büyük
+  // (isterseniz öğretmen sayısını arttırabileceğiniz) dersler, sonra tamamlar.
+  rows.sort((a, b) => {
+    const rank = r => r.pillClass === "warn" ? 0 : (r.potansiyel ? 1 : 2);
+    return rank(a) - rank(b);
+  });
+  const body = rows.map(r => `<tr>
+    <td>${escHtml(r.sinif)}</td>
+    <td>${escHtml(r.ders)}</td>
+    <td style="text-align:center;">${r.gerekli}</td>
+    <td style="text-align:center;">${r.havuz}</td>
+    <td style="text-align:center;">${r.yerlesen}</td>
+    <td><span class="pill ${r.pillClass}">${r.durum}</span>${r.potansiyel ? ' <span class="pill info" title="Havuzda gerekli sayıdan fazla uygun öğretmen var — Sınıflar ve Ders Atama ekranından öğretmen sayısını arttırabilirsiniz">+ havuzda yer var</span>' : ''}</td>
+  </tr>`).join("") || `<tr><td colspan="6" class="small">Henüz ders ataması yok.</td></tr>`;
+  return `
+  <div class="card no-print">
+    <h2>Ders Doluluk</h2>
+    <p class="small">Her dersin kaç öğretmen gerektirdiği (<b>Gerekli</b> — Norm Kadro formülü, bir taban), havuzda kaç öğretmenin bu derse uygun olduğu (<b>Havuz</b>) ve şu an fiilen kaç öğretmenin yerleştiği (<b>Yerleşen</b>) özetlenir. "+ havuzda yer var" etiketi, o derse formülün üzerinde ek bir öğretmen daha eklemenin (ör. iş yükünü dengelemek için) mümkün olduğunu gösterir — Sınıflar ve Ders Atama ekranından "Öğretmen sayısı"nı arttırabilirsiniz.</p>
+    <table><tr><th>Sınıf</th><th>Ders</th><th>Gerekli</th><th>Havuz</th><th>Yerleşen</th><th>Durum</th></tr>${body}</table>
   </div>`;
 }
 function viewProgramlar() {
