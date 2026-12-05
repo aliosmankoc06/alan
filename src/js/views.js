@@ -10703,6 +10703,22 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
   // Listesi'nden gerçek sayıyı çeker (zaten mevcut davranış) — kullanıcı
   // isterse yine elle üzerine yazabilir.
   [...bumpedSinifIdleri, ...mezunSinifIdleri].forEach(id => { delete S.normKadro.ogrenciSayilari[id]; });
+  // Birden fazla "Program" (S.schedulePrograms) kullanılıyorsa, SADECE o an
+  // AKTİF olan program aşağıdaki save()'in çağırdığı
+  // scheduleProgramSenkronizeEt ile otomatik güncelleniyor — diğer (aktif
+  // olmayan) programların kendi sakladığı schedule'ları HİÇ dokunulmadan
+  // eski (bumped/mezun sınıfların eski ders/öğretmen atamalarına ait)
+  // hücreleri taşımaya devam ediyordu (denetimde bulundu, gerçek geçişle
+  // doğrulandı: ikinci bir program oluşturup geçiş yapınca onun schedule'ı
+  // hiç değişmedi). Aktif programın schedule'ı zaten S.schedule ile aynı
+  // nesne mantığıyla senkronize olduğu için burada atlanıyor.
+  const siliniyorSinifIdleriSchedule = new Set([...bumpedSinifIdleri, ...mezunSinifIdleri]);
+  (S.schedulePrograms || []).forEach(p => {
+    if (p.id === S.activeScheduleProgramId || !p.schedule) return;
+    Object.keys(p.schedule).forEach(k => {
+      if (siliniyorSinifIdleriSchedule.has(p.schedule[k].classId)) delete p.schedule[k];
+    });
+  });
   S.classes = S.classes.filter(c => !mezunSinifIdleri.has(c.id));
   if (activeClassId && mezunSinifIdleri.has(activeClassId)) activeClassId = S.classes[0] ? S.classes[0].id : null;
 
