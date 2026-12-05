@@ -4500,6 +4500,36 @@ function uygulaOtomatikOgretmenSayisi(classId) {
   });
   return degisti;
 }
+// Kullanıcı isteği (2026 Aralık): "havuzda öğretmen eksikse onun da
+// ayarlamasını kendin yap... oraya bana seçenek verme, havuzu genişlet
+// bilmem ne diye... rastgele bir öğretmen de atayabilirsin, önemli olan
+// dersi dağıtmak" — yani bir dersin havuzu (eligibleTeacherIds), o dersin
+// gerektirdiği öğretmen sayısına (teacherCount) bile ulaşmıyorsa (açıkça
+// yetersiz — hiçbir kombinasyon dersi dolduramaz), "Tüm Öğretmen
+// Kısıtlarını Kaldır" butonuna tıklamasını beklemeden sistem kendisi
+// havuzu herkese açar. Havuz zaten yeterliyse (gerekli sayıya ulaşıyor
+// veya aşıyorsa) dokunulmaz — bu, admin'in BİLEREK seçtiği, yeterli bir
+// alt kümeyi (ör. gerçekten o dersi verebilecek belirli öğretmenler)
+// bozmaz. Kimin gireceğine dağıtım algoritması zaten karar veriyor (en az
+// yüklü + müsait + "birlikte girilmeyecek" kısıtına uymayan) — burada
+// sadece aday havuzu genişletiliyor, atama yapılmıyor.
+function genisletYetersizHavuz(classId) {
+  const cls = classById(classId);
+  if (!cls || cls.id === "cl-idari" || cls.id.startsWith("isletme-")) return false;
+  const allTeacherIds = S.teachers.map(t => t.id);
+  let degisti = false;
+  cls.assignments.forEach(a => {
+    const course = courseById(a.courseId);
+    if (!course || course.name === "Rehberlik") return;
+    const gerekli = a.teacherCount || 1;
+    const havuz = (a.eligibleTeacherIds || []).length;
+    if (havuz < gerekli && havuz < allTeacherIds.length) {
+      a.eligibleTeacherIds = allTeacherIds.slice();
+      degisti = true;
+    }
+  });
+  return degisti;
+}
 // Kullanıcı isteği: "sistemden otomatik çekecek, elle hiçbir şey yapmama
 // gerek kalmayacak" — bu yüzden tek bir ekrana/butona bağlı kalmadan, HER
 // render'da sessizce tüm sınıflar için çalıştırılır (ucuz bir işlem — sınıf×
@@ -4509,7 +4539,11 @@ function uygulaOtomatikOgretmenSayisi(classId) {
 // kaydedilmeyen "hayalet" bir düzelt me olmasın).
 function tumSiniflaraOtomatikOgretmenSayisiUygula() {
   let herhangiDegisti = false;
-  S.classes.forEach(cls => { if (cls.id !== "cl-idari" && !cls.id.startsWith("isletme-")) { if (uygulaOtomatikOgretmenSayisi(cls.id)) herhangiDegisti = true; } });
+  S.classes.forEach(cls => {
+    if (cls.id === "cl-idari" || cls.id.startsWith("isletme-")) return;
+    if (uygulaOtomatikOgretmenSayisi(cls.id)) herhangiDegisti = true;
+    if (genisletYetersizHavuz(cls.id)) herhangiDegisti = true;
+  });
   if (herhangiDegisti) save();
 }
 function setNormKadroOgrenciSayisi(classId, value) {
