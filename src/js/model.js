@@ -1584,6 +1584,14 @@ let redoStack = [];
 let undoRedoInProgress = false;
 const UNDO_STACK_MAX = 50;
 function save() {
+  // Arşiv Görüntüleme modunda (views.js — arsivGoruntulemeyeGir) S geçici
+  // olarak eski bir Dönem Arşivi kopyasını gösteriyor — bu ASLA gerçek
+  // kayda (localStorage/bulut/undo yığını) karışmamalı. Tek, merkezi
+  // koruma burası: save() baştan çıkarsa aşağıdaki hiçbir yan etki
+  // (localStorage yazımı, bulut/Firestore senkronu, undo/redo, programlar
+  // senkronu) hiç çalışmaz — kullanıcı "Canlı Çalışmaya Dön" diyene kadar
+  // arşivdeki hiçbir görüntüleme/yanlışlıkla tıklama kalıcı veriye dokunmaz.
+  if (typeof arsivGoruntulemeId !== "undefined" && arsivGoruntulemeId) return;
   const prevRaw = localStorage.getItem(LS_KEY);
   if (!undoRedoInProgress) {
     if (prevRaw) {
@@ -1619,6 +1627,7 @@ function bulutaSenkronEt() {
   try { window.desktop.syncWrite(JSON.stringify(Object.assign({}, S, { donemArsivi: [] }))); } catch (e) {}
 }
 async function bulutSenkronunuKontrolEt() {
+  if (typeof arsivGoruntulemeId !== "undefined" && arsivGoruntulemeId) return; // Arşiv Görüntüleme'de dışarıdan veri uygulanmaz
   if (!(window.desktop && window.desktop.isElectron && window.desktop.syncRead)) return;
   let raw;
   try { raw = await window.desktop.syncRead(); } catch (e) { return; }

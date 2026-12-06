@@ -261,6 +261,7 @@ function bulutDinlemeyeBasla(uid) {
   if (bulutDinleyiciDurdur) bulutDinleyiciDurdur();
   const belge = bulutDb.collection("users").doc(uid).collection("data").doc("state");
   bulutDinleyiciDurdur = belge.onSnapshot(snap => {
+    if (typeof arsivGoruntulemeId !== "undefined" && arsivGoruntulemeId) return; // Arşiv Görüntüleme'deyken bulut olayları tamamen yok sayılır
     if (!snap.exists) { bulutaFirestoreSenkronEt(); return; }
     const veri = snap.data();
     if (!veri || typeof veri.json !== "string") return;
@@ -324,6 +325,7 @@ function bulutDinlemeyeBasla(uid) {
 // yutuluyordu, bu yüzden yazma başarısız olsa bile kimse fark edemezdi.
 let bulutSonYazmaHatasiGosterildi = false;
 function bulutaFirestoreSenkronEt() {
+  if (typeof arsivGoruntulemeId !== "undefined" && arsivGoruntulemeId) return; // Arşiv Görüntüleme'deki S asla buluta yazılmaz
   if (!(bulutDb && typeof firebase !== "undefined" && firebase.auth().currentUser)) return;
   const uid = firebase.auth().currentUser.uid;
   bulutDb.collection("users").doc(uid).collection("data").doc("state")

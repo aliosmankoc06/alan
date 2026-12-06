@@ -246,7 +246,8 @@ function yatayKaydirmaButonlariniGuncelle() {
 // "return" olursa olsun) her zaman yatay kaydırma butonlarını güncelleyen
 // tek giriş noktası — gerçek içerik doldurma mantığı renderMainIcerik()'te.
 function renderMain() {
-  tumSiniflaraOtomatikOgretmenSayisiUygula();
+  renderArsivBanner();
+  if (!arsivGoruntulemeId) tumSiniflaraOtomatikOgretmenSayisiUygula();
   renderMainIcerik();
   yatayKaydirmaButonlariniGuncelle();
 }
@@ -10584,7 +10585,8 @@ function renderDonemArsiviKarti() {
       <td class="small">${escHtml(a.tarih)}</td>
       <td class="small">${ozet.toplamOgrenci} öğrenci</td>
       <td>
-        <button class="btn" onclick="donemArsiviGoster('${a.id}')">Görüntüle</button>
+        <button class="btn" onclick="donemArsiviGoster('${a.id}')">Özet Görüntüle</button>
+        <button class="btn primary" onclick="arsivGoruntulemeyeGir('${a.id}')" title="Sol menüdeki tüm modülleri (Öğrenci Listesi, Staj, Programlar vb.) bu yılın haliyle salt okunur gezin">Tüm Modüllerde Gez</button>
         <button class="btn danger" onclick="donemArsiviSil('${a.id}')">Sil</button>
       </td>
     </tr>`;
@@ -11891,13 +11893,106 @@ function yilWidgetTiklandi() {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   }, 50);
 }
+/* ---- Arşiv Görüntüleme (kullanıcı isteği, 2026 Aralık) ----
+   "Yeni Öğretim Yılına Geç" ile Dönem Arşivi'ne düşen eski yıllar artık
+   sadece Ayarlar'daki küçük bir özet modalinden değil, SOL MENÜDEKİ
+   BÜTÜN MODÜLLER üzerinden (Öğrenci Listesi, Staj, Programlar, vs.)
+   gezilebiliyor — "eskiden neler yaptığımı, öğrenci listelerini, staj
+   yerlerini vs. gene sol taraftaki modüllerin hepsinden görebileyim"
+   isteği. Mekanizma: S geçici olarak seçilen arşiv kaydının (derin kopya,
+   normalizeState'ten geçirilmiş) verisiyle değiştiriliyor, gerçek S bir
+   kenarda (arsivGercekS) saklanıyor; "Canlı Çalışmaya Dön" ile geri
+   dönülüyor. Ders Dağılım Çizelgesi'ndeki S.schedule geçici değişimiyle
+   AYNI prensip, ama burada S'in TAMAMI değişiyor çünkü kullanıcı TÜM
+   modülleri gezecek. Tek ve en kritik güvence: save() (model.js) bu mod
+   açıkken BAŞTAN ÇIKIYOR — hiçbir tıklama/düzenleme ne localStorage'a ne
+   buluta/Firestore'a yazılmıyor; "Canlı Çalışmaya Dön" ile arşiv modunda
+   yapılan HERHANGİ bir değişiklik (yanlışlıkla da olsa) sessizce
+   atılıyor, gerçek veri hiç etkilenmiyor (bkz. model.js save(),
+   bulutSenkronunuKontrolEt(), bulut.js bulutaFirestoreSenkronEt() ve
+   bulutDinlemeyeBasla() — hepsine aynı koruma eklendi). */
+let arsivGoruntulemeId = null;
+let arsivGercekS = null;
+function arsivGoruntulemeyeGir(id) {
+  const kaynakS = arsivGoruntulemeId ? arsivGercekS : S;
+  const arsiv = (kaynakS.donemArsivi || []).find(a => a.id === id);
+  if (!arsiv) { alert("Arşiv kaydı bulunamadı."); return; }
+  if (!arsivGoruntulemeId) arsivGercekS = S;
+  arsivGoruntulemeId = id;
+  S = normalizeState(JSON.parse(JSON.stringify(arsiv.veri)));
+  activeModule = "ana";
+  closeModal();
+  renderTabbar();
+  renderMain();
+  renderYilWidget();
+}
+function arsivGoruntulemedenCik() {
+  if (!arsivGoruntulemeId) return;
+  S = arsivGercekS;
+  arsivGercekS = null;
+  arsivGoruntulemeId = null;
+  activeModule = "ana";
+  closeModal();
+  renderTabbar();
+  renderMain();
+  renderYilWidget();
+}
+function renderArsivBanner() {
+  const el = document.getElementById("arsiv-banner");
+  if (!el) return;
+  if (!arsivGoruntulemeId) { el.innerHTML = ""; return; }
+  const arsiv = (arsivGercekS && arsivGercekS.donemArsivi || []).find(a => a.id === arsivGoruntulemeId);
+  el.innerHTML = `<div class="arsiv-banner no-print">
+    <span>📁 <b>Arşiv Görüntüleme — Salt Okunur:</b> ${escHtml(arsiv ? arsiv.etiket : "")}${arsiv ? ` <span class="small">(${escHtml(arsiv.tarih)})</span>` : ""} — burada yaptığınız hiçbir değişiklik kaydedilmez.</span>
+    <button class="btn" onclick="arsivGoruntulemedenCik()">Canlı Çalışmaya Dön</button>
+  </div>`;
+}
+// Dropdown yerine MODAL kullanılıyor — sidebar'ın kendisi overflow-y:auto
+// (uzun menüde kaydırma için), bu da içine absolute konumlanmış bir
+// .tab-dropdown-menu'yü kırpıp bir kısmını görünmez yapıyordu (gerçek
+// tarayıcıda doğrulandı). Modal #modal-root'a (sidebar'ın tamamen dışına)
+// render olduğu için bu sorun hiç yaşanmıyor — aynı zamanda "Kayıtlı
+// Programlarım"daki openSavedProgramsModal ile tutarlı bir desen.
+function openYilSeciciModal() {
+  const gercekS = arsivGoruntulemeId ? arsivGercekS : S;
+  const canliYil = gercekS.akademikTakvim && gercekS.akademikTakvim.ogretimYili ? gercekS.akademikTakvim.ogretimYili : "Öğretim Yılı Belirlenmedi";
+  const arsivler = (gercekS.donemArsivi || []).slice().sort((a, b) => b.tarih.localeCompare(a.tarih, "tr"));
+  const satirlar = `
+    <tr>
+      <td>${!arsivGoruntulemeId ? "✓ " : ""}${escHtml(canliYil)}</td>
+      <td class="small">Canlı</td>
+      <td>${arsivGoruntulemeId ? `<button class="btn primary" onclick="arsivGoruntulemedenCik()">Canlıya Dön</button>` : `<span class="small">Şu an buradasınız</span>`}</td>
+    </tr>
+    ${arsivler.map(a => `
+    <tr>
+      <td>${arsivGoruntulemeId === a.id ? "✓ " : ""}📁 ${escHtml(a.etiket)}</td>
+      <td class="small">${escHtml(a.tarih)}</td>
+      <td>${arsivGoruntulemeId === a.id ? `<span class="small">Şu an görüntüleniyor</span>` : `<button class="btn" onclick="arsivGoruntulemeyeGir('${jsq(a.id)}')">Görüntüle</button>`}</td>
+    </tr>`).join("")}
+  `;
+  const root = document.getElementById("modal-root");
+  root.innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this) closeModal()">
+      <div class="modal" style="width:520px;">
+        <h3>Öğretim Yılları</h3>
+        <p class="small">Geçmiş bir öğretim yılını seçip "Görüntüle" dediğinizde, sol menüdeki TÜM modülleri (Öğrenci Listesi, Staj, Programlar vb.) o yılın dondurulmuş haliyle gezebilirsiniz — salt okunur, orada yapacağınız hiçbir şey kaydedilmez. "Canlıya Dön" ile anında güncel çalışmanıza geri dönersiniz.</p>
+        <table style="margin-top:10px;"><thead><tr><th>Öğretim Yılı</th><th>Tarih</th><th></th></tr></thead><tbody>${satirlar}</tbody></table>
+        ${!arsivGoruntulemeId ? `<div class="row" style="margin-top:12px;"><button class="btn" onclick="closeModal(); yilWidgetTiklandi();">+ Yeni Öğretim Yılına Geç</button></div>` : ""}
+        <div class="row" style="margin-top:10px;"><button class="btn" onclick="closeModal()">Kapat</button></div>
+      </div>
+    </div>`;
+}
 function renderYilWidget() {
   const el = document.getElementById("yil-widget");
   if (!el) return;
-  const yil = S.akademikTakvim && S.akademikTakvim.ogretimYili ? S.akademikTakvim.ogretimYili : "Öğretim Yılı Belirlenmedi";
+  const gercekS = arsivGoruntulemeId ? arsivGercekS : S;
+  const canliYil = gercekS.akademikTakvim && gercekS.akademikTakvim.ogretimYili ? gercekS.akademikTakvim.ogretimYili : "Öğretim Yılı Belirlenmedi";
+  const arsivler = gercekS.donemArsivi || [];
+  const aktifArsiv = arsivGoruntulemeId ? arsivler.find(a => a.id === arsivGoruntulemeId) : null;
+  const gosterilenEtiket = aktifArsiv ? "📁 " + aktifArsiv.etiket : canliYil;
   el.innerHTML = `
-    <button class="yil-chip" onclick="yilWidgetTiklandi()" title="Yeni öğretim yılına geçmek için tıklayın">
-      <span class="yil-chip-ad">${escHtml(yil)}</span>
+    <button class="yil-chip" onclick="openYilSeciciModal()" title="Öğretim yılları arasında geçin ya da bir arşivi görüntüleyin">
+      <span class="yil-chip-ad">${escHtml(gosterilenEtiket)}</span>
       ${icon("chevron")}
     </button>`;
 }

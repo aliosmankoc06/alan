@@ -198,6 +198,19 @@ a:hover{text-decoration:underline;}
    zaten kendi overflow-x:auto kartlarında kayarak gösteriliyor. */
 .content{flex:1;min-width:0;display:flex;flex-direction:column;}
 .content main{max-width:1180px;width:100%;min-width:0;margin:0 auto;padding:26px 28px 48px;}
+/* Arşiv Görüntüleme banner'ı (views.js renderArsivBanner) — kullanıcı
+   sol menüdeki yıl seçiciden eski bir Dönem Arşivi kaydını açınca,
+   hangi modüle giderse gitsin ekranın tepesinde kalıcı, gözden
+   kaçırılamayacak bir "salt okunur, buradaki hiçbir şey kaydedilmez"
+   uyarısı göstermek için. #arsiv-banner boşken (canlı moddayken)
+   :empty ile hiç yer kaplamıyor. */
+#arsiv-banner:empty{display:none;}
+.arsiv-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  max-width:1180px;width:100%;margin:0 auto;padding:11px 28px;box-sizing:border-box;
+  background:var(--warn-bg);color:var(--warn);border-bottom:1px solid var(--warn);font-size:12.5px;font-weight:600;
+}
+.arsiv-banner .btn{flex-shrink:0;}
 
 h2{font-family:var(--serif);font-size:16px;font-weight:700;margin:0 0 9px;letter-spacing:.005em;color:var(--heading);}
 h3{font-family:var(--serif);font-size:13.5px;font-weight:700;margin:0 0 8px;color:var(--heading);}
