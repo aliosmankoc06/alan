@@ -718,16 +718,18 @@ function viewStajKontenjanlar() {
   // (eski dönemlerden) hâlâ geçen ama artık tanımlı dal olmayan kodlar da
   // kaybolmasın diye ek olarak eklenir.
   const dallar = [...new Set([...kuDalSecenekleri().map(d => d.id), ...S.students.map(s => s.dal).filter(Boolean)])];
+  const bosUyarilar = isletmeKontenjanBosUyarilari(dallar);
   const kontenjanRows = S.isletmeler.map(isl => `
     <tr>
       <td>${escHtml(isl.name)}</td>
-      ${dallar.map(d => `<td><input type="number" min="0" value="${escHtml(isl.kontenjanlar[d] || '')}" style="width:60px;" onchange="setIsletmeKontenjan('${isl.id}','${jsq(d)}',this.value)"></td>`).join("")}
+      ${dallar.map(d => { const bos = isletmeKontenjanBosMu(isl, d); return `<td><input type="number" min="0" value="${escHtml(isl.kontenjanlar[d] || '')}" style="width:60px;${bos ? 'border-color:var(--warn);' : ''}" title="${bos ? 'Kontenjan girilmedi' : ''}" onchange="setIsletmeKontenjan('${isl.id}','${jsq(d)}',this.value)"></td>`; }).join("")}
       <td>${isletmeTalepHucresiHtml(isl)}</td>
     </tr>`).join("") || `<tr><td colspan="${dallar.length + 2}" class="small">Önce Ders Programı &gt; Koordinatörlük'ten işletme ekleyin.</td></tr>`;
   return `
   <div class="card no-print">
     <h2>İşletme Kontenjanları</h2>
     <p class="small">Her işletmenin dal başına kaç öğrenci alabileceğini ve varsa özellikle istediği (isimle talep ettiği) öğrencileri buradan girin. İşletme listesi <b>Koordinatörlük</b> sekmesine eklediğiniz işletmelerden gelir.</p>
+    ${bosUyarilar.length ? `<p class="small" style="color:var(--warn);font-weight:600;">⚠ Kontenjan girilmemiş (${bosUyarilar.length}): ${escHtml(bosUyarilar.join(", "))} — bu kombinasyonlara Otomatik Yerleştirme'de hiçbir öğrenci atanamaz. Gerçekten kontenjan yoksa "0" yazın, yoksa gerçek sayıyı girin.</p>` : ""}
     ${isletmeBelgeSeciciBar()}
     ${belgeAracCubugu("Staj Yerleştirme - İşletme Kontenjanları")}
   </div>
@@ -1745,6 +1747,20 @@ function yerlestirmeSirasiPill(sira) {
   const cls = sira === "Zorunlu Atama" ? "warn" : sira === "Otomatik" ? "info" : "ok";
   return `<span class="pill ${cls}">${escHtml(sira)}</span>`;
 }
+/* Kullanıcı isteği (2026 Aralık): kontenjan HİÇ girilmemişse (boş metin —
+   elle "0" yazılmışsa bu farklı, bilerek kontenjansız bırakılmış sayılır)
+   sistem bunu sessizce 0 kabul etmek yerine kullanıcıyı açıkça uyarsın. */
+function isletmeKontenjanBosMu(isl, dal) {
+  const v = isl.kontenjanlar ? isl.kontenjanlar[dal] : undefined;
+  return v === undefined || v === null || String(v).trim() === "";
+}
+function isletmeKontenjanBosUyarilari(dallar) {
+  const uyarilar = [];
+  S.isletmeler.forEach(isl => {
+    dallar.forEach(d => { if (isletmeKontenjanBosMu(isl, d)) uyarilar.push(`${isl.name} (${eskiDalKoduEtiketi(d)})`); });
+  });
+  return uyarilar;
+}
 /* ---- Staj Otomatik Yerleştirme ----
    Kullanıcının bize verdiği gerçek VBA makrosundaki algoritmanın (5 adım:
    işletme talebi → nota göre sıralı tercih eşleştirme → döngüsel otomatik
@@ -1758,9 +1774,13 @@ function trIcerir(hedef, aranan) {
 function stajOtomatikYerlestir() {
   const bosOgrenciler = S.students.filter(s => !s.isletme);
   if (!bosOgrenciler.length) { alert("İşletmesi boş öğrenci yok — hepsi zaten atanmış."); return; }
-  if (!confirm(bosOgrenciler.length + " öğrenci için otomatik yerleştirme yapılacak. Devam edilsin mi?")) return;
-
   const dallar = [...new Set(bosOgrenciler.map(s => s.dal).filter(Boolean))];
+  const bosUyarilar = isletmeKontenjanBosUyarilari(dallar);
+  let onayMesaji = bosOgrenciler.length + " öğrenci için otomatik yerleştirme yapılacak.";
+  if (bosUyarilar.length) onayMesaji += `\n\n⚠ Şu işletme/dal kombinasyonlarına hiç kontenjan girilmemiş (bu öğrenciler yerleştirilemeyecek): ${bosUyarilar.join(", ")}\n\nYine de devam edilsin mi?`;
+  else onayMesaji += " Devam edilsin mi?";
+  if (!confirm(onayMesaji)) return;
+
   let talepSayisi = 0, tercihSayisi = 0, otomatikSayisi = 0, zorunluSayisi = 0;
   const yerlesemeyenler = [];
 
