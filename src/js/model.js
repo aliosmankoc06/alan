@@ -705,6 +705,46 @@ function normalizeState(s) {
       if (!varMi) s.courses.push({ id: uid("crs"), code: c.code, name: c.name, dal: "BMI", grade: c.grade, hours: c.hours, blocks: [c.hours] });
     });
   }
+  // Bilgisayarlı Makine İmalatı Dalı — yukarıdaki zorunlu Yıllık Plan
+  // seed'inin kendisinde bir hafta-anahtarlama hatası bulundu: tatil
+  // haftaları (10, 20, 25) içerik dizisine DAHİL EDİLMİŞTİ, bu da tüm
+  // sonraki haftaların içeriğinin bir hafta KAYMASINA ve yılın son
+  // haftasının (40) içeriksiz kalmasına yol açıyordu — CLAUDE.md'de daha
+  // önce MGA'da yaşanan "sıra numarasıyla anahtarlama" hatasının AYNI
+  // ailesinden. Kaynak dosya (yillik-plan-bmi-zorunlu-veri.js) düzeltildi
+  // — ama yukarıdaki seed bayrağı kalıcı olarak kapandığı için bu
+  // düzeltme kullanıcının ZATEN SEED EDİLMİŞ verisine kendiliğinden
+  // ulaşmıyor. Bu 6 dersin haftaIcerik'i (SADECE bu alan) düzeltilmiş
+  // kaynaktan BİREBİR KOPYALANARAK değiştiriliyor — bu içerik birkaç saat
+  // önce eklendiği ve kullanıcının elle değişiklik yapması için zaman
+  // olmadığı için güvenli bir toplu düzeltme.
+  if (!s.bilgisayarliMakineImalatiHaftaDuzeltmesi2026) {
+    s.bilgisayarliMakineImalatiHaftaDuzeltmesi2026 = true;
+    if (typeof YILLIK_PLAN_BMI_ZORUNLU_VERI !== "undefined") {
+      YILLIK_PLAN_BMI_ZORUNLU_VERI.forEach(p => {
+        const kayit = s.yillikPlanlar.find(x =>
+          (x.ders || "").toLocaleLowerCase("tr-TR") === p.ders.toLocaleLowerCase("tr-TR") &&
+          (x.sinif || "").toLocaleLowerCase("tr-TR") === p.sinif.toLocaleLowerCase("tr-TR"));
+        if (kayit) kayit.haftaIcerik = JSON.parse(JSON.stringify(p.haftaIcerik));
+      });
+    }
+  }
+  // Bilgisayarlı Makine İmalatı Dalı — yukarıdaki 6 zorunlu dersin Günlük
+  // Plan içeriği (kullanıcı isteği: "yıllık plan ve günlük planlara ekle").
+  // konu/kazanım/yöntem/araç/ölçme Yıllık Plan'daki (düzeltilmiş) karşılığıyla
+  // birebir aynı, giriş/gelişme/sonuç günlük ders akışı için ayrıca
+  // yazıldı. Öğretmen/Ders Günü bilinmediği için boş.
+  if (!s.bilgisayarliMakineImalatiGunlukZorunluEklendi2026) {
+    s.bilgisayarliMakineImalatiGunlukZorunluEklendi2026 = true;
+    if (typeof GUNLUK_PLAN_BMI_ZORUNLU_VERI !== "undefined") {
+      GUNLUK_PLAN_BMI_ZORUNLU_VERI.forEach(p => {
+        const varMi = s.gunlukPlanlar.some(x =>
+          (x.ders || "").toLocaleLowerCase("tr-TR") === p.ders.toLocaleLowerCase("tr-TR") &&
+          (x.sinif || "").toLocaleLowerCase("tr-TR") === p.sinif.toLocaleLowerCase("tr-TR"));
+        if (!varMi) s.gunlukPlanlar.push(Object.assign({ id: uid("gp") }, JSON.parse(JSON.stringify(p))));
+      });
+    }
+  }
   // Bilgisayarlı Makine İmalatı Dalı — 11. sınıf SEÇMELİ derslerin TAMAMI
   // (kullanıcı isteği: "seçmeli dersleri hepsini hazırlayalım, hangisini
   // uygularsak yılına göre seçeriz oradan" — hem dala özel SEÇMELİ havuzu

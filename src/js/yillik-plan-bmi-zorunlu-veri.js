@@ -106,13 +106,6 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "10": {
-        "kazanimlar": "CAD programında düzenleme komutları ile iki boyutlu çizimleri düzenler.",
-        "konular": "Düzenleme komutları",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
       "11": {
         "kazanimlar": "CAD programında düzenleme komutları ile iki boyutlu çizimleri düzenler.",
         "konular": "Düzenleme komutları",
@@ -128,8 +121,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "13": {
-        "kazanimlar": "CAD programında görüntü kontrol komutları ile ekran görüntüsünü değiştirir.",
-        "konular": "Görüntü kontrol komutları",
+        "kazanimlar": "CAD programında düzenleme komutları ile iki boyutlu çizimleri düzenler.",
+        "konular": "Düzenleme komutları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -142,8 +135,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "15": {
-        "kazanimlar": "CAD programında yazı yazma komutlarını kullanarak çizime yazı ekler.",
-        "konular": "Resimlere yazı ekleme",
+        "kazanimlar": "CAD programında görüntü kontrol komutları ile ekran görüntüsünü değiştirir.",
+        "konular": "Görüntü kontrol komutları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -170,15 +163,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "19": {
-        "kazanimlar": "CAD programında ölçülendirme komutları ile çizimi ölçülendirir.",
-        "konular": "Resimleri ölçülendirme",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
-      "20": {
-        "kazanimlar": "CAD programında ölçülendirme komutları ile çizimi ölçülendirir.",
-        "konular": "Resimleri ölçülendirme",
+        "kazanimlar": "CAD programında yazı yazma komutlarını kullanarak çizime yazı ekler.",
+        "konular": "Resimlere yazı ekleme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -191,15 +177,15 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "22": {
-        "kazanimlar": "CAD programında özellik ve sorgulama komutlarını kullanır.",
-        "konular": "Özellik ve sorgulama komutları",
+        "kazanimlar": "CAD programında ölçülendirme komutları ile çizimi ölçülendirir.",
+        "konular": "Resimleri ölçülendirme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "23": {
-        "kazanimlar": "CAD programında özellik ve sorgulama komutlarını kullanır.",
-        "konular": "Özellik ve sorgulama komutları",
+        "kazanimlar": "CAD programında ölçülendirme komutları ile çizimi ölçülendirir.",
+        "konular": "Resimleri ölçülendirme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -211,84 +197,105 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "25": {
+      "26": {
         "kazanimlar": "CAD programında özellik ve sorgulama komutlarını kullanır.",
         "konular": "Özellik ve sorgulama komutları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "26": {
-        "kazanimlar": "CAD programında katmanlar, renkler ve çizgi tiplerini yönetir.",
-        "konular": "Katmanlar, renkler ve çizgiler",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
       "27": {
-        "kazanimlar": "CAD programında katmanlar, renkler ve çizgi tiplerini yönetir.",
-        "konular": "Katmanlar, renkler ve çizgiler",
+        "kazanimlar": "CAD programında özellik ve sorgulama komutlarını kullanır.",
+        "konular": "Özellik ve sorgulama komutları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "28": {
+        "kazanimlar": "CAD programında özellik ve sorgulama komutlarını kullanır.",
+        "konular": "Özellik ve sorgulama komutları",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "29": {
         "kazanimlar": "CAD programında katmanlar, renkler ve çizgi tiplerini yönetir.",
         "konular": "Katmanlar, renkler ve çizgiler",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "29": {
-        "kazanimlar": "CAD programında objeleri blok haline getirerek kütüphane oluşturur.",
-        "konular": "Çizim kütüphanesi oluşturma",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
       "30": {
-        "kazanimlar": "CAD programında objeleri blok haline getirerek kütüphane oluşturur.",
-        "konular": "Çizim kütüphanesi oluşturma",
+        "kazanimlar": "CAD programında katmanlar, renkler ve çizgi tiplerini yönetir.",
+        "konular": "Katmanlar, renkler ve çizgiler",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "31": {
+        "kazanimlar": "CAD programında katmanlar, renkler ve çizgi tiplerini yönetir.",
+        "konular": "Katmanlar, renkler ve çizgiler",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "32": {
         "kazanimlar": "CAD programında objeleri blok haline getirerek kütüphane oluşturur.",
         "konular": "Çizim kütüphanesi oluşturma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "32": {
-        "kazanimlar": "CAD programında izometrik perspektifler çizer.",
-        "konular": "Perspektif çizme",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
       "33": {
-        "kazanimlar": "CAD programında izometrik perspektifler çizer.",
-        "konular": "Perspektif çizme",
+        "kazanimlar": "CAD programında objeleri blok haline getirerek kütüphane oluşturur.",
+        "konular": "Çizim kütüphanesi oluşturma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "34": {
+        "kazanimlar": "CAD programında objeleri blok haline getirerek kütüphane oluşturur.",
+        "konular": "Çizim kütüphanesi oluşturma",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "35": {
         "kazanimlar": "CAD programında izometrik perspektifler çizer.",
         "konular": "Perspektif çizme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "35": {
+      "36": {
+        "kazanimlar": "CAD programında izometrik perspektifler çizer.",
+        "konular": "Perspektif çizme",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "37": {
+        "kazanimlar": "CAD programında izometrik perspektifler çizer.",
+        "konular": "Perspektif çizme",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "38": {
         "kazanimlar": "CAD programında çizilen temrinlerin çıktısını alır.",
         "konular": "Çıktı alma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "36": {
+      "39": {
+        "kazanimlar": "CAD programında çizilen temrinlerin çıktısını alır.",
+        "konular": "Çıktı alma",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: Bilgisayar Laboratuvarı. Donanım: Akıllı tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "40": {
         "kazanimlar": "CAD programında çizilen temrinlerin çıktısını alır.",
         "konular": "Çıktı alma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
@@ -368,16 +375,9 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "10": {
+      "11": {
         "kazanimlar": "Temrin kağıdına kaynaklı birleştirme resmi çizer.",
         "konular": "Kaynaklı birleştirme çizimleri",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
-      "11": {
-        "kazanimlar": "Temrin kağıdına kayma dirençli yatak resmi çizer.",
-        "konular": "Kayma dirençli yataklar",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -390,8 +390,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "13": {
-        "kazanimlar": "Temrin kağıdına yuvarlanma dirençli yatak resmi çizer.",
-        "konular": "Yuvarlanma dirençli yataklar",
+        "kazanimlar": "Temrin kağıdına kayma dirençli yatak resmi çizer.",
+        "konular": "Kayma dirençli yataklar",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -404,8 +404,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "15": {
-        "kazanimlar": "Temrin kağıdına düz dişli resmi çizer.",
-        "konular": "Düz dişli çark",
+        "kazanimlar": "Temrin kağıdına yuvarlanma dirençli yatak resmi çizer.",
+        "konular": "Yuvarlanma dirençli yataklar",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -418,8 +418,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "17": {
-        "kazanimlar": "Temrin kağıdına kremayer dişli resmi çizer.",
-        "konular": "Kremayer dişliler",
+        "kazanimlar": "Temrin kağıdına düz dişli resmi çizer.",
+        "konular": "Düz dişli çark",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -432,92 +432,78 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "19": {
-        "kazanimlar": "Temrin kağıdına helis dişli resmi çizer.",
-        "konular": "Helis dişli çark",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
-      "20": {
-        "kazanimlar": "Temrin kağıdına helis dişli resmi çizer.",
-        "konular": "Helis dişli çark",
+        "kazanimlar": "Temrin kağıdına kremayer dişli resmi çizer.",
+        "konular": "Kremayer dişliler",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "21": {
-        "kazanimlar": "Temrin kağıdına konik dişli resmi çizer.",
-        "konular": "Konik dişli çark",
+        "kazanimlar": "Temrin kağıdına helis dişli resmi çizer.",
+        "konular": "Helis dişli çark",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "22": {
+        "kazanimlar": "Temrin kağıdına helis dişli resmi çizer.",
+        "konular": "Helis dişli çark",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "23": {
         "kazanimlar": "Temrin kağıdına konik dişli resmi çizer.",
         "konular": "Konik dişli çark",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "23": {
-        "kazanimlar": "Temrin kağıdına sonsuz vida ve karşılık dişlisi resmi çizer.",
-        "konular": "Sonsuz vida ve karşılık dişlisi",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
       "24": {
+        "kazanimlar": "Temrin kağıdına konik dişli resmi çizer.",
+        "konular": "Konik dişli çark",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "26": {
         "kazanimlar": "Temrin kağıdına sonsuz vida ve karşılık dişlisi resmi çizer.",
         "konular": "Sonsuz vida ve karşılık dişlisi",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "25": {
+      "27": {
+        "kazanimlar": "Temrin kağıdına sonsuz vida ve karşılık dişlisi resmi çizer.",
+        "konular": "Sonsuz vida ve karşılık dişlisi",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "28": {
         "kazanimlar": "Temrin kağıdına zincir dişli resmi çizer.",
         "konular": "Zincir dişli",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "26": {
-        "kazanimlar": "Temrin kağıdına kapalı yüzey ve şekillerin açınımlarını çizer.",
-        "konular": "Açınımlar",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
-      "27": {
-        "kazanimlar": "Temrin kağıdına kapalı yüzey ve şekillerin açınımlarını çizer.",
-        "konular": "Açınımlar",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
-      "28": {
-        "kazanimlar": "Temrin kağıdına birbiri ile kesişen parçaların ara kesitlerini çizer.",
-        "konular": "Ara Kesitler",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
       "29": {
-        "kazanimlar": "Temrin kağıdına makine parçalarının detay resimlerini çizer.",
-        "konular": "Detay resimleri çizmek",
+        "kazanimlar": "Temrin kağıdına kapalı yüzey ve şekillerin açınımlarını çizer.",
+        "konular": "Açınımlar",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "30": {
-        "kazanimlar": "Temrin kağıdına makine parçalarının detay resimlerini çizer.",
-        "konular": "Detay resimleri çizmek",
+        "kazanimlar": "Temrin kağıdına kapalı yüzey ve şekillerin açınımlarını çizer.",
+        "konular": "Açınımlar",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "31": {
-        "kazanimlar": "Temrin kağıdına makine parçalarının detay resimlerini çizer.",
-        "konular": "Detay resimleri çizmek",
+        "kazanimlar": "Temrin kağıdına birbiri ile kesişen parçaların ara kesitlerini çizer.",
+        "konular": "Ara Kesitler",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -530,27 +516,55 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "33": {
-        "kazanimlar": "Temrin kağıdına makine parçalarının montaj (komple) resimlerini çizer.",
-        "konular": "Komple (montaj) resimleri çizmek",
+        "kazanimlar": "Temrin kağıdına makine parçalarının detay resimlerini çizer.",
+        "konular": "Detay resimleri çizmek",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "34": {
-        "kazanimlar": "Temrin kağıdına makine parçalarının montaj (komple) resimlerini çizer.",
-        "konular": "Komple (montaj) resimleri çizmek",
+        "kazanimlar": "Temrin kağıdına makine parçalarının detay resimlerini çizer.",
+        "konular": "Detay resimleri çizmek",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "35": {
+        "kazanimlar": "Temrin kağıdına makine parçalarının detay resimlerini çizer.",
+        "konular": "Detay resimleri çizmek",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "36": {
         "kazanimlar": "Temrin kağıdına makine parçalarının montaj (komple) resimlerini çizer.",
         "konular": "Komple (montaj) resimleri çizmek",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "36": {
+      "37": {
+        "kazanimlar": "Temrin kağıdına makine parçalarının montaj (komple) resimlerini çizer.",
+        "konular": "Komple (montaj) resimleri çizmek",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "38": {
+        "kazanimlar": "Temrin kağıdına makine parçalarının montaj (komple) resimlerini çizer.",
+        "konular": "Komple (montaj) resimleri çizmek",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "39": {
+        "kazanimlar": "Temrin kağıdına makine parçalarının montaj (komple) resimlerini çizer.",
+        "konular": "Komple (montaj) resimleri çizmek",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, resim masası, örnek model parçalar, çizim araç gereçleri, çizim kâğıtları, ölçme ve kontrol araç gereçleri, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "40": {
         "kazanimlar": "Temrin kağıdına makine parçalarının montaj (komple) resimlerini çizer.",
         "konular": "Komple (montaj) resimleri çizmek",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
@@ -630,189 +644,196 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "10": {
+      "11": {
         "kazanimlar": "Torna tezgâhında delik delme ve büyütme işlemleri yapar.",
         "konular": "Tornada delik delme ve büyütme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "11": {
+      "12": {
         "kazanimlar": "Torna tezgâhında deliklere kanal açma işlemleri yapar.",
         "konular": "Tornada deliklere kanal açma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "12": {
+      "13": {
         "kazanimlar": "Torna tezgâhında yay sarma işlemleri yapar.",
         "konular": "Torna tezgâhında yay sarma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "13": {
+      "14": {
         "kazanimlar": "Torna tezgâhında bakım işlemlerini yapar.",
         "konular": "Torna tezgâhının bakımı",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "14": {
+      "15": {
         "kazanimlar": "Torna tezgâhında yataklara alarak tornalama işlemleri yapar.",
         "konular": "Yataklara alarak tornalama",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "15": {
+      "16": {
         "kazanimlar": "Torna tezgâhında kaçık merkezli tornalama işlemleri yapar.",
         "konular": "Kaçık merkezli tornalama işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "16": {
+      "17": {
         "kazanimlar": "İş parçasını mengeneli aynalara bağlayarak tornalama işlemleri yapar.",
         "konular": "Mengeneli aynalarla tornalama işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "17": {
+      "18": {
         "kazanimlar": "Torna tezgâhında profil tornalama işlemleri yapar.",
         "konular": "Profil tornalama işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "18": {
+      "19": {
         "kazanimlar": "İş parçasını penslerle torna tezgâhına bağlayarak tornalama işlemleri yapar.",
         "konular": "Penslerle tornalama işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "19": {
-        "kazanimlar": "Freze tezgâhında delik delme ve delik büyütme işlemleri yapar.",
-        "konular": "Freze tezgâhında delik delme ve büyütme",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
-        "degerlendirme": ""
-      },
-      "20": {
-        "kazanimlar": "Freze tezgâhında delik delme ve delik büyütme işlemleri yapar.",
-        "konular": "Freze tezgâhında delik delme ve büyütme",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
-        "degerlendirme": ""
-      },
       "21": {
+        "kazanimlar": "Freze tezgâhında delik delme ve delik büyütme işlemleri yapar.",
+        "konular": "Freze tezgâhında delik delme ve büyütme",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
+        "degerlendirme": ""
+      },
+      "22": {
+        "kazanimlar": "Freze tezgâhında delik delme ve delik büyütme işlemleri yapar.",
+        "konular": "Freze tezgâhında delik delme ve büyütme",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
+        "degerlendirme": ""
+      },
+      "23": {
         "kazanimlar": "Freze tezgâhında kanal açma işlemlerini yapar.",
         "konular": "Freze tezgâhında kanal açma işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "22": {
+      "24": {
         "kazanimlar": "Freze tezgâhı bakım işlemlerini yapar.",
         "konular": "Freze tezgâhı bakım işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "23": {
+      "26": {
         "kazanimlar": "Freze tezgâhında düz dişli açma işlemleri yapar.",
         "konular": "Düz dişli açma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "24": {
+      "27": {
         "kazanimlar": "Freze tezgâhında kremayer dişli açma işlemleri yapar.",
         "konular": "Kremayer dişli açma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "25": {
+      "28": {
         "kazanimlar": "Freze tezgâhında helis dişli açma işlemleri yapar.",
         "konular": "Helis dişli açma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "26": {
+      "29": {
         "kazanimlar": "Freze tezgâhında konik dişli açma işlemleri yapar.",
         "konular": "Konik dişli açma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "27": {
+      "30": {
         "kazanimlar": "Freze tezgâhında sonsuz vida ve karşılık dişlisi açma işlemleri yapar.",
         "konular": "Sonsuz vida ve karşılık dişlisi açma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "28": {
+      "31": {
         "kazanimlar": "Freze tezgâhında zincir dişli açma işlemleri yapar.",
         "konular": "Zincir dişli açma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "29": {
+      "32": {
         "kazanimlar": "Düzlem yüzey taşlama işlemleri yapar.",
         "konular": "Düzlem yüzey taşlama işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "30": {
+      "33": {
         "kazanimlar": "Silindirik yüzey taşlama tezgâhlarında taşlama işlemleri yapar.",
         "konular": "Silindirik yüzey taşlama işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "31": {
-        "kazanimlar": "Alet bileme tezgâhında matkap bileme işlemleri yapar.",
-        "konular": "Matkap bileme",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
-        "degerlendirme": ""
-      },
-      "32": {
-        "kazanimlar": "Alet bileme tezgâhında matkap bileme işlemleri yapar.",
-        "konular": "Matkap bileme",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
-        "degerlendirme": ""
-      },
-      "33": {
-        "kazanimlar": "Alet bileme tezgâhında kalem bileme işlemleri yapar.",
-        "konular": "Kalem bileme",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
-        "degerlendirme": ""
-      },
       "34": {
-        "kazanimlar": "Alet bileme tezgâhında kalem bileme işlemleri yapar.",
-        "konular": "Kalem bileme",
+        "kazanimlar": "Alet bileme tezgâhında matkap bileme işlemleri yapar.",
+        "konular": "Matkap bileme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
       "35": {
+        "kazanimlar": "Alet bileme tezgâhında matkap bileme işlemleri yapar.",
+        "konular": "Matkap bileme",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
+        "degerlendirme": ""
+      },
+      "36": {
+        "kazanimlar": "Alet bileme tezgâhında kalem bileme işlemleri yapar.",
+        "konular": "Kalem bileme",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
+        "degerlendirme": ""
+      },
+      "37": {
+        "kazanimlar": "Alet bileme tezgâhında kalem bileme işlemleri yapar.",
+        "konular": "Kalem bileme",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
+        "degerlendirme": ""
+      },
+      "38": {
         "kazanimlar": "Alet bileme tezgâhında freze çakısı bileme işlemleri yapar.",
         "konular": "Freze çakılarını bileme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
         "degerlendirme": ""
       },
-      "36": {
+      "39": {
+        "kazanimlar": "Alet bileme tezgâhında freze çakısı bileme işlemleri yapar.",
+        "konular": "Freze çakılarını bileme",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, matkap tezgâhı, torna tezgâhı, freze tezgâhı, torna ve freze kesici ve kesici tutucuları, düzlem yüzey taşlama tezgâhı, silindirik taşlama tezgâhı, alet bileme tezgâhı, tezgâh katalogları, vida katalogları, temrinlik malzemeler.",
+        "degerlendirme": ""
+      },
+      "40": {
         "kazanimlar": "Alet bileme tezgâhında freze çakısı bileme işlemleri yapar.",
         "konular": "Freze çakılarını bileme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
@@ -892,16 +913,9 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
       },
-      "10": {
+      "11": {
         "kazanimlar": "Bilgisayar destekli tasarım programlarında katı model oluşturma komutlarını kullanır.",
         "konular": "Üç boyutlu katı modelleme",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
-        "degerlendirme": ""
-      },
-      "11": {
-        "kazanimlar": "Bilgisayar destekli tasarım programlarında katı model düzenleme komutlarını kullanır.",
-        "konular": "Katı model düzenleme komutları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
@@ -914,8 +928,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "13": {
-        "kazanimlar": "Katı modellerin ağırlığını, hacmini ve kütlesini hesaplar.",
-        "konular": "Katı model ağırlık, hacim ve kütle hesabı",
+        "kazanimlar": "Bilgisayar destekli tasarım programlarında katı model düzenleme komutlarını kullanır.",
+        "konular": "Katı model düzenleme komutları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
@@ -928,8 +942,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "15": {
-        "kazanimlar": "Yüzey model oluşturma işlemleri yapar.",
-        "konular": "Üç boyutlu yüzey modelleme",
+        "kazanimlar": "Katı modellerin ağırlığını, hacmini ve kütlesini hesaplar.",
+        "konular": "Katı model ağırlık, hacim ve kütle hesabı",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
@@ -942,8 +956,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "17": {
-        "kazanimlar": "Malzeme kaplama ve görüntü ayarları yapar.",
-        "konular": "Malzeme kaplama ve görüntü ayarları",
+        "kazanimlar": "Yüzey model oluşturma işlemleri yapar.",
+        "konular": "Üç boyutlu yüzey modelleme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
@@ -956,29 +970,22 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "19": {
-        "kazanimlar": "CAD programları arasında veri dönüşümleri yapar.",
-        "konular": "CAD programları arasında veri dönüşümleri",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
-        "degerlendirme": ""
-      },
-      "20": {
-        "kazanimlar": "CAD programları arasında veri dönüşümleri yapar.",
-        "konular": "CAD programları arasında veri dönüşümleri",
+        "kazanimlar": "Malzeme kaplama ve görüntü ayarları yapar.",
+        "konular": "Malzeme kaplama ve görüntü ayarları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
       },
       "21": {
-        "kazanimlar": "Bilgisayar destekli tasarım programlarında verilen resme uygun olarak montaj işlemleri yapar.",
-        "konular": "Montaj sayfasına parça ve ilişki ekleme",
+        "kazanimlar": "CAD programları arasında veri dönüşümleri yapar.",
+        "konular": "CAD programları arasında veri dönüşümleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
       },
       "22": {
-        "kazanimlar": "Bilgisayar destekli tasarım programlarında verilen resme uygun olarak montaj işlemleri yapar.",
-        "konular": "Montaj sayfasına parça ve ilişki ekleme",
+        "kazanimlar": "CAD programları arasında veri dönüşümleri yapar.",
+        "konular": "CAD programları arasında veri dönüşümleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
@@ -991,90 +998,111 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "24": {
-        "kazanimlar": "Bilgisayar destekli tasarım programlarında montajlara hareket verir.",
-        "konular": "Montajlara hareket verme",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
-        "degerlendirme": ""
-      },
-      "25": {
-        "kazanimlar": "Bilgisayar destekli tasarım programlarında montajlara hareket verir.",
-        "konular": "Montajlara hareket verme",
+        "kazanimlar": "Bilgisayar destekli tasarım programlarında verilen resme uygun olarak montaj işlemleri yapar.",
+        "konular": "Montaj sayfasına parça ve ilişki ekleme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
       },
       "26": {
+        "kazanimlar": "Bilgisayar destekli tasarım programlarında verilen resme uygun olarak montaj işlemleri yapar.",
+        "konular": "Montaj sayfasına parça ve ilişki ekleme",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
+        "degerlendirme": ""
+      },
+      "27": {
         "kazanimlar": "Bilgisayar destekli tasarım programlarında montajlara hareket verir.",
         "konular": "Montajlara hareket verme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
       },
-      "27": {
-        "kazanimlar": "Bilgisayar destekli tasarım programlarında montajların animasyonunu yapar.",
-        "konular": "Montajların animasyonu",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
-        "degerlendirme": ""
-      },
       "28": {
-        "kazanimlar": "Bilgisayar destekli tasarım programlarında montajların animasyonunu yapar.",
-        "konular": "Montajların animasyonu",
+        "kazanimlar": "Bilgisayar destekli tasarım programlarında montajlara hareket verir.",
+        "konular": "Montajlara hareket verme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
       },
       "29": {
-        "kazanimlar": "Katı modelden görünüşler elde eder.",
-        "konular": "Görünüş çıkarma",
+        "kazanimlar": "Bilgisayar destekli tasarım programlarında montajlara hareket verir.",
+        "konular": "Montajlara hareket verme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
       },
       "30": {
+        "kazanimlar": "Bilgisayar destekli tasarım programlarında montajların animasyonunu yapar.",
+        "konular": "Montajların animasyonu",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
+        "degerlendirme": ""
+      },
+      "31": {
+        "kazanimlar": "Bilgisayar destekli tasarım programlarında montajların animasyonunu yapar.",
+        "konular": "Montajların animasyonu",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
+        "degerlendirme": ""
+      },
+      "32": {
         "kazanimlar": "Katı modelden görünüşler elde eder.",
         "konular": "Görünüş çıkarma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
       },
-      "31": {
-        "kazanimlar": "Katı modellerden kesit görünüşler elde eder.",
-        "konular": "Kesit görünüşler",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
-        "degerlendirme": ""
-      },
-      "32": {
-        "kazanimlar": "Katı modellerden kesit görünüşler elde eder.",
-        "konular": "Kesit görünüşler",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
-        "degerlendirme": ""
-      },
       "33": {
+        "kazanimlar": "Katı modelden görünüşler elde eder.",
+        "konular": "Görünüş çıkarma",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
+        "degerlendirme": ""
+      },
+      "34": {
+        "kazanimlar": "Katı modellerden kesit görünüşler elde eder.",
+        "konular": "Kesit görünüşler",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
+        "degerlendirme": ""
+      },
+      "35": {
+        "kazanimlar": "Katı modellerden kesit görünüşler elde eder.",
+        "konular": "Kesit görünüşler",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
+        "degerlendirme": ""
+      },
+      "36": {
         "kazanimlar": "Görünüşlere detay bilgileri ekler.",
         "konular": "Görünüşlere detay ekleme",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
       },
-      "34": {
+      "37": {
         "kazanimlar": "Antet ve parça listesi oluşturur.",
         "konular": "Antet ve parça listesi",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
       },
-      "35": {
+      "38": {
         "kazanimlar": "Antet ve parça listesi oluşturur.",
         "konular": "Antet ve parça listesi",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
         "degerlendirme": ""
       },
-      "36": {
+      "39": {
+        "kazanimlar": "Çizimlerden çıktı alma işlemleri yapar.",
+        "konular": "Çıktı alma",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, yazıcı/tarayıcı, bilgisayar donanımı, resim masası, örnek model parçalar, makine parçaları, çizim araç gereçleri, ölçme ve kontrol araç gereçleri.",
+        "degerlendirme": ""
+      },
+      "40": {
         "kazanimlar": "Çizimlerden çıktı alma işlemleri yapar.",
         "konular": "Çıktı alma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
@@ -1154,44 +1182,37 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "10": {
+      "11": {
         "kazanimlar": "CNC tornada delik delme ve kanal açma çevrimlerini kullanır.",
         "konular": "Delik delme ve kanal açma çevrimleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "11": {
+      "12": {
         "kazanimlar": "CNC torna tezgâhında alt programlama işlemleri yapar.",
         "konular": "CNC Torna tezgâhında alt programlama",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "12": {
+      "13": {
         "kazanimlar": "CNC freze tezgâhlarını tanır.",
         "konular": "CNC freze tezgâhını tanıma",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "13": {
+      "14": {
         "kazanimlar": "CNC freze tezgâhının kontrol panelini kullanır.",
         "konular": "CNC freze tezgâhı kontrol paneli",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "14": {
+      "15": {
         "kazanimlar": "Kesici takımları CNC freze tezgâhına bağlar ve takım ayarı yapar.",
         "konular": "CNC freze tezgâhında takım ayarı yapma",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
-        "degerlendirme": ""
-      },
-      "15": {
-        "kazanimlar": "CNC freze tezgâhında G ve M kodları ile mutlak programlama yapar.",
-        "konular": "CNC freze tezgâhı için mutlak programlama",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
@@ -1204,139 +1225,153 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "17": {
+        "kazanimlar": "CNC freze tezgâhında G ve M kodları ile mutlak programlama yapar.",
+        "konular": "CNC freze tezgâhı için mutlak programlama",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
+        "degerlendirme": ""
+      },
+      "18": {
         "kazanimlar": "CNC freze tezgâhında G ve M kodları ile artışlı programlama yapar.",
         "konular": "CNC freze tezgâhı için artışlı programlama",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "18": {
+      "19": {
         "kazanimlar": "CNC frezede kesici takım çap telafilerini kullanarak program yazar.",
         "konular": "CNC frezede kesici takım çap telafileri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "19": {
+      "21": {
         "kazanimlar": "CNC frezede kesici takım boy telafilerini kullanarak program yazar.",
         "konular": "CNC frezede kesici takım boy telafileri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "20": {
+      "22": {
         "kazanimlar": "CNC freze tezgâhında cep boşaltma işlemleri için programı yazar.",
         "konular": "CNC freze tezgâhı için cep boşaltma programlama",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "21": {
+      "23": {
         "kazanimlar": "CNC frezede delik delme çevrimlerini kullanır.",
         "konular": "CNC frezede delik delme çevrimleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "22": {
+      "24": {
         "kazanimlar": "CNC frezede kılavuz çekme çevrimlerini kullanır.",
         "konular": "CNC frezede kılavuz çekme çevrimleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "23": {
+      "26": {
         "kazanimlar": "CNC frezede delik büyültme çevrimlerini kullanır.",
         "konular": "CNC frezede delik büyütme çevrimleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "24": {
+      "27": {
         "kazanimlar": "CNC frezede cep boşaltma çevrimlerini kullanır.",
         "konular": "CNC frezede cep boşaltma çevrimleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "25": {
+      "28": {
         "kazanimlar": "CNC freze tezgâhında alt programlama işlemleri yapar.",
         "konular": "Alt Programlama",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "26": {
+      "29": {
         "kazanimlar": "CAM programında çizim için hazırlık yapar.",
         "konular": "Çizim için hazırlık",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "27": {
+      "30": {
         "kazanimlar": "CAM programında iki boyutlu çizimler yapar.",
         "konular": "İki boyutlu çizim komutları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "28": {
+      "31": {
         "kazanimlar": "CAM programı ile yüzey model çizimleri yapar.",
         "konular": "Yüzey modelleme komutları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "29": {
+      "32": {
         "kazanimlar": "CAM programı ile katı model çizimleri yapar.",
         "konular": "Katı modelleme komutları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "30": {
+      "33": {
         "kazanimlar": "CAM programında torna tezgâhı için kütük ve parça ayarları yapar.",
         "konular": "Torna tezgâhı için kütük ve parça ayarları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "31": {
+      "34": {
         "kazanimlar": "CAM programında iki eksende tornalama işlemleri yapar.",
         "konular": "İki eksende CAM tornalama işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "32": {
+      "35": {
         "kazanimlar": "CAM programında C eksende tornalama işlemleri yapar.",
         "konular": "C eksende tornalama işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "33": {
+      "36": {
         "kazanimlar": "CAM programında 2½ eksende frezeleme işlemleri yapar.",
         "konular": "2½ eksende frezeleme işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "34": {
+      "37": {
         "kazanimlar": "CAM programında 2½ eksende frezeleme yöntemlerini kullanır.",
         "konular": "2½ eksende frezeleme yöntemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "35": {
+      "38": {
         "kazanimlar": "CAM programında üç eksende frezeleme yöntemlerini kullanır.",
         "konular": "Üç eksende frezeleme yöntemlerini kullanır",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
         "degerlendirme": ""
       },
-      "36": {
+      "39": {
+        "kazanimlar": "CAM programında beş eksende frezeleme işlemleri yapar.",
+        "konular": "Beş eksende frezeleme işlemleri",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: CNC atölyesi, CAD laboratuvarı. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, simülasyon programları, CNC torna, CNC freze, CNC kesicileri ve tutucuları, CNC tezgâh bağlama aparatları, ölçme ve kontrol aletleri, imalat için temrinlik malzeme.",
+        "degerlendirme": ""
+      },
+      "40": {
         "kazanimlar": "CAM programında beş eksende frezeleme işlemleri yapar.",
         "konular": "Beş eksende frezeleme işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
@@ -1416,13 +1451,6 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "10": {
-        "kazanimlar": "Taranmış veriler üzerinde revizyon işlemlerini yapar.",
-        "konular": "Tarama ve revize işlemleri",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
       "11": {
         "kazanimlar": "Taranmış veriler üzerinde revizyon işlemlerini yapar.",
         "konular": "Tarama ve revize işlemleri",
@@ -1438,8 +1466,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "13": {
-        "kazanimlar": "Veri dosyası hazırlama ve veri dönüşüm işlemleri yapar.",
-        "konular": "Veri dönüşüm işlemleri",
+        "kazanimlar": "Taranmış veriler üzerinde revizyon işlemlerini yapar.",
+        "konular": "Tarama ve revize işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -1459,8 +1487,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "16": {
-        "kazanimlar": "3 boyutlu yazıcılar ile üretim işlemleri yapar.",
-        "konular": "3B yazıcıları üretime hazırlama işlemleri",
+        "kazanimlar": "Veri dosyası hazırlama ve veri dönüşüm işlemleri yapar.",
+        "konular": "Veri dönüşüm işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -1480,15 +1508,8 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "19": {
-        "kazanimlar": "CMM cihazında el ile ölçüm yapar.",
-        "konular": "CMM cihazlarının tanımı ve kısımları",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
-      "20": {
-        "kazanimlar": "CMM cihazında el ile ölçüm yapar.",
-        "konular": "CMM cihazlarının tanımı ve kısımları",
+        "kazanimlar": "3 boyutlu yazıcılar ile üretim işlemleri yapar.",
+        "konular": "3B yazıcıları üretime hazırlama işlemleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -1501,15 +1522,15 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "degerlendirme": ""
       },
       "22": {
-        "kazanimlar": "CMM cihaz programları ile ölçüm yapar.",
-        "konular": "CMM cihazlarının çalışma mantığı",
+        "kazanimlar": "CMM cihazında el ile ölçüm yapar.",
+        "konular": "CMM cihazlarının tanımı ve kısımları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "23": {
-        "kazanimlar": "CMM cihaz programları ile ölçüm yapar.",
-        "konular": "CMM cihazlarının çalışma mantığı",
+        "kazanimlar": "CMM cihazında el ile ölçüm yapar.",
+        "konular": "CMM cihazlarının tanımı ve kısımları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
@@ -1521,84 +1542,105 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "25": {
-        "kazanimlar": "Tel erozyon tezgâhında aşındırma işlemleri yapar.",
-        "konular": "Tel Erozyon Tezgâhları",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
       "26": {
-        "kazanimlar": "Tel erozyon tezgâhında aşındırma işlemleri yapar.",
-        "konular": "Tel Erozyon Tezgâhları",
+        "kazanimlar": "CMM cihaz programları ile ölçüm yapar.",
+        "konular": "CMM cihazlarının çalışma mantığı",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "27": {
+        "kazanimlar": "CMM cihaz programları ile ölçüm yapar.",
+        "konular": "CMM cihazlarının çalışma mantığı",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "28": {
+        "kazanimlar": "Tel erozyon tezgâhında aşındırma işlemleri yapar.",
+        "konular": "Tel Erozyon Tezgâhları",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "29": {
+        "kazanimlar": "Tel erozyon tezgâhında aşındırma işlemleri yapar.",
+        "konular": "Tel Erozyon Tezgâhları",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "30": {
         "kazanimlar": "Dalma erozyon tezgâhında aşındırma işlemleri yapar.",
         "konular": "Dalma Erozyon Tezgâhları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "28": {
+      "31": {
         "kazanimlar": "Su jeti ile kesme ve aşındırma işlemleri yapar.",
         "konular": "Su Jetleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "29": {
+      "32": {
         "kazanimlar": "Su jeti ile kesme ve aşındırma işlemleri yapar.",
         "konular": "Su Jetleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "30": {
+      "33": {
         "kazanimlar": "Kumlama tezgâhında aşındırma işlemleri yapar.",
         "konular": "Kumlama Tezgâhları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "31": {
-        "kazanimlar": "Metal lazer kesim tezgâhında programlama ve kesme işlemleri yapar.",
-        "konular": "Metal Lazer Kesim Tezgâhları",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
-      "32": {
-        "kazanimlar": "Metal lazer kesim tezgâhında programlama ve kesme işlemleri yapar.",
-        "konular": "Metal Lazer Kesim Tezgâhları",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
-      "33": {
-        "kazanimlar": "Metal lazer kesim tezgâhında programlama ve kesme işlemleri yapar.",
-        "konular": "Metal Lazer Kesim Tezgâhları",
-        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
-        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
-        "degerlendirme": ""
-      },
       "34": {
-        "kazanimlar": "Lazer markalama makinesinde markalama ve kazıma işlemleri yapar.",
-        "konular": "Lazer Markalama Makineleri",
+        "kazanimlar": "Metal lazer kesim tezgâhında programlama ve kesme işlemleri yapar.",
+        "konular": "Metal Lazer Kesim Tezgâhları",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
       },
       "35": {
+        "kazanimlar": "Metal lazer kesim tezgâhında programlama ve kesme işlemleri yapar.",
+        "konular": "Metal Lazer Kesim Tezgâhları",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "36": {
+        "kazanimlar": "Metal lazer kesim tezgâhında programlama ve kesme işlemleri yapar.",
+        "konular": "Metal Lazer Kesim Tezgâhları",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "37": {
         "kazanimlar": "Lazer markalama makinesinde markalama ve kazıma işlemleri yapar.",
         "konular": "Lazer Markalama Makineleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
         "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
         "degerlendirme": ""
       },
-      "36": {
+      "38": {
+        "kazanimlar": "Lazer markalama makinesinde markalama ve kazıma işlemleri yapar.",
+        "konular": "Lazer Markalama Makineleri",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "39": {
+        "kazanimlar": "Lazer markalama makinesinde markalama ve kazıma işlemleri yapar.",
+        "konular": "Lazer Markalama Makineleri",
+        "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
+        "arac": "Ortam: İmalat işlemleri atölyesi. Donanım: Etkileşimli tahta/projeksiyon, bilgisayar, 3B yazıcı/3B tarayıcı, CMM cihazı, su jeti, fiber lazer markalama makinesi, bilgisayar donanımı.",
+        "degerlendirme": ""
+      },
+      "40": {
         "kazanimlar": "Lazer markalama makinesinde markalama ve kazıma işlemleri yapar.",
         "konular": "Lazer Markalama Makineleri",
         "yontem": "Anlatım, Gösteri, Soru-Cevap, Bireyselleştirilmiş Öğretim, Temrin Çalışmaları",
