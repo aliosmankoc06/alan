@@ -10832,24 +10832,32 @@ function renderDonemArsiviKarti() {
 }
 
 /* ---- Yeni Öğretim Yılına Geç ----
-   Her öğretim yılı başında sınıfları bir üst sınıfa taşır (9->10->11->12,
-   şube harfi aynı kalır), 12. sınıfları mezun edip aktif çalışmadan çıkarır,
-   ve bunu Staj Yerleştirme + Stajda Olan Öğrenciler'e de yayar. Geri
-   dönüşsüz görünse de değil: işlem öncesi şu anki hâlin TAMAMI Dönem
-   Arşivi'ne otomatik kaydedilir (bkz. donemArsiviKaydet), yani eski yıl
-   hiçbir zaman kaybolmaz. Yıllık/Günlük Plan'ın kendi "sınıf" alanı serbest
-   metin olduğu için (örn. "AMP 10-A") buraya KASITLI OLARAK dahil edilmedi
-   — güvenle ayrıştırılamayan bir alanı sessizce tahmin etmek yerine
-   kullanıcının elle kontrol etmesi tercih edildi.
-   (2026 Aralık, kullanıcı isteği — İKİ davranış DEĞİŞTİ): (1) Sınıfların
-   DERS ATAMALARI (cls.assignments — hangi ders, öğretmen havuzu, saat)
-   artık SIFIRLANMIYOR, bümlenmiş sınıfa aynen taşınıyor ("aynı dersler
-   aynı sınıflarda oluşsun, ben üstüne düzenleme yaparım") — sadece fiili
-   gün/saat yerleşimi (S.schedule) temizleniyor, "Programı Yenile" ile
-   yeniden kurulması gerekiyor. (2) Öğrenci Listesi artık bir üst sınıfa
-   TAŞINMIYOR, TAMAMEN BOŞALTILIYOR ("isim listeleri bir sonraki yıla
-   geçmesin, ben e-Okul'dan yeni listeyi yüklerim") — eski liste yine
-   Dönem Arşivi'nde tam kopya olarak saklı kalıyor. */
+   (2026 Aralık, kullanıcı isteği — ÜÇÜNCÜ ve EN KAPSAMLI tur: "Hiçbir
+   modül sıfırlanmasın. Bir sonraki eğitim öğretim yılına geçtiğimde
+   hiçbir bilgi sıfırlanmasın. Aynı şekilde bir sonraki yıla iletilsin.
+   Ben bir sonraki yıl üzerinde düzeltme yaparım.") Önceki iki turda
+   (bkz. git geçmişi) önce ders atamaları, sonra ayrıca Öğrenci Listesi
+   için "korunsun/sıfırlanmasın" istisnaları eklenmişti; kullanıcı şimdi
+   AYNI kuralı TÜM modüller için istiyor — artık tek bir modül/liste bile
+   otomatik filtrelenmiyor, taşınmıyor, başka bir modüle aktarılmıyor:
+   S.students (Staj Yerleştirme), S.stajdakiOgrenciler, S.ogrenciListesi,
+   S.performansKayitlari, S.dalYerlestirmeOgrencileri AYNEN (sınıf adı
+   bile BÜMLENMEDEN) kalıyor — mezun olan öğrenciler bile otomatik
+   çıkarılmıyor/taşınmıyor, kullanıcı bunları (ör. Öğrenci Listesi'ndeki
+   yeni toplu silme butonlarıyla) KENDİSİ temizleyecek/düzeltecek.
+   TEK YAPILAN İŞLEM: (1) şu anki hâlin TAMAMI Dönem Arşivi'ne otomatik
+   kaydedilir (bkz. donemArsiviKaydet) — hiçbir şey asla kaybolmaz; (2)
+   9-11. sınıflar bir üst sınıfa taşınır (isim+grade artışı — ders
+   atamaları/S.schedule DAHİL hiçbir şeyi silmeden); (3) 12. sınıflar
+   MEZUN olup S.classes'tan kaldırılır — bu TEK istisna yapısal olarak
+   ZORUNLU, yoksa aynı isimde (ör. "12-A") hem eski mezun hem yeni
+   bümlenen sınıf aynı anda var olurdu. Mezun sınıflar kaldırılınca,
+   onlara ait S.schedule hücreleri (artık var olmayan bir classId'ye
+   işaret edip classById(...).name gibi erişimlerde çökmeye yol
+   açacağından) temizleniyor — bu "bilgi sıfırlama" değil, tam kopyası
+   zaten Dönem Arşivi'nde duran bir sınıfın canlı koptuk işaretçilerinin
+   temizlenmesi. Yıllık/Günlük Plan'a hiç dokunulmaz (içerik sınıfa değil
+   müfredata ait). */
 function yeniOgretimYiliOnerisi() {
   const simdiki = S.akademikTakvim && S.akademikTakvim.ogretimYili ? S.akademikTakvim.ogretimYili : "";
   const m = String(simdiki).match(/^(\d{4})-(\d{4})$/);
@@ -10864,12 +10872,9 @@ function yeniOgretimYilinaGec() {
     confirmDestructive(
       `"${yeniYil.trim()}" öğretim yılına geçilecek. Şunlar olacak:\n\n` +
       `• Şu anki çalışmanızın TAMAMI "${simdikiYil || "Önceki Yıl"} Eğitim-Öğretim Yılı" adıyla Dönem Arşivi'ne otomatik kaydedilecek (Ayarlar'dan her zaman geri açıp görüntüleyebilirsiniz, hiçbir şey kaybolmaz).\n` +
-      `• ${bumpOlacak} sınıf bir üst sınıfa geçecek (örn. 10-A → 11-A). Bu sınıfların DERS ATAMALARI (hangi ders, öğretmen havuzu, saat) AYNEN KORUNUR — sadece fiili gün/saat yerleşimi temizlenir, "Programı Yenile" ile yeniden dağıtırsınız.\n` +
-      `• ${mezunOlacak} sınıf (12. sınıflar) MEZUN olup aktif çalışmadan çıkacak.\n` +
-      `• Öğrenci Listesi TAMAMEN BOŞALTILIR (e-Okul'dan yeni yılın listesini kendiniz yükleyeceksiniz) — eski liste Dönem Arşivi'nde saklı kalır, kaybolmaz.\n` +
-      `• Staj Yerleştirme'de planladığınız (eski 11. sınıf, şimdi gerçekten 12. olan) öğrenciler "Stajda Olan Öğrenciler" modülüne taşınacak; eski 12. sınıf (mezun olan) stajyer kayıtları o modülden çıkacak.\n` +
-      `• Dal Yerleştirme listesi (bu yılın 9. sınıf dal çalışma kağıdı artık tamamlandığı için) temizlenecek — gelecek yılın yeni 9. sınıfları için baştan boş başlayacaksınız.\n` +
-      `• Performans kayıtlarındaki sınıflar da aynı şekilde bir üst sınıfa taşınacak, mezun olanlar aktif listeden çıkacak.\n` +
+      `• ${bumpOlacak} sınıf bir üst sınıfa geçecek (örn. 10-A → 11-A) — DERS ATAMALARI ve GÜN/SAAT YERLEŞİMİ dahil HER ŞEY olduğu gibi kalır.\n` +
+      `• ${mezunOlacak} sınıf (12. sınıflar) MEZUN olup aktif sınıf listesinden çıkacak (tam kopyası Dönem Arşivi'nde kalır).\n` +
+      `• BUNLARIN DIŞINDA HİÇBİR ŞEY değişmez: Öğrenci Listesi, Staj Yerleştirme, Stajda Olan Öğrenciler, Performans Kayıtları, Dal Yerleştirme — hepsi AYNEN (sınıf adları bile değişmeden) kalır. Mezun olan öğrenciler bile otomatik çıkarılmaz/taşınmaz — gerekli düzeltmeleri (mezunları çıkarmak, yeni listeyi yüklemek, sınıf adlarını güncellemek) siz kendiniz yaparsınız.\n` +
       `• Yıllık Plan ve Günlük Plan'a DOKUNULMAYACAK — buradaki içerik sınıfa değil o sınıf seviyesinin müfredatına ait, gelecek yıl aynı adla açacağınız yeni sınıf için olduğu gibi kalacak.\n\n` +
       `Devam edilsin mi?`,
       () => gerceklestirYeniOgretimYiliGecisi(yeniYil.trim())
@@ -10880,130 +10885,39 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
   const eskiYilAdi = (S.akademikTakvim && S.akademikTakvim.ogretimYili ? S.akademikTakvim.ogretimYili : "Önceki Yıl") + " Eğitim-Öğretim Yılı";
   donemArsiviKaydet(eskiYilAdi);
 
-  // Stajda Olan Öğrenciler: bu yılın aktif (12. sınıf) stajyerleri mezun
-  // oluyor, aktif listeden çıkar (az önce TAMAMI arşivlendiği için kaybolmaz).
-  // Bu adım, aşağıdaki S.students taşıma adımından ÖNCE çalışmalı — yoksa
-  // o adımın az sonra yeni eklediği (eski 11->şimdi 12) kayıtları da
-  // "grade===12" testiyle yanlışlıkla hemen silerdi. Geriye kalan (henüz
-  // 12 olmayan, örn. işletmesi erkenden ayarlanmış bir 11. sınıf) kayıtlar
-  // da aynı şekilde bir üst sınıfa taşınır — aşağıdaki S.students taşıma
-  // adımının "zaten var mı" kontrolü bunu bümlenmemiş (eski) hâliyle değil,
-  // doğru (bümlenmiş) hâliyle karşılaştırsın diye.
-  S.stajdakiOgrenciler = S.stajdakiOgrenciler.filter(st => sinifAdiGradeCikar(st.sinif) !== 12);
-  S.stajdakiOgrenciler.forEach(st => { const yeni = sinifAdiBirUstSinifaBump(st.sinif); if (yeni) st.sinif = yeni; });
-
-  // Dal Yerleştirme (9. sınıftan 10. sınıfa dal seçimi): bu, S.classes/
-  // S.students'ı OTOMATİK güncellemeyen, ayrı bir "bu yılın çalışma
-  // kağıdı" — alan şefi sonucu buradan görüp gelecek yılın sınıflarını
-  // elle oluştururken kullanıyor. Geçiş tamamlandığında bu yılın 9.
-  // sınıfları zaten 10. sınıfa taşınmış oluyor; bu listeye DOKUNULMAZSA
-  // eski (artık var olmayan "9-A" gibi bir sınıfa ait) kayıtlar yeni
-  // yılın henüz hiç yerleştirilmemiş 9. sınıflarıyla karışarak sonsuza
-  // kadar aktif listede kalırdı (denetimde bulundu, gerçek veriyle
-  // doğrulandı). Yukarıdaki donemArsiviKaydet ile zaten tam kopyası
-  // saklandığı için güvenle sıfırlanabilir.
-  S.dalYerlestirmeOgrencileri = [];
-
-  // Staj Yerleştirme (S.students): eski 11. sınıf planlananlar şimdi
-  // gerçekten 12. oldu -> Stajda Olan Öğrenciler'e taşı; eski 12. (mezun)
-  // tamamen çıkar; 9/10. sınıflar S.classes/S.ogrenciListesi/
-  // S.performansKayitlari ile AYNI mantıkla bir üst sınıfa taşınır (bu,
-  // Dal Yerleştirme'de bulunanla BİREBİR aynı hatanın ikinci bir örneğiydi
-  // — denetimde bulundu: bu alan eskiden hiç bümlenmiyordu, kalan
-  // kayıtlar artık var olmayan bir sınıf adını taşıyordu). Sınıf numarası
-  // ayrıştırılamayanlar dokunulmadan kalır.
-  const mevcutOkulNolar = new Set(S.stajdakiOgrenciler.map(st => st.okulNo).filter(Boolean));
-  S.students = S.students.filter(st => {
-    const grade = sinifAdiGradeCikar(st.sinif);
-    if (grade === 11) {
-      if (!(st.okulNo && mevcutOkulNolar.has(st.okulNo))) {
-        S.stajdakiOgrenciler.push({
-          id: uid("sdo"), sinif: sinifAdiBirUstSinifaBump(st.sinif) || st.sinif, okulNo: st.okulNo || "",
-          ad: st.ad || "", dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {}
-        });
-        if (st.okulNo) mevcutOkulNolar.add(st.okulNo);
-      }
-      return false;
-    }
-    if (grade === 12) return false;
-    if (grade === 9 || grade === 10) { const yeni = sinifAdiBirUstSinifaBump(st.sinif); if (yeni) st.sinif = yeni; }
-    return true;
-  });
-
-  // Sınıflar: 9-11 bir üst sınıfa (ders ataması sıfırlanır), 12 mezun olup kaldırılır.
-  // (classId AYNI kalır — sadece name/grade değişir — bu yüzden classId'ye
-  // bağlı HER ŞEYİN aşağıda ayrıca temizlenmesi gerekiyor, bkz. iki not.)
+  // Sınıflar: 9-11 bir üst sınıfa taşınır (SADECE isim+grade — ders
+  // atamaları, gün/saat yerleşimi dahil HİÇBİR ŞEY silinmez/sıfırlanmaz,
+  // classId AYNI kaldığı için zaten dokunmaya gerek yok). 12. sınıflar
+  // mezun olup S.classes'tan kaldırılır — bu TEK istisna yapısal olarak
+  // zorunlu (bkz. yukarıdaki yorum).
   const mezunSinifIdleri = new Set();
-  const bumpedSinifIdleri = new Set();
   S.classes.forEach(c => {
     if (c.grade >= 9 && c.grade <= 11) {
       const yeniAd = sinifAdiBirUstSinifaBump(c.name);
       if (yeniAd) c.name = yeniAd;
       c.grade += 1;
-      // (2026 Aralık, kullanıcı isteği — ÖNCEDEN burada c.assignments=[]
-      // vardı) "aynı dersler aynı sınıflarda oluşsun... bütün bilgilerin
-      // hepsi bir sonraki yıla aktarılsın, ben üstüne düzenleme yaparım" —
-      // ders ATAMALARI (hangi ders, hangi öğretmen havuzu, kaç saat) artık
-      // SIFIRLANMIYOR, olduğu gibi yeni (bümlenmiş) sınıfa taşınıyor. Fiili
-      // GÜN/SAAT yerleşimi (S.schedule) yine de temizleniyor (hemen altta)
-      // — yeni öğretim yılının takvimi/okul günleri farklı olabileceği
-      // için o adım zaten her yıl "Programı Yenile" ile yeniden yapılıyor,
-      // eski yerleşim orada kalırsa yeni yılın dağıtımını (isClassFree/
-      // isTeacherFreeAt hâlâ "dolu" sanır) bozar.
-      bumpedSinifIdleri.add(c.id);
-      clearClassSchedule(c.id);
     } else if (c.grade === 12) {
       mezunSinifIdleri.add(c.id);
     }
   });
-  mezunSinifIdleri.forEach(id => clearClassSchedule(id));
-  // Norm Kadro'daki ELLE girilmiş öğrenci sayısı classId'ye bağlı — bumped
-  // bir sınıfta (ör. eski 10-A, şimdi 11-A, AYNI id) eski mevcut sayısı
-  // (ör. 22) öylece kalıp yeni sınıfın gerçek öğrenci sayısından TAMAMEN
-  // bağımsız, yanlış bir Norm Kadro hesabına yol açıyordu (denetimde
-  // bulundu, gerçek geçişle doğrulandı: manuel sayı aynen taşınıyordu).
-  // Silinince sinifOgrenciSayisi() otomatik olarak güncel Öğrenci
-  // Listesi'nden gerçek sayıyı çeker (zaten mevcut davranış) — kullanıcı
-  // isterse yine elle üzerine yazabilir.
-  [...bumpedSinifIdleri, ...mezunSinifIdleri].forEach(id => { delete S.normKadro.ogrenciSayilari[id]; });
-  // Birden fazla "Program" (S.schedulePrograms) kullanılıyorsa, SADECE o an
-  // AKTİF olan program aşağıdaki save()'in çağırdığı
-  // scheduleProgramSenkronizeEt ile otomatik güncelleniyor — diğer (aktif
-  // olmayan) programların kendi sakladığı schedule'ları HİÇ dokunulmadan
-  // eski (bumped/mezun sınıfların eski ders/öğretmen atamalarına ait)
-  // hücreleri taşımaya devam ediyordu (denetimde bulundu, gerçek geçişle
-  // doğrulandı: ikinci bir program oluşturup geçiş yapınca onun schedule'ı
-  // hiç değişmedi). Aktif programın schedule'ı zaten S.schedule ile aynı
-  // nesne mantığıyla senkronize olduğu için burada atlanıyor.
-  const siliniyorSinifIdleriSchedule = new Set([...bumpedSinifIdleri, ...mezunSinifIdleri]);
-  (S.schedulePrograms || []).forEach(p => {
-    if (p.id === S.activeScheduleProgramId || !p.schedule) return;
-    Object.keys(p.schedule).forEach(k => {
-      if (siliniyorSinifIdleriSchedule.has(p.schedule[k].classId)) delete p.schedule[k];
-    });
-  });
   S.classes = S.classes.filter(c => !mezunSinifIdleri.has(c.id));
   if (activeClassId && mezunSinifIdleri.has(activeClassId)) activeClassId = S.classes[0] ? S.classes[0].id : null;
 
-  // Öğrenci Listesi: ÖNCEDEN mezunlar çıkarılıp kalanlar bir üst sınıfa
-  // taşınıyordu (bump) — kullanıcı isteği (2026 Aralık): "isim listeleri
-  // bir sonraki yıla geçmesin... her yılın başında e-Okul'dan güncel
-  // listeyi ben yükleyeceğim." Artık liste TAMAMEN boşaltılıyor (zaten
-  // yukarıdaki donemArsiviKaydet ile eski hâli tam kopya saklanıyor,
-  // hiçbir isim kaybolmuyor) — kullanıcı önce sınıf mevcutlarını elle (ya
-  // da Norm Kadro'dan) güncelleyip, sonra yeni e-Okul listesini yüklüyor.
-  S.ogrenciListesi = [];
-
-  // Performans kayıtları: bunlar müfredat değil, o fiziksel sınıf/öğrenci
-  // grubunun takibi — Sınıflar/Öğrenci Listesi ile aynı mantıkla bir üst
-  // sınıfa taşınır, mezun olan (12.) kayıtlar aktif listeden çıkar (zaten
-  // yukarıdaki tam kopyayla Dönem Arşivi'nde saklı kalıyor). Yıllık/Günlük
-  // Plan'a KASITLI OLARAK dokunulmuyor — oradaki içerik sınıfa değil o
-  // sınıf SEVİYESİNİN müfredatına ait, gelecek yıl aynı adla açılacak yeni
-  // sınıf için olduğu gibi yeniden kullanılması gerekiyor.
-  S.performansKayitlari = S.performansKayitlari
-    .filter(k => sinifAdiGradeCikar(k.sinif) !== 12)
-    .map(k => { const yeni = sinifAdiBirUstSinifaBump(k.sinif); if (yeni) k.sinif = yeni; return k; });
+  // Mezun olup kaldırılan sınıfların S.schedule hücreleri, artık var
+  // olmayan bir classId'ye işaret ederek classById(...).name gibi
+  // erişimlerde çökmeye yol açar — bu "bilgi sıfırlama" değil, tam
+  // kopyası zaten Dönem Arşivi'nde duran bir sınıfın canlı/çalışan koptuk
+  // işaretçilerinin temizlenmesi (S.normKadro.ogrenciSayilari de aynı
+  // sebeple temizleniyor — artık var olmayan bir id'ye bağlı, zaten
+  // kullanılamaz).
+  Object.keys(S.schedule).forEach(k => { if (mezunSinifIdleri.has(S.schedule[k].classId)) delete S.schedule[k]; });
+  mezunSinifIdleri.forEach(id => { delete S.normKadro.ogrenciSayilari[id]; });
+  (S.schedulePrograms || []).forEach(p => {
+    if (p.id === S.activeScheduleProgramId || !p.schedule) return;
+    Object.keys(p.schedule).forEach(k => {
+      if (mezunSinifIdleri.has(p.schedule[k].classId)) delete p.schedule[k];
+    });
+  });
 
   // Önceden burada sadece S.akademikTakvim.ogretimYili ham atamayla
   // değiştiriliyordu — bu, Çalışma Yılı ekranındaki asıl mekanizmayı
@@ -11023,7 +10937,7 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
   renderTabbar();
   renderMain();
   renderYilWidget();
-  alert(`"${yeniYil}" öğretim yılına geçildi. Önceki yılınız Dönem Arşivi'nde "${eskiYilAdi}" adıyla saklanıyor.`);
+  alert(`"${yeniYil}" öğretim yılına geçildi. Sınıflar bir üst seviyeye taşındı (mezun olan 12. sınıflar hariç) — bunların dışında hiçbir modül/liste değiştirilmedi, hepsi olduğu gibi aktarıldı. Önceki yılınız Dönem Arşivi'nde "${eskiYilAdi}" adıyla ayrıca saklanıyor.`);
 }
 function renderYeniOgretimYiliKarti() {
   const yil = S.akademikTakvim && S.akademikTakvim.ogretimYili ? S.akademikTakvim.ogretimYili : "Belirlenmedi";
