@@ -5,7 +5,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "CİSİMLERİN DAYANIMI (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "2 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -274,7 +274,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "HİDROLİK-PNÖMATİK (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "2 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -543,7 +543,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "MAKİNE ELEMANLARI (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "2 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -812,7 +812,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "AMBALAJ TASARIMI (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "4 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -1081,7 +1081,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "MUTFAK GEREÇLERİ TASARIMI (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "4 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -1350,7 +1350,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "ÜRÜN TASARIMI VE PROTOTİP YAPMA (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "3 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -1619,7 +1619,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "MEKANİZMA ÇİZİMLERİ (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "3 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -1888,7 +1888,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "TERSİNE MÜHENDİSLİK VE HASSAS MODELLEMELER (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "4 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -2157,7 +2157,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "TIBBİ ALET MALZEME YAPISI (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "1 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -2426,7 +2426,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "TIBBİ CİHAZ ELEKTRİK-ELEKTROMEKANİK (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "2 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -2695,7 +2695,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "CERRAHİDE 3D TASARIM VE BASKI (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "4 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -2964,7 +2964,7 @@ const YILLIK_PLAN_BMI11_SECMELI_VERI = [
   {
     "ders": "WEB UYGULAMALARI (TASARIM TEKNOLOJİLERİ) (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "3 SAAT",
     "sistem": "eski",
     "haftaIcerik": {

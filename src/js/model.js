@@ -867,6 +867,26 @@ function normalizeState(s) {
       });
     }
   }
+  // Seçmeli dersler (dal adı ne olursa olsun, "(SEÇMELİ)" ile biten HER ders —
+  // Makine Bakım Onarım'ın mevcut kayıtları dahil) birden fazla dalda ortak
+  // okutulabildiği için Yıllık/Günlük Plan başlığındaki "Alan/Dal" artık tek
+  // bir dal adı DEĞİL, genel "Sertifika ve Seçmeli Dersi" etiketi gösteriyor
+  // (kullanıcı isteği: "ona dalına seçmeli ve sertifika dersi yazalım... zaten
+  // onlar ortak olacağı için" — zamanlayıcının kendi dal kategorisi olan
+  // DAL_LABELS.SERT="Sertifika / Seçmeli" ile aynı mantık, ama bu alanDal
+  // SADECE matbu başlık metni, zamanlayıcıyı etkilemiyor). Kaynak dosyalar
+  // (yillik/gunluk-plan-bmi11-secmeli*-veri.js) bu etiketle güncellendi;
+  // bu bir kerelik düzeltme, o bayraklar tüketildiği için ZATEN SEED EDİLMİŞ
+  // kayıtlara ve kullanıcının elle eklediği (MBO) seçmeli kayıtlara ulaşıyor.
+  if (!s.secmeliAlanDalEtiketiDuzeltmesi2026) {
+    s.secmeliAlanDalEtiketiDuzeltmesi2026 = true;
+    const genelEtiket = "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi";
+    [s.yillikPlanlar, s.gunlukPlanlar].forEach(liste => {
+      (liste || []).forEach(p => {
+        if (/\(SEÇMELİ\)/i.test(p.ders || "")) p.alanDal = genelEtiket;
+      });
+    });
+  }
   // Günlük Plan — üç dersin Yıllık Planı Maarif Model'e taşındığı için
   // Günlük Plan'daki eşleşen kayıtları da "maarif" olarak işaretliyoruz.
   // İçerik AYRI taşınmıyor (haftaIcerik hiç dokunulmuyor) — Günlük Plan

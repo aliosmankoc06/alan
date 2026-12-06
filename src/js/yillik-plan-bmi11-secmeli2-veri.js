@@ -11,7 +11,7 @@ const YILLIK_PLAN_BMI11_SECMELI2_VERI = [
   {
     "ders": "KALIPLAMA TEKNİĞİ (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "4 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -280,7 +280,7 @@ const YILLIK_PLAN_BMI11_SECMELI2_VERI = [
   {
     "ders": "CNC TEZGÂHLARINDA KALIP ÜRETİMİ (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "4 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -549,7 +549,7 @@ const YILLIK_PLAN_BMI11_SECMELI2_VERI = [
   {
     "ders": "MERMER İMALAT TEKNİKLERİ (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "5 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -818,7 +818,7 @@ const YILLIK_PLAN_BMI11_SECMELI2_VERI = [
   {
     "ders": "MERMER MESLEK RESMİ (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "2 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -1087,7 +1087,7 @@ const YILLIK_PLAN_BMI11_SECMELI2_VERI = [
   {
     "ders": "MERMER PLAKA İMALATI (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "3 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -1356,7 +1356,7 @@ const YILLIK_PLAN_BMI11_SECMELI2_VERI = [
   {
     "ders": "MESLEKİ YABANCI DİL (MAKİNE VE TASARIM TEKNOLOJİSİ) (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "2 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -1625,7 +1625,7 @@ const YILLIK_PLAN_BMI11_SECMELI2_VERI = [
   {
     "ders": "PROGRAMLAMA (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "3 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -1894,7 +1894,7 @@ const YILLIK_PLAN_BMI11_SECMELI2_VERI = [
   {
     "ders": "DİJİTAL TASARIM (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "2 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
@@ -2163,7 +2163,7 @@ const YILLIK_PLAN_BMI11_SECMELI2_VERI = [
   {
     "ders": "SOSYAL MEDYA (SEÇMELİ)",
     "sinif": "AMP 11-B",
-    "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
+    "alanDal": "Makine Teknolojisi Alanı / Sertifika ve Seçmeli Dersi",
     "dersSaati": "2 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
