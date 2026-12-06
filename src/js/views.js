@@ -10618,6 +10618,34 @@ function donemArsiviGoster(id) {
       </div>
     </div>`;
 }
+/* "Yeni Öğretim Yılına Geç" yanlışlıkla tıklanıp geri alınmak istendiğinde
+   (kullanıcı isteği, 2026 Aralık) — Dönem Arşivi'nden bir kaydı CANLI
+   çalışmanın yerine koyar. Arşiv Görüntüleme'nin (arsivGoruntulemeyeGir)
+   aksine burada değişim GEÇİCİ değil, save() ile kalıcı hale getiriliyor.
+   Veri kaybı riskine karşı: geri yüklemeden önce şu anki canlı hâl de
+   ayrıca arşivlenir (donemArsiviKaydet) — yani her durumda her iki hâl de
+   (geri yüklenen VE geri yüklenmeden önceki) Dönem Arşivi'nde saklı kalır. */
+function arsivCanliyaGeriYukle(id) {
+  if (arsivGoruntulemeId) { alert("Önce yukarıdaki \"Canlı Çalışmaya Dön\" ile arşiv görüntülemeden çıkın, sonra tekrar deneyin."); return; }
+  const arsiv = S.donemArsivi.find(x => x.id === id);
+  if (!arsiv) { alert("Arşiv kaydı bulunamadı."); return; }
+  confirmDestructive(
+    `"${arsiv.etiket}" arşivi, GÜNCEL/CANLI çalışmanızın YERİNE geri yüklenecek — sınıflar, Öğrenci Listesi, Staj, Performans kayıtları ve öğretim yılı dahil tüm veri bu arşivdeki hâline dönecek.\n\n` +
+    `Güvenlik için: şu anki (geri yüklemeden önceki) hâlinizin TAMAMI önce otomatik olarak AYRI bir arşive kaydedilecek — hiçbir veri kaybolmaz, isterseniz az sonra o kaydı da aynı şekilde geri yükleyebilirsiniz.\n\n` +
+    `Devam edilsin mi?`,
+    () => {
+      const simdikiYil = S.akademikTakvim && S.akademikTakvim.ogretimYili ? S.akademikTakvim.ogretimYili : "Geri Yüklemeden Önceki";
+      donemArsiviKaydet(simdikiYil + " (Geri Yüklemeden Önceki Hâl)");
+      const guncelArsivListesi = S.donemArsivi;
+      S = normalizeState(JSON.parse(JSON.stringify(arsiv.veri)));
+      S.donemArsivi = guncelArsivListesi;
+      save();
+      activeModule = "ana";
+      renderTabbar(); renderMain(); renderYilWidget();
+      alert(`"${arsiv.etiket}" canlı çalışma olarak geri yüklendi.`);
+    }
+  );
+}
 function renderDonemArsiviKarti() {
   const rows = S.donemArsivi.slice().sort((a, b) => b.tarih.localeCompare(a.tarih)).map(a => {
     const ozet = donemArsiviOzet(a.veri);
@@ -10628,7 +10656,8 @@ function renderDonemArsiviKarti() {
       <td class="small">${ozet.toplamOgrenci} öğrenci</td>
       <td>
         <button class="btn" onclick="donemArsiviGoster('${a.id}')">Özet Görüntüle</button>
-        <button class="btn primary" onclick="arsivGoruntulemeyeGir('${a.id}')" title="Sol menüdeki tüm modülleri (Öğrenci Listesi, Staj, Programlar vb.) bu yılın haliyle salt okunur gezin">Tüm Modüllerde Gez</button>
+        <button class="btn" onclick="arsivGoruntulemeyeGir('${a.id}')" title="Sol menüdeki tüm modülleri (Öğrenci Listesi, Staj, Programlar vb.) bu yılın haliyle salt okunur gezin">Tüm Modüllerde Gez</button>
+        <button class="btn primary" onclick="arsivCanliyaGeriYukle('${a.id}')" title="Bu arşivi, güncel/canlı çalışmanızın YERİNE kalıcı olarak geri yükler">Canlıya Geri Yükle</button>
         <button class="btn danger" onclick="donemArsiviSil('${a.id}')">Sil</button>
       </td>
     </tr>`;
@@ -12009,7 +12038,7 @@ function openYilSeciciModal() {
     <tr>
       <td>${arsivGoruntulemeId === a.id ? "✓ " : ""}📁 ${escHtml(a.etiket)}</td>
       <td class="small">${escHtml(a.tarih)}</td>
-      <td>${arsivGoruntulemeId === a.id ? `<span class="small">Şu an görüntüleniyor</span>` : `<button class="btn" onclick="arsivGoruntulemeyeGir('${jsq(a.id)}')">Görüntüle</button>`}</td>
+      <td>${arsivGoruntulemeId === a.id ? `<span class="small">Şu an görüntüleniyor</span>` : `<button class="btn" onclick="arsivGoruntulemeyeGir('${jsq(a.id)}')">Görüntüle</button> <button class="btn primary" onclick="closeModal(); arsivCanliyaGeriYukle('${jsq(a.id)}')" title="Bu arşivi, güncel/canlı çalışmanızın YERİNE kalıcı olarak geri yükler">Canlıya Geri Yükle</button>`}</td>
     </tr>`).join("")}
   `;
   const root = document.getElementById("modal-root");
