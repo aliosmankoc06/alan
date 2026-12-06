@@ -705,6 +705,37 @@ function normalizeState(s) {
       if (!varMi) s.courses.push({ id: uid("crs"), code: c.code, name: c.name, dal: "BMI", grade: c.grade, hours: c.hours, blocks: [c.hours] });
     });
   }
+  // Bilgisayarlı Makine İmalatı Dalı'nın sınıfları (cl-9b/cl-10b/cl-11b) —
+  // kullanıcı isteği (2026 Aralık): "Sınıflar ve Ders Atama"da bu sınıflara
+  // tıklanınca "Henüz ders atanmadı" görünüyordu; yukarıda Ders Havuzu'na
+  // (S.courses) eklenen zorunlu dersler SADECE havuza eklenmişti, gerçek
+  // sınıflara (cls.assignments) hiç ATANMAMIŞTI — bu adım eksikti. Bu
+  // sınıflar hâlâ excludeFromDistribution:true (aktif değil, kullanıcı
+  // onayladı) — SADECE "hangi ders bu sınıfa ait" tanımı ekleniyor, ne
+  // aktif hale getiriliyor ne de öğretmen/saat/derslik kesinleştiriliyor
+  // (addAssignment'taki ("Ders Havuzundan Ekle") VARSAYILAN şekliyle BİREBİR
+  // aynı: eligibleTeacherIds=TÜM öğretmenler, teacherCount:1, roomIds:[] —
+  // kullanıcı "sınıf mevcutlarını/öğretmenleri ben düzenlerim" dedi).
+  // 9-B, 9-A'daki ORTAK9 dersleriyle (dal ayrımından önceki ortak 9. sınıf
+  // müfredatı) AYNI; 10-B/11-B ise yukarıda tanımlanan BMİ zorunlu dersleri.
+  if (!s.bilgisayarliMakineImalatiSiniflaraDersAtandi2026) {
+    s.bilgisayarliMakineImalatiSiniflaraDersAtandi2026 = true;
+    const tumOgretmenIdleri = s.teachers.map(t => t.id);
+    const dersBul = (ad) => s.courses.find(c => (c.name || "").toLocaleLowerCase("tr-TR") === ad.toLocaleLowerCase("tr-TR"));
+    const sinifaDersEkle = (sinifId, dersAdlari) => {
+      const cls = s.classes.find(c => c.id === sinifId);
+      if (!cls) return;
+      dersAdlari.forEach(ad => {
+        const ders = dersBul(ad);
+        if (!ders) return;
+        if (cls.assignments.some(a => a.courseId === ders.id)) return;
+        cls.assignments.push({ id: uid("a"), courseId: ders.id, eligibleTeacherIds: tumOgretmenIdleri.slice(), teacherCount: 1, roomIds: [] });
+      });
+    };
+    sinifaDersEkle("cl-9b", ["Mesleki Gelişim Atölyesi", "Teknik Resim", "Temel İmalat İşlemleri"]);
+    sinifaDersEkle("cl-10b", ["Bilgisayar Destekli Çizim", "Makine Meslek Resmi", "İmalat İşlemleri"]);
+    sinifaDersEkle("cl-11b", ["Bilgisayar Destekli Tasarım (CAD)", "Bilgisayar Kontrollü Üretim (CNC-CAM)", "Yenilikçi İmalat Yöntemleri"]);
+  }
   // Bilgisayarlı Makine İmalatı Dalı — yukarıdaki zorunlu Yıllık Plan
   // seed'inin kendisinde bir hafta-anahtarlama hatası bulundu: tatil
   // haftaları (10, 20, 25) içerik dizisine DAHİL EDİLMİŞTİ, bu da tüm
