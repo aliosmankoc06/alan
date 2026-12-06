@@ -4721,12 +4721,25 @@ function viewNormKadro() {
       siraNo++;
       const toplam = grup === null ? null : course.hours * grup;
       if (toplam !== null) ampToplam += toplam;
+      // Kullanıcı isteği (2026 Aralık): "Koordinatörlük'te ekleyip
+      // çıkartabiliyorum ya, sınıftaki dersleri de orada ekleyip
+      // çıkartabileyim... sistem yapsın ama ben de düzeltebileyim." Bu
+      // satır zaten cls.assignments'tan türüyor — "Sil" burada da AYNI
+      // removeAssignment'ı (Sınıflar ve Ders Atama'daki "X" ile BİREBİR
+      // aynı işlem) çağırıyor, ikinci bir silme yolu icat edilmedi.
       return `<tr>
         <td>${siraNo}</td><td>${escHtml(cls.name)}</td>${ogrenciHucresi}<td>${escHtml(course.name)}</td>
         <td>${course.hours}</td><td>${grup === null ? '<span class="pill warn">öğr. sayısı girin</span>' : grup}</td>
-        <td><b>${toplam === null ? '—' : toplam}</b></td><td></td>
+        <td><b>${toplam === null ? '—' : toplam}</b></td>
+        <td class="no-print"><button class="btn danger" style="padding:2px 6px;font-size:10px;" onclick="removeAssignment('${cls.id}','${a.id}')">Sil</button></td>
       </tr>`;
     }).join("");
+    // Aynı istek: dersi SADECE Sınıflar ve Ders Atama'ya gitmeden, doğrudan
+    // buradan da Ders Havuzu'ndan ekleyebilsin — sinifDersHavuzuDropdown
+    // AYNI fonksiyon, addAssignment da AYNI — iki ayrı ekleme yolu değil,
+    // aynı işlemin ikinci bir erişim noktası.
+    const available = S.courses.filter(c => c.id !== KOORD_COURSE_ID && !cls.assignments.some(a => a.courseId === c.id));
+    const ekleSatiri = `<tr class="no-print"><td colspan="8">${sinifDersHavuzuDropdown(cls.id, available)}</td></tr>`;
     // Sınıf başlığı (ör. "12-A Sınıfı") kendi ders satırlarından AYRI bir
     // <tbody>'ye sarılmazsa, gerçek PDF'te doğrulandı: başlık bir sayfanın
     // en altına denk geldiğinde orada YALNIZ kalıyor, o sınıfın ders
@@ -4738,7 +4751,7 @@ function viewNormKadro() {
     // Şeflik bölümleri KASITLI OLARAK buna dahil değil — onlar sınırsız
     // sayıda elle eklenebilen satır içerebilir, zorla bölünmez kılmak uzun
     // bir liste birikirse "neredeyse boş sayfa" hatasını geri getirir.
-    return `<tbody class="nk-sinif-blok">${normKadroBolumBasligi(cls.name + " Sınıfı") + dersRows}</tbody>`;
+    return `<tbody class="nk-sinif-blok">${normKadroBolumBasligi(cls.name + " Sınıfı") + dersRows + ekleSatiri}</tbody>`;
   }).join("") || `<tr><td colspan="8" class="small">Ders Programı → Sınıflar ve Ders Atama'dan sınıflara ders atadıkça burada otomatik listelenecek.</td></tr>`;
 
   let koordToplam = 0;
