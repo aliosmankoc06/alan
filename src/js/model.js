@@ -667,6 +667,45 @@ function normalizeState(s) {
       tii.haftaIcerik = JSON.parse(JSON.stringify(YILLIK_PLAN_MAARIF_TII9_VERI));
     }
   }
+  // Bilgisayarlı Makine İmalatı Dalı (AMP, "B" şubeler) — 10. ve 11. sınıf
+  // zorunlu (dal/meslek) derslerinin "eski düzen" Yıllık Plan içeriği, aynı
+  // desen: seededYillikPlanIcerik'in kendisi daha önce (ilk açılışta) bir
+  // kere çalışıp kapandığı için kullanıcının GERÇEK S.yillikPlanlar'ına
+  // bedavaya binmiyor — ayrı, bir kerelik bir bayrakla, "ders+sınıf yoksa
+  // ekle" mantığıyla ekleniyor (bkz. yillik-plan-bmi-zorunlu-veri.js'teki
+  // ayrıntılı not — 12. sınıfta bu dala özel zorunlu ders yok, kasıtlı).
+  if (!s.bilgisayarliMakineImalatiZorunluEklendi2026) {
+    s.bilgisayarliMakineImalatiZorunluEklendi2026 = true;
+    if (typeof YILLIK_PLAN_BMI_ZORUNLU_VERI !== "undefined") {
+      YILLIK_PLAN_BMI_ZORUNLU_VERI.forEach(p => {
+        const varMi = s.yillikPlanlar.some(x =>
+          (x.ders || "").toLocaleLowerCase("tr-TR") === p.ders.toLocaleLowerCase("tr-TR") &&
+          (x.sinif || "").toLocaleLowerCase("tr-TR") === p.sinif.toLocaleLowerCase("tr-TR"));
+        if (!varMi) s.yillikPlanlar.push(Object.assign({ id: uid("yp") }, JSON.parse(JSON.stringify(p))));
+      });
+    }
+  }
+  // Bilgisayarlı Makine İmalatı Dalı — 11. sınıf SEÇMELİ derslerin TAMAMI
+  // (kullanıcı isteği: "seçmeli dersleri hepsini hazırlayalım, hangisini
+  // uygularsak yılına göre seçeriz oradan" — hem dala özel SEÇMELİ havuzu
+  // hem alan geneli Seçmeli_Dersler havuzu, 12 ders). Yukarıdaki zorunlu
+  // ders bloğuyla AYNI "ders+sınıf yoksa ekle" deseni, ayrı bir bayrakla.
+  // Hepsi varsayılan olarak "AMP 11-B" sınıfına yazılıyor (DBF'lerin çoğu
+  // "11.-12. Sınıf" diyor, yani okul o yıl 11'de de 12'de de verebilir) —
+  // kullanıcı zaten var olan "Bilgileri Düzenle" (editPlanEntryMeta) ile
+  // istediği dersi tek tıkla 12-B'ye (ya da A şubesine) taşıyabilir, burada
+  // yeni bir "esnek sınıf" mekanizması İCAT EDİLMEDİ.
+  if (!s.bilgisayarliMakineImalatiSecmeliEklendi2026) {
+    s.bilgisayarliMakineImalatiSecmeliEklendi2026 = true;
+    if (typeof YILLIK_PLAN_BMI11_SECMELI_VERI !== "undefined") {
+      YILLIK_PLAN_BMI11_SECMELI_VERI.forEach(p => {
+        const varMi = s.yillikPlanlar.some(x =>
+          (x.ders || "").toLocaleLowerCase("tr-TR") === p.ders.toLocaleLowerCase("tr-TR") &&
+          (x.sinif || "").toLocaleLowerCase("tr-TR") === p.sinif.toLocaleLowerCase("tr-TR"));
+        if (!varMi) s.yillikPlanlar.push(Object.assign({ id: uid("yp") }, JSON.parse(JSON.stringify(p))));
+      });
+    }
+  }
   // Günlük Plan — üç dersin Yıllık Planı Maarif Model'e taşındığı için
   // Günlük Plan'daki eşleşen kayıtları da "maarif" olarak işaretliyoruz.
   // İçerik AYRI taşınmıyor (haftaIcerik hiç dokunulmuyor) — Günlük Plan
