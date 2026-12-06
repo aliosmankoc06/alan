@@ -826,7 +826,7 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
     "ders": "BİLGİSAYAR DESTEKLİ TASARIM (CAD)",
     "sinif": "AMP 11-B",
     "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
-    "dersSaati": "3 SAAT",
+    "dersSaati": "4 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
       "1": {
@@ -1088,7 +1088,7 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
     "ders": "BİLGİSAYAR KONTROLLÜ ÜRETİM (CNC-CAM)",
     "sinif": "AMP 11-B",
     "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
-    "dersSaati": "10 SAAT",
+    "dersSaati": "9 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
       "1": {
@@ -1350,7 +1350,7 @@ const YILLIK_PLAN_BMI_ZORUNLU_VERI = [
     "ders": "YENİLİKÇİ İMALAT YÖNTEMLERİ",
     "sinif": "AMP 11-B",
     "alanDal": "Makine Teknolojisi Alanı / Bilgisayarlı Makine İmalatı Dalı",
-    "dersSaati": "3 SAAT",
+    "dersSaati": "4 SAAT",
     "sistem": "eski",
     "haftaIcerik": {
       "1": {
