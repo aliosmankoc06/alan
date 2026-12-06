@@ -4704,6 +4704,14 @@ function viewNormKadro() {
     const dersRows = cls.assignments.map(a => {
       const course = courseById(a.courseId);
       if (!course) return "";
+      // Kullanıcı isteği (2026 Aralık): "Rehberlik dersini norm kadroya
+      // dahil etmiyoruz, onu da oradan çıkar." Rehberlik zaten sistemin
+      // her yerinde (Ders Dağıtım Çizelgesi, Derslik Çizelgesi, öğretmen
+      // saat hesapları) "fiili ders" sayılmayan, ayrı/elle eklenen bir
+      // görev olarak ele alınıyor — Norm Kadro tablosunda bunun dışarıda
+      // bırakılmamış olması bir eksiklikti, buradan da çıkarılıyor
+      // (satır hiç basılmıyor, sıra no'su ve ampToplam'a hiç girmiyor).
+      if (course.name === "Rehberlik") return "";
       siraNo++;
       const toplam = grup === null ? null : course.hours * grup;
       if (toplam !== null) ampToplam += toplam;
@@ -4830,6 +4838,10 @@ function extractNormKadroForExcel() {
     const dersler = cls.assignments.map(a => {
       const course = courseById(a.courseId);
       if (!course) return null;
+      // Ekrandaki (viewNormKadro) Rehberlik hariç tutma kuralıyla AYNI —
+      // Excel'e aktarımda bu satır unutulmuştu, resmi sayı ekranla
+      // tutarsız kalıyordu.
+      if (course.name === "Rehberlik") return null;
       siraNo++;
       const toplam = grup === null ? 0 : course.hours * grup;
       ampToplam += toplam;
