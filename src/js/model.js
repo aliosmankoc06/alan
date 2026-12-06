@@ -751,6 +751,17 @@ function normalizeState(s) {
     const cl12b = s.classes.find(c => c.id === "cl-12b");
     if (cl12b) cl12b.excludeFromDistribution = true;
   }
+  // DÜZELTME (aynı gün, kullanıcı geri bildirimi): "12-B'de öğrenci
+  // listemiz var yalnız, 12-B derslerimiz var" — yukarıdaki varsayım
+  // YANLIŞTI, 12-B 9-B/10-B/11-B'nin aksine GERÇEKTEN aktif (gerçek
+  // öğrencisi/dersleri olan) bir sınıf. excludeFromDistribution geri
+  // alınıyor — Norm Kadro/Ders Doluluk/Programı Yenile'de tekrar normal
+  // şekilde görünsün diye.
+  if (!s.bmi12bDagitimaGeriAlindi2026) {
+    s.bmi12bDagitimaGeriAlindi2026 = true;
+    const cl12b = s.classes.find(c => c.id === "cl-12b");
+    if (cl12b) cl12b.excludeFromDistribution = false;
+  }
   // Bilgisayarlı Makine İmalatı Dalı — yukarıdaki zorunlu Yıllık Plan
   // seed'inin kendisinde bir hafta-anahtarlama hatası bulundu: tatil
   // haftaları (10, 20, 25) içerik dizisine DAHİL EDİLMİŞTİ, bu da tüm
