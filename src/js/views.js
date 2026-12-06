@@ -9406,6 +9406,24 @@ function sinavSiniflari() {
   }
   return list;
 }
+// Kullanıcı bulgusu + "Yeni Öğretim Yılına Geç" denetimi: bir sınıf bir üst
+// sınıfa çıkınca (aynı classId korunarak) o sınıfın ders ataması yeni
+// sınıfın müfredatına göre değişiyor — eski dersin (ör. 9. sınıfın Teknik
+// Resim'i) soru havuzu kayıtları HİÇ KAYBOLMUYOR ama bu ekranın ders
+// seçicisi sadece O AN atanmış dersleri gösterdiği için bir daha
+// ULAŞILAMAZ hale geliyordu. Artık o sınıfa ait, artık atanmamış ama
+// soru havuzunda kaydı olan dersler de listede "(arşiv)" etiketiyle
+// gösterilip erişilebiliyor — veri hiçbir zaman kaybolmamıştı, sadece
+// navigasyon yolu kapanmıştı.
+function soruHavuzuErisilebilirDersler(cls) {
+  const atanmis = assignedCoursesForClass(cls);
+  const atanmisIds = new Set(atanmis.map(c => c.id));
+  const arsivCourseIds = new Set(
+    S.sinavHavuzu.sorular.filter(q => q.classId === cls.id && !atanmisIds.has(q.courseId)).map(q => q.courseId)
+  );
+  const arsivDersler = Array.from(arsivCourseIds).map(id => courseById(id)).filter(Boolean).map(c => Object.assign({}, c, { _arsiv: true }));
+  return atanmis.concat(arsivDersler);
+}
 function selectSinavSinif(classId) { activeSinavSinifId = classId; activeSinavCourseId = null; activeSinavTab = "havuz"; renderMain(); }
 function selectSinavCourse(courseId) { activeSinavCourseId = courseId; activeSinavTab = "havuz"; renderMain(); }
 function setSinavTab(id) { activeSinavTab = id; renderMain(); }
@@ -9860,16 +9878,17 @@ function viewSinavHavuzu() {
   if (!activeSinavSinifId) return ustBar + sinifBar;
 
   const cls = classById(activeSinavSinifId);
-  const dersler = cls ? assignedCoursesForClass(cls) : [];
+  const dersler = cls ? soruHavuzuErisilebilirDersler(cls) : [];
   if (activeSinavCourseId && !dersler.some(c => c.id === activeSinavCourseId)) activeSinavCourseId = null;
 
   const dersBar = `
   <div class="card no-print">
     <div class="small" style="margin-bottom:6px;font-weight:600;">2) Ders — ${escHtml(cls ? cls.name : '')}</div>
     <div class="row" style="flex-wrap:wrap;">
-      ${dersler.length ? sekmeDropdown("sinav-ders", dersler.map(c => ({ value: c.id, label: c.name })), activeSinavCourseId, "selectSinavCourse('{v}')")
+      ${dersler.length ? sekmeDropdown("sinav-ders", dersler.map(c => ({ value: c.id, label: c.name + (c._arsiv ? " (arşiv)" : "") })), activeSinavCourseId, "selectSinavCourse('{v}')")
         : '<span class="small">Bu sınıf için tanımlı ders yok — Ders Programı &gt; Ders Havuzu bölümünden ders ekleyebilirsiniz.</span>'}
     </div>
+    ${(activeSinavCourseId && dersler.find(c => c.id === activeSinavCourseId && c._arsiv)) ? `<p class="small" style="margin-top:6px;color:var(--ink-soft);">Bu ders artık "${escHtml(cls.name)}" sınıfına atanmış değil (muhtemelen sınıf bir üst sınıfa geçti) — sorular arşiv olarak görüntüleniyor, hâlâ düzenlenebilir/kullanılabilir.</p>` : ""}
   </div>`;
 
   if (!activeSinavCourseId) return ustBar + sinifBar + dersBar;
