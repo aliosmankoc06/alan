@@ -10738,8 +10738,18 @@ function gerceklestirYeniOgretimYiliGecisi(yeniYil) {
     .filter(k => sinifAdiGradeCikar(k.sinif) !== 12)
     .map(k => { const yeni = sinifAdiBirUstSinifaBump(k.sinif); if (yeni) k.sinif = yeni; return k; });
 
-  ensureAkademikTakvim();
-  S.akademikTakvim.ogretimYili = yeniYil;
+  // Önceden burada sadece S.akademikTakvim.ogretimYili ham atamayla
+  // değiştiriliyordu — bu, Çalışma Yılı ekranındaki asıl mekanizmayı
+  // (updateTakvimYili) ATLADIĞI için haftalar DİZİSİ (her haftanın GERÇEK
+  // tarih aralığı/pazartesi'si) eski öğretim yılının tarihleriyle AYNEN
+  // kalıyordu — ekranda "2027-2028" yazarken haftalar hâlâ 2026'nın gerçek
+  // tarihlerini (ör. "14-18 Eylül" → 14.09.2026) taşıyordu (denetimde
+  // bulundu, gerçek geçişle doğrulandı). updateTakvimYili zaten tam bunun
+  // için var: öğretim yılı GERÇEKTEN değiştiğinde haftaları yeni yılın
+  // gerçek başlangıç pazartesine göre yeniden kurup sadece tatil
+  // bayraklarını (tatilMi/tatilAdi) koruyor — o mekanizma burada da
+  // kullanılıyor, ikinci bir (hatalı) yol icat etmek yerine.
+  updateTakvimYili(yeniYil);
 
   save();
   activeModule = "ana";
