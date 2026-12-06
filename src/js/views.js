@@ -11,6 +11,7 @@ const MODULES = [
   { id: "ogrenci-listesi", label: "Öğrenci Listesi", icon: "school", group: "Öğrenci & Kadro" },
   { id: "norm-kadro", label: "Norm Kadro", icon: "chart", group: "Öğrenci & Kadro" },
   { id: "ders-dagitim-cizelgesi", label: "Ders Dağılım Çizelgesi", icon: "report", group: "Öğrenci & Kadro" },
+  { id: "derslik-cizelgesi", label: "Derslik Dağılım Çizelgesi", icon: "report", group: "Öğrenci & Kadro" },
   { id: "toplantilar", label: "Toplantılar", icon: "users", group: "Toplantılar" },
   { id: "dal-yerlestirme", label: "Dal Yerleştirme", icon: "shuffle", group: "Dal Yerleştirme" },
   { id: "staj-yerlestirme", label: "Staj Yerleştirme", icon: "briefcase", group: "Staj" },
@@ -261,6 +262,7 @@ function renderMainIcerik() {
   if (activeModule === "ogrenci-listesi") { el.innerHTML = viewOgrenciListesi(); return; }
   if (activeModule === "norm-kadro") { el.innerHTML = viewNormKadro(); return; }
   if (activeModule === "ders-dagitim-cizelgesi") { el.innerHTML = viewDersDagitimCizelgesi(); return; }
+  if (activeModule === "derslik-cizelgesi") { el.innerHTML = viewDerslikCizelgesi(); return; }
   if (activeModule === "toplantilar") {
     el.innerHTML = activeToplantiTab === "il" ? viewPlaceholderModule("İl Zümresi", "İl zümre toplantı tutanaklarınızı buraya birlikte kuracağız.")
       : activeToplantiTab === "rehberlik-raporu" ? viewRehberlikFaaliyetRaporu()
@@ -5014,6 +5016,139 @@ function gercekDersDagitimCizelgesiHtml(kaynakSeciciHtml) {
           <tr><td colspan="${sabitKolonSayisi}">İdari/Şeflik</td>${idariRow}</tr>
           <tr><td colspan="${sabitKolonSayisi}">Rehberlik</td>${rehberlikRow}</tr>
           <tr class="nk-genel-toplam" style="font-weight:700;"><td colspan="${sabitKolonSayisi}">GENEL TOPLAM</td>${toplamRow}</tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card print-no-break">
+      <table style="table-layout:fixed;width:100%;border:none;margin-top:28px;"><tr>
+        <td style="border:none;text-align:center;width:50%;padding:0 12px;">
+          <div style="height:46px;border-bottom:1px solid #999;margin-bottom:8px;"></div>
+          <div style="font-weight:700;">${escHtml(alanSefiAdi)}</div>
+          <div style="font-size:11px;">${escHtml(kb.alanAdi || "")} Alan Şefi</div>
+        </td>
+        <td style="border:none;text-align:center;width:50%;padding:0 12px;">
+          <div style="height:46px;border-bottom:1px solid #999;margin-bottom:8px;"></div>
+          <div style="font-weight:700;">UYGUNDUR<br>${escHtml(kb.mudurAdi || "")}</div>
+          <div style="font-size:11px;">OKUL MÜDÜRÜ</div>
+          <div style="font-size:11px;">…../…../..........</div>
+        </td>
+      </tr></table>
+    </div>
+  </div>`;
+}
+
+/* ---- Derslik Dağılım Çizelgesi ---- kullanıcı isteği (2026 Aralık):
+   "Ders Dağılım Çizelgesi"nin (yukarıda) BİREBİR aynısı ama sütunlar
+   öğretmen değil MEKAN (derslik/atölye) — "öğretmen derse girdiği zaman
+   hangi sınıfa girdiğini biliyor ama hangi derslikte gireceğini ne öğrenci
+   biliyor ne öğretmen biliyor, bizim bunu da planlamamız gerekiyor."
+   Mevcut yerleştirilmiş S.schedule'dan (dersliklereOtomatikAta ile
+   doldurulmuş roomIds'ten) türetilir, ayrı bir veri girişi gerektirmez.
+   Kaynak program seçici (dersDagitimKaynakProgramId/setDersDagitimKaynak)
+   Ders Dağılım Çizelgesi ile BİLEREK ORTAK — ikisi de "hangi programdan
+   gösterilsin" sorusunun aynı cevabını paylaşıyor. */
+function viewDerslikCizelgesi() {
+  const programlar = S.schedulePrograms || [];
+  const seciliProgram = dersDagitimKaynakProgramId ? programlar.find(p => p.id === dersDagitimKaynakProgramId) : null;
+  if (dersDagitimKaynakProgramId && !seciliProgram) dersDagitimKaynakProgramId = null;
+
+  const kaynakSeciciHtml = `<div class="no-print" style="margin:10px 0;">
+    <label class="small" style="display:block;margin-bottom:4px;">Hangi programdan oluşturulsun?</label>
+    <select onchange="setDersDagitimKaynak(this.value)" style="max-width:420px;">
+      ${programlar.map(p => {
+        const aktifMi = p.id === S.activeScheduleProgramId;
+        const seciliMi = seciliProgram ? seciliProgram.id === p.id : aktifMi;
+        return `<option value="${p.id}" ${seciliMi ? "selected" : ""}>${escHtml(p.name)}${aktifMi ? " (Aktif)" : ""}</option>`;
+      }).join("")}
+    </select>
+    ${seciliProgram && seciliProgram.id !== S.activeScheduleProgramId ? `<p class="small" style="margin-top:4px;">"${escHtml(seciliProgram.name)}" adlı programdan gösteriliyor — çalışma alanınız değişmedi, o programa geçilmedi.</p>` : ""}
+  </div>`;
+
+  const gercekSchedule = S.schedule;
+  if (seciliProgram && seciliProgram.id !== S.activeScheduleProgramId) {
+    S.schedule = JSON.parse(JSON.stringify(seciliProgram.schedule || {}));
+  }
+  try {
+    return gercekDerslikCizelgesiHtml(kaynakSeciciHtml);
+  } finally {
+    S.schedule = gercekSchedule;
+  }
+}
+function gercekDerslikCizelgesiHtml(kaynakSeciciHtml) {
+  const kb = S.kurumBilgileri;
+  const rooms = S.rooms;
+
+  if (!rooms.length) {
+    return `<div class="card no-print"><h2>Derslik Dağılım Çizelgesi</h2>
+      <p class="small">Henüz hiç derslik/atölye tanımlanmadı. Ayarlar &gt; "Laboratuvar / Atölye Listesi"nden ekleyin.</p></div>`;
+  }
+
+  const grids = rooms.map(r => roomWeeklySchedule(r.id));
+
+  function hucreIcerik(cell) {
+    if (!cell) return "";
+    const isKoord = cell.courseId === KOORD_COURSE_ID;
+    const isIdari = cell.classId === "cl-idari";
+    const course = courseById(cell.courseId);
+    const cls = classById(cell.classId);
+    const ogretmenAdlari = (cell.teacherIds || []).map(tid => { const t = teacherById(tid); return t ? t.name : "?"; }).join(", ");
+    let satir1, satir2;
+    if (isKoord) {
+      satir1 = "Koordinatörlük";
+      satir2 = cell.isletme || "İşletme belirlenmedi";
+    } else if (isIdari) {
+      satir1 = course ? course.name : "İdari Görev";
+      satir2 = "İdari Görev";
+    } else {
+      satir1 = course ? course.name : "?";
+      satir2 = cls ? cls.name : "";
+    }
+    return `<div class="ddc-c1">${escHtml(satir1)}</div><div class="ddc-c2">${escHtml(satir2)}</div><div class="ddc-c2" style="opacity:.75;">${escHtml(ogretmenAdlari)}</div>`;
+  }
+
+  const toplamKolon = 2 + rooms.length;
+  let gridRows = "";
+  for (let day = 0; day < DAYS.length; day++) {
+    let gunSatirlari = "";
+    for (let h = 0; h < S.hoursPerDay; h++) {
+      const gunHucresi = h === 0 ? `<td rowspan="${S.hoursPerDay}" class="ddc-gun">${escHtml(DAYS[day])}</td>` : "";
+      const odaHucreleri = grids.map(g => `<td>${hucreIcerik(g[day + "_" + h])}</td>`).join("");
+      gunSatirlari += `<tr>${gunHucresi}<td class="ddc-saat">${h + 1}</td>${odaHucreleri}</tr>`;
+    }
+    const ayracSatiri = day < DAYS.length - 1 ? `<tr class="ddc-ayrac"><td colspan="${toplamKolon}"></td></tr>` : "";
+    gridRows += `<tbody class="ddc-gun-blok">${gunSatirlari}${ayracSatiri}</tbody>`;
+  }
+
+  const kullanimRow = rooms.map((r, i) => `<td>${Object.keys(grids[i]).length}</td>`).join("");
+
+  const sabitKolonSayisi = 2;
+  const odaGenislik = (89 / Math.max(rooms.length, 1)).toFixed(2);
+  const colgroup = `<colgroup><col style="width:6%"><col style="width:5%">${rooms.map(() => `<col style="width:${odaGenislik}%">`).join("")}</colgroup>`;
+  const baslikSatiri = `<tr><th colspan="${sabitKolonSayisi}">Gün / Saat</th>${rooms.map(r => `<th>${escHtml(r.name)}</th>`).join("")}</tr>`;
+
+  const dosyaAdi = "Derslik Dağılım Çizelgesi" + (S.akademikTakvim && S.akademikTakvim.ogretimYili ? " " + S.akademikTakvim.ogretimYili : "");
+  const alanSefiEntry = S.yillikPlanImzaListesi.find(e => (e.unvan || "").toLocaleLowerCase("tr-TR").includes("alan şefi"));
+  const idariGorevler = classById("cl-idari");
+  const idariAlanSefi = S.teachers.find(t => (idariGorevler ? idariGorevler.assignments : []).some(a => a.courseId === "pbo-10" && (a.eligibleTeacherIds || []).includes(t.id)));
+  const alanSefiAdi = (alanSefiEntry && alanSefiEntry.ad) || (idariAlanSefi && idariAlanSefi.name) || "";
+
+  return `
+  <div class="card no-print">
+    <h2>Derslik Dağılım Çizelgesi</h2>
+    <p class="small">Ders Programı'ndaki güncel, fiilen yerleştirilmiş programdan otomatik üretilir — hangi dersin hangi gün/saatte hangi derslikte/atölyede işlendiği tek bir ızgarada. Mekanlar "Sınıflar ve Ders Atama" ekranındaki "Dersliklere Otomatik Ata" ile (ya da elle Mekan/Atölye seçimiyle) doldurulur. Okul Müdürü onayına sunmak için yazdırın/indirin.</p>
+    <p class="small">Not: Koordinatörlük/İşletme ziyaretleri, İdari Görevler ve Rehberlik saatleri fiziksel bir derslik/atölye gerektirmediği için bu çizelgeye hiç yerleşmez (boş görünür).</p>
+    ${kaynakSeciciHtml}
+    ${belgeAracCubugu(dosyaAdi, true, null)}
+  </div>
+  <div class="print-area">
+    ${belgeYazdirmaBasligi(dosyaAdi)}
+    <div class="card" style="overflow-x:auto;">
+      <table class="ders-dagitim-tablo">
+        ${colgroup}
+        <thead>${baslikSatiri}</thead>
+        ${gridRows}
+        <tbody class="nk-sinif-blok">
+          <tr class="nk-genel-toplam" style="font-weight:700;"><td colspan="${sabitKolonSayisi}">Haftalık Kullanım (saat)</td>${kullanimRow}</tr>
         </tbody>
       </table>
     </div>
@@ -11895,6 +12030,14 @@ function updateWorkingOverlay(sub) {
 }
 function hideWorkingOverlay() { closeModal(); }
 
+function dersliklereOtomatikAtaTiklandi() {
+  if (!confirm("Her ders atamasına (İdari Görevler/Rehberlik/Koordinatörlük hariç) kurala göre bir derslik/atölye atanacak — daha önce elle seçtiğiniz varsa ÜZERİNE YAZILIR. Devam edilsin mi?")) return;
+  const sonuc = dersliklereOtomatikAta();
+  if (!sonuc.basarili) { alert(sonuc.mesaj); return; }
+  save();
+  renderMain();
+  alert(`${sonuc.degisen} ders atamasına derslik/atölye atandı. Şimdi "Programı Yenile" ile günlere/saatlere yerleştirebilirsiniz — aynı mekanı aynı anda isteyen iki ders varsa program otomatik olarak farklı bir saate yerleştirir.`);
+}
 function refreshProgram() {
   showPreDistributionWarnings(() => {
     showWorkingOverlay("Program hesaplanıyor…");
@@ -12420,7 +12563,9 @@ function viewProgramlar() {
     <h2>Programlar</h2>
     ${programSeciciWidget()}
     <p class="small">Sistem tek denemeyle yetinmiyor — onlarca farklı sıralama/kombinasyon deneyip <b>en az boşta ders bırakan, en dengeli saat dağıtan</b> sonucu seçiyor. Bu birkaç saniye sürebilir. 12. sınıflar için önce "Sınıflar ve Ders Atama" ekranından okula geldikleri günleri seçmeniz gerekir. Koordinatörlük saatleri de bu dağıtıma dahildir — bkz. <b>Koordinatörlük</b> sekmesi.</p>
-    <div class="row" style="max-width:460px"><button class="btn primary" onclick="refreshProgram()">Programı Yenile (baştan farklı kombinasyonla dağıt)</button>
+    <p class="small">Dersliği/atölyeyi önce <b>"Dersliklere Otomatik Ata"</b> ile doldurun (Temel İmalat İşlemleri/İmalat Yöntemleri atölyelere bölünür, diğer dersler dersliklere eşit dağıtılır), sonra <b>"Programı Yenile"</b>'ye basın — mekanlar da gün/saate aynı anda, çakışmasız yerleştirilir. Sonucu <b>Derslik Dağılım Çizelgesi</b>'nden görüp yazdırabilirsiniz. (Not: kilitlediğiniz hücreler "Programı Yenile" ile hiç değişmediği için yeni derslik ataması da onlara işlemez — yeni mekanın uygulanması için önce o hücrenin kilidini açmanız gerekir.)</p>
+    <div class="row" style="max-width:620px"><button class="btn" onclick="dersliklereOtomatikAtaTiklandi()">Dersliklere Otomatik Ata</button>
+    <button class="btn primary" onclick="refreshProgram()">Programı Yenile (baştan farklı kombinasyonla dağıt)</button>
     <button class="btn danger" onclick="resetAll()">Tüm Dağıtımı Sıfırla</button></div>
     <p class="small" style="margin-top:14px;">Boş bir hücreye tıklayın: ders ekleyin ya da o saati boşta kilitleyin. Dolu bir hücreye tıklayın: dersi kilitleyin ya da kaldırın. Bir öğretmenin programında birden fazla hücrede aynı anda işlem yapmak için o öğretmenin başlığındaki <b>Çoklu Seçim</b>'i açın: ardışık olmayan saatleri (ör. 2. ve 5.) tek tek tıklayarak seçime ekleyip <b>Uygula</b> ile toplu işleyin, ya da basılı tutup sürükleyerek bitişik bir aralığı (ör. 2-3-4-5) tek hamlede seçin — aralığı bırakınca işlem penceresi otomatik açılır.</p>
     <div style="margin-bottom:10px;">${hoursSummary}</div>

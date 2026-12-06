@@ -887,6 +887,38 @@ function normalizeState(s) {
       });
     });
   }
+  // Gerçek derslik/atölye listesi (kullanıcı isteği, 2026 Aralık — "biz buraya
+  // müdürün onayına sunmak için... derslik ataması için de böyle bir çizelge
+  // hazırlamamız gerekiyor"). Kullanıcının gönderdiği gerçek DERS PROGRAMI.xlsx
+  // dosyasının "SINIF" sayfası, okulun fiilen kullandığı 8 mekanı veriyor: B1
+  // Bilgisayar Lab., B2 Sınıf, B3 Atölye, B4 Atölye, B7 Sınıf, B9 Yenilikçi
+  // Üretim, C23 Bilgisayar Lab., D Blok. defaultState()'teki eski 4 yer tutucu
+  // (CAD-CAM Laboratuvarı vb.) hiç kullanılmamış görünüyor — eğer kullanıcı
+  // S.rooms'u HİÇ değiştirmediyse (hâlâ tam o 4 varsayılan duruyorsa) güvenle
+  // gerçek listeyle değiştiriyoruz; kullanıcı zaten kendi mekanlarını eklemiş/
+  // değiştirmişse (artık varsayılanla birebir aynı değilse) var olan hiçbir
+  // kayda DOKUNULMUYOR, sadece eksik olan gerçek adlar (varsa) ada göre
+  // eklenıyor — hiçbir özel veri sessizce silinmiyor.
+  if (!s.gercekDerslikListesiEklendi2026) {
+    s.gercekDerslikListesiEklendi2026 = true;
+    const eskiVarsayilanIdler = ["r1", "r2", "r3", "r4"];
+    const sadeceEskiVarsayilanlarDuruyor = s.rooms.length === 4 &&
+      eskiVarsayilanIdler.every(id => s.rooms.some(r => r.id === id));
+    if (sadeceEskiVarsayilanlarDuruyor) s.rooms = [];
+    [
+      "B1 - Bilgisayar Laboratuvarı",
+      "B2 - Derslik",
+      "B3 - Atölye",
+      "B4 - Atölye",
+      "B7 - Derslik",
+      "B9 - Yenilikçi Üretim Atölyesi",
+      "C23 - Bilgisayar Laboratuvarı",
+      "D Blok"
+    ].forEach(ad => {
+      const varMi = s.rooms.some(r => (r.name || "").toLocaleLowerCase("tr-TR") === ad.toLocaleLowerCase("tr-TR"));
+      if (!varMi) s.rooms.push({ id: uid("r"), name: ad });
+    });
+  }
   // Günlük Plan — üç dersin Yıllık Planı Maarif Model'e taşındığı için
   // Günlük Plan'daki eşleşen kayıtları da "maarif" olarak işaretliyoruz.
   // İçerik AYRI taşınmıyor (haftaIcerik hiç dokunulmuyor) — Günlük Plan
