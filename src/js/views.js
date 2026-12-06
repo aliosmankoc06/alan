@@ -3930,10 +3930,23 @@ function planGirdiDalId(e) {
   const dal = dalTanimiForSinifAdi(e.sinif);
   return dal ? dal.id : "__DIGER__";
 }
+/* "__DIGER__" kovası sadece 9. sınıf değil, DAL_OZEL_KATEGORILER'deki (model.js)
+   her kategoriyi (ORTAK9, ORTAK, IDARI, SERT, HERDAL) kapsar — ama kullanıcı
+   isteği (2026 Aralık): bu ekranda GERÇEKTE görünen kayıtların hepsi 9. sınıfsa
+   (bugün için öyle — Yıllık Plan'daki tek içerik AMP 9A dersleri), etiket
+   belirsiz "Diğer / Eşleşmeyen Sınıflar" yerine açıkça "9. Sınıf Ortak
+   Dersler" göstersin. İleride 10-12. sınıf ORTAK/İDARİ bir kayıt eklenirse
+   (karışık grade) eski genel etikete otomatik döner — asla yanlış etiketle
+   "9. sınıf" denmez. */
 function planDalSecenekleri(entries) {
   const varOlanlar = new Set(entries.map(planGirdiDalId));
   const liste = S.dalTanimlari.filter(d => varOlanlar.has(d.id)).map(d => ({ value: d.id, label: d.ad }));
-  if (varOlanlar.has("__DIGER__")) liste.push({ value: "__DIGER__", label: "Diğer / Eşleşmeyen Sınıflar" });
+  if (varOlanlar.has("__DIGER__")) {
+    const digerEntries = entries.filter(e => planGirdiDalId(e) === "__DIGER__");
+    const grades = new Set(digerEntries.map(e => sinifAdiGradeCikar(e.sinif)).filter(g => g != null));
+    const digerLabel = (grades.size === 1 && grades.has(9)) ? "9. Sınıf Ortak Dersler" : "Diğer / Eşleşmeyen Sınıflar";
+    liste.push({ value: "__DIGER__", label: digerLabel });
+  }
   return liste;
 }
 function planSinifSecenekleri(entries, dalValue) {
@@ -7009,7 +7022,15 @@ function renderPerformansKayitDetay(k) {
   <div class="card">
     <p class="small">Her öğrenci için her kriteri ayrı ayrı puanlayın (her kriterin yanındaki azami puana kadar) — Toplam Puan bunların toplamıdır.</p>
     <div style="overflow-x:auto;">
-    <table><thead><tr>
+    <table class="performans-kriter-tablosu"><colgroup>
+      <col style="width:4%">
+      <col class="no-print"><col class="print-only-cell" style="width:7%">
+      <col class="no-print"><col class="print-only-cell" style="width:13%">
+      <col class="no-print">
+      ${kriterler.map(() => `<col style="width:${(67 / kriterler.length).toFixed(2)}%">`).join("")}
+      <col style="width:9%">
+      <col class="no-print">
+    </colgroup><thead><tr>
       <th>S.N</th><th>Okul No</th><th>Adı ve Soyadı</th>
       <th class="no-print">Toplamdan<br>Dağıt</th>
       ${kriterler.map(([label, w]) => `<th>${escHtml(label)}<br><span class="small">(Max: ${w})</span></th>`).join("")}
@@ -7021,7 +7042,8 @@ function renderPerformansKayitDetay(k) {
       <button class="btn" onclick="performansSenkronizeEt('${k.id}')" title="Öğrenci Listesi'ndeki güncel sınıf listesiyle eşitle">Öğrenci Listesinden Senkronize Et</button>
       <button class="btn" onclick="addOgrenci('${k.id}')">Öğrenci Ekle</button>
     </div>
-  </div>`;
+  </div>
+  ${renderGunlukImzaBlogu(S.kurumBilgileri.alanSefiAdi)}`;
 }
 function viewPerformansBolum(tur) {
   const baslik = tur === "odev" ? "Performans Ödevi Değerlendirme Ölçeği" : "Ders İçi Performans Değerlendirme Ölçeği";
@@ -7082,7 +7104,7 @@ function viewPerformansBolum(tur) {
 
   const dosyaAdi = baslik + " - " + active.sinif + " " + active.donem + " " + active.ders;
   return ustBar + sinifBar + donemBar + dersBar + `
-  <div class="card no-print">${belgeAracCubugu(dosyaAdi, true)}</div>
+  <div class="card no-print">${belgeAracCubugu(dosyaAdi, false)}</div>
   <div class="print-area">
     ${belgeYazdirmaBasligi(dosyaAdi)}
     ${renderPerformansKayitDetay(active)}
@@ -7396,7 +7418,7 @@ function viewPerformansNotlari() {
   const n = performansNotlariOlusturVeyaGetir(bar.cls.name, bar.course.name, activeNotDonem);
   const dosyaAdi = "Performans Notları - " + bar.course.name + " - " + bar.cls.name + " - " + n.donem + ". Dönem";
   return `${bar.html}
-  <div class="card no-print">${belgeAracCubugu(dosyaAdi, true)}</div>
+  <div class="card no-print">${belgeAracCubugu(dosyaAdi, false)}</div>
   <div class="print-area"><div class="card" style="overflow-x:auto;">${renderPerformansNotlariDetay(n)}</div></div>`;
 }
 

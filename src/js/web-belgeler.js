@@ -743,6 +743,11 @@ function webBuildWordHtml(innerHtml, landscape) {
   .staj-devam-tablo td .print-only-inline { display: block; overflow: hidden; white-space: nowrap; }
   .sn-roster-tablo { table-layout: fixed; }
   .sn-roster-tablo .pill { display: block; width: 100%; box-sizing: border-box; text-align: center; overflow-wrap: break-word; white-space: normal; }
+  /* Performans Kriterleri/Ödevi belgesi dikey yazdırıldığında (app.css ile
+     aynı kurulum, bkz. oradaki açıklama) Word'ün kendi stiline aynı
+     colgroup+sabit punto uygulanmazsa sütunlar devasa genişlikte basılır. */
+  .performans-kriter-tablosu { table-layout: fixed; font-size: 7pt; }
+  .performans-kriter-tablosu th, .performans-kriter-tablosu td { padding: 2pt 3pt; word-wrap: break-word; }
   /* Makine Durum Tespit ve Eksiklik Belirleme Formu — bkz. app.css'teki
      @media print açıklaması (aynı 14 sütunluk tablo, aynı taşma/kırpılma
      sebebi; app.css ile burada aynı kurulum tutarlı tutuluyor). */

@@ -436,6 +436,15 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      bozulmasın. */
   .staj-devam-tablo{table-layout:fixed;font-size:8.5px;}
   .staj-devam-tablo th,.staj-devam-tablo td{padding:1px 2px;}
+  /* Ders İçi Performans / Performans Ödevi Değerlendirme Ölçeği (kullanıcı
+     isteği, 2026 Aralık: yatay yerine dikey yazdırılsın) — 3 sabit sütun +
+     8 sabit kriter sütunu + Toplam Puan colgroup'suz/table-layout:auto'da
+     dikeyin dar genişliğinde sayfa dışına taşıp sağdaki kriterleri
+     kırpıyordu (gerçek PDF'te doğrulandı). sn-roster-tablo ile aynı
+     desen: colgroup yüzdeleri TEK sabit toplama (100) denk gelecek
+     şekilde JS'te hesaplanıyor (views.js, renderPerformansKayitDetay). */
+  .performans-kriter-tablosu{table-layout:fixed;font-size:8px;}
+  .performans-kriter-tablosu th,.performans-kriter-tablosu td{padding:2px 3px;word-wrap:break-word;}
   /* Norm Kadro'da bulunan aynı hata sınıfı: Dönem Toplam eşiği aşan
      öğrencinin hücresindeki uyarı rozeti (.pill) genel/ekran boyutunda
      (10px) kalıp SADECE o öğrencinin satırını diğerlerinden belirgin
