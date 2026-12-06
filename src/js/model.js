@@ -706,6 +706,24 @@ function normalizeState(s) {
       });
     }
   }
+  // Bilgisayarlı Makine İmalatı Dalı — resmi "Seçmeli Meslek Dersleri
+  // Tablosu"nda (çerçeve programı sayfa 96) olup ilk .rar arşivinde DBF'i
+  // bulunmayan 9 dersin içeriği doğrudan PDF'in kendi ayrıntılı
+  // sayfalarından (98-109) eklendi (kullanıcı isteği: "hepsini
+  // hazırlayalım" — bkz. yillik-plan-bmi11-secmeli2-veri.js'teki not).
+  // Yukarıdaki seçmeli seed'inden AYRI bir bayrak — ilk seed zaten
+  // kapandığı için bu 9 ders ona dahil edilemezdi.
+  if (!s.bilgisayarliMakineImalatiSecmeli2Eklendi2026) {
+    s.bilgisayarliMakineImalatiSecmeli2Eklendi2026 = true;
+    if (typeof YILLIK_PLAN_BMI11_SECMELI2_VERI !== "undefined") {
+      YILLIK_PLAN_BMI11_SECMELI2_VERI.forEach(p => {
+        const varMi = s.yillikPlanlar.some(x =>
+          (x.ders || "").toLocaleLowerCase("tr-TR") === p.ders.toLocaleLowerCase("tr-TR") &&
+          (x.sinif || "").toLocaleLowerCase("tr-TR") === p.sinif.toLocaleLowerCase("tr-TR"));
+        if (!varMi) s.yillikPlanlar.push(Object.assign({ id: uid("yp") }, JSON.parse(JSON.stringify(p))));
+      });
+    }
+  }
   // Bilgisayarlı Makine İmalatı Dalı — yukarıdaki zorunlu ders seed'i ilk
   // çalıştığında 3 dersin Ders Saati'ni (CAD/CNC-CAM/Yenilikçi İmalat
   // Yöntemleri) DBF belgelerinin kendi başlığından almıştı (3/10/3) —
