@@ -74,79 +74,52 @@ function areRoomsFree(roomIds, day, hour, exceptKey) {
   return true;
 }
 
-/* ---- Dersliklere Otomatik Ata ----
-   Kullanıcı isteği (2026 Aralık): "ders programı hazırlarken derslik
-   atamayı da aynı anda yapsın... Temel imalat derslerini atölyelere bölüp,
-   imalat yöntemleri dersini atölyelere bölüp, diğer geri kalan dersleri
-   B1, B2, B7 dersliklerine eşit bir şekilde dağıtmanı istiyorum... CAD/CAM
-   laboratuvarına da atayabilirsin ama çok zorda kaldıkça." Gerçek gün/saat
-   çakışması burada çözülmüyor — bu fonksiyon SADECE her ders atamasına
-   (henüz yerleştirilmeden, "Sınıflar ve Ders Atama" aşamasında) kaç
-   öğretmeni/paralel grubu varsa o kadar FARKLI mekan seçip assignment.roomIds'e
-   yazıyor; gerçek çakışmasız yerleştirme zaten var olan "Programı Yenile"
-   (distributeAllBestAsync -> tryPlaceAssignmentWithTeam -> roomFreeSim) adımında
-   oluyor — roomIds dolu olduğu için o adım otomatik olarak aynı mekanı aynı
-   saatte iki derse vermiyor (gerekirse farklı bir saate kaydırıyor).
+/* ---- Derslik/Atölye — OTOMATİK DAĞITIMLA AYNI ANDA, dinamik seçim ----
+   Kullanıcı isteği (2026 Aralık, İKİNCİ tur — ilk sürüm "Dersliklere
+   Otomatik Ata" adında AYRI, statik bir ön-adımdı): "bu dersliklere de
+   atamayı senin yapmanı istiyorum... ders programıyla beraber çakışmadan
+   derslikleri de ata... o 3000'lik kombinasyonu sağlarken dersliği de
+   içine kat." Yani mekan seçimi artık gün/saat/öğretmen aramasıyla TAMAMEN
+   AYNI tek arama döngüsünün (tryPlaceAssignmentWithTeam, aşağıda) bir
+   PARÇASI — ayrı bir buton/adım YOK, "Programı Yenile" tek başına hem
+   gün/saati hem dersliği birlikte, çakışmasız kuruyor.
    Mekan havuzları ADA GÖRE (S.rooms[].name) belirleniyor, sabit id'lerle
-   DEĞİL — kullanıcı Ayarlar'dan mekan adını/sayısını değiştirirse (B3/B4
-   örneğin yeniden adlandırılırsa) havuz da otomatik güncellenir:
-   - adında "atölye" ya da "üretim" geçen mekanlar -> ATÖLYE havuzu
-     (Temel İmalat İşlemleri / İmalat Yöntemleri gibi atölye dersleri için).
-   - adında "derslik" geçen mekanlar -> GENEL havuz (öncelikli).
-   - adında "bilgisayar" geçen mekanlar -> GENEL havuzun YEDEĞİ (derslik
-     sayısı yetmeyince kullanılır — "çok zorda kaldıkça").
-   - geri kalan her şey (ör. "D Blok") -> GENEL havuzun SON çaresi. */
-function dersliklereOtomatikAta() {
+   DEĞİL — kullanıcı Ayarlar'dan mekan adını/sayısını değiştirirse havuz
+   da otomatik güncellenir:
+   - adında "yöntemleri" geçen mekan -> İmalat Yöntemleri dersinin kendi
+     atölyesi (öncelik).
+   - adında "işlemleri" geçen (ve "bilgisayar" OLMAYAN) mekan -> İmalat
+     İşlemleri/Temel İmalat İşlemleri dersinin kendi atölyesi (öncelik).
+   - adında "derslik" geçen mekanlar -> diğer TÜM derslerin GENEL havuzu.
+   - adında "bilgisayar" geçen mekan(lar) -> hem genel hem atölye
+     derslerinin ORTAK son çaresi ("çok zorda kaldıkça").
+   - geri kalanı (tanımsız/başka adlı mekanlar) -> en son çare. */
+function dersOdaHavuzuBilgisi() {
   const adindaGecer = (r, kelime) => (r.name || "").toLocaleLowerCase("tr-TR").includes(kelime);
-  const atolyeRooms = S.rooms.filter(r => adindaGecer(r, "atölye") || adindaGecer(r, "üretim"));
-  const dersliklikRooms = S.rooms.filter(r => adindaGecer(r, "derslik"));
-  const bilgisayarRooms = S.rooms.filter(r => adindaGecer(r, "bilgisayar"));
-  const digerRooms = S.rooms.filter(r => !atolyeRooms.includes(r) && !dersliklikRooms.includes(r) && !bilgisayarRooms.includes(r));
-  if (!atolyeRooms.length && !dersliklikRooms.length) {
-    return { basarili: false, mesaj: "Önce Ayarlar > \"Laboratuvar / Atölye Listesi\"nden gerçek derslik/atölye adlarını (B1, B2, B3... gibi) tanımlayın." };
+  const bilgisayarRooms = S.rooms.filter(r => adindaGecer(r, "bilgisayar")).map(r => r.id);
+  const yontemleriRooms = S.rooms.filter(r => adindaGecer(r, "yöntemleri")).map(r => r.id);
+  const islemleriRooms = S.rooms.filter(r => adindaGecer(r, "işlemleri") && !adindaGecer(r, "bilgisayar")).map(r => r.id);
+  const dersliklikRooms = S.rooms.filter(r => adindaGecer(r, "derslik")).map(r => r.id);
+  const bilinenler = new Set([...bilgisayarRooms, ...yontemleriRooms, ...islemleriRooms, ...dersliklikRooms]);
+  const digerRooms = S.rooms.filter(r => !bilinenler.has(r.id)).map(r => r.id);
+  return { bilgisayarRooms, yontemleriRooms, islemleriRooms, dersliklikRooms, digerRooms };
+}
+// Bir ders+sınıf için, mekan arama sırasında hangi SIRAYLA mekan deneneceğini
+// döner (en uygunu başta) — tryPlaceAssignmentWithTeam bu sıradaki ilk
+// uygun (o GERÇEK gün/saatte boş) mekanları seçer. İdari görevler,
+// Koordinatörlük ve Rehberlik fiziksel bir mekan gerektirmediği için boş
+// dizi döner (zaten hiç mekan ARANMAZ, bkz. gerekliOdaSayisi).
+function dersIcinOdaOncelikSirasi(cls, course) {
+  if (!course || cls.id === "cl-idari" || course.name === "Rehberlik") return [];
+  const h = dersOdaHavuzuBilgisi();
+  const ad = course.name.toLocaleLowerCase("tr-TR");
+  if (ad.includes("imalat yöntemleri")) {
+    return [...h.yontemleriRooms, ...h.islemleriRooms, ...h.dersliklikRooms, ...h.bilgisayarRooms, ...h.digerRooms];
   }
-  const genelOncelikli = dersliklikRooms.length ? dersliklikRooms : (bilgisayarRooms.length ? bilgisayarRooms : digerRooms);
-  const genelYedek = dersliklikRooms.concat(bilgisayarRooms).concat(digerRooms);
-
-  function havuzdanSec(havuz, n, baslangic) {
-    if (!havuz.length || n <= 0) return [];
-    const sonuc = [];
-    for (let i = 0; i < Math.min(n, havuz.length); i++) sonuc.push(havuz[(baslangic + i) % havuz.length].id);
-    return sonuc;
+  if (ad.includes("imalat işlemleri")) {
+    return [...h.islemleriRooms, ...h.yontemleriRooms, ...h.dersliklikRooms, ...h.bilgisayarRooms, ...h.digerRooms];
   }
-
-  let atolyeImleci = 0, genelImleci = 0, degisen = 0;
-  S.classes.forEach(cls => {
-    if (cls.id === "cl-idari") return;
-    (cls.assignments || []).forEach(a => {
-      if (a.courseId === KOORD_COURSE_ID) return;
-      const course = courseById(a.courseId);
-      if (!course || course.name === "Rehberlik") return;
-      const n = a.teacherCount || 0;
-      if (n <= 0) return;
-      const ad = course.name.toLocaleLowerCase("tr-TR");
-      const atolyeDersiMi = ad.includes("imalat işlemleri") || ad.includes("imalat yöntemleri");
-      let secilenler;
-      if (atolyeDersiMi && atolyeRooms.length) {
-        secilenler = havuzdanSec(atolyeRooms, n, atolyeImleci);
-        atolyeImleci += n;
-        if (secilenler.length < n) {
-          const kalan = genelYedek.filter(r => !secilenler.includes(r.id));
-          secilenler = secilenler.concat(havuzdanSec(kalan, n - secilenler.length, 0));
-        }
-      } else {
-        secilenler = havuzdanSec(genelOncelikli, n, genelImleci);
-        genelImleci += n;
-        if (secilenler.length < n) {
-          const kalan = genelYedek.filter(r => !secilenler.includes(r.id));
-          secilenler = secilenler.concat(havuzdanSec(kalan, n - secilenler.length, 0));
-        }
-      }
-      a.roomIds = secilenler;
-      degisen++;
-    });
-  });
-  return { basarili: true, degisen };
+  return [...h.dersliklikRooms, ...h.bilgisayarRooms, ...h.digerRooms, ...h.yontemleriRooms, ...h.islemleriRooms];
 }
 
 function placeBlockFixed(cls, assignment, blockLen, teacherIds) {
@@ -357,7 +330,24 @@ function comboUnmetMinNeed(combo) { return combo.reduce((s, id) => s + teacherUn
 
 function tryPlaceAssignmentWithTeam(cls, assignment, blocks, team, commit) {
   const reservations = [];
-  const rooms = (assignment.roomIds || []).filter(Boolean);
+  // Mekan seçimi iki modda çalışır:
+  // - MANUEL: kullanıcı "Sınıflar ve Ders Atama"daki Mekan/Atölye
+  //   kutucuklarından bu atama için ELLE sabit bir mekan seçtiyse
+  //   (assignment.roomIds dolu) o seçime harfiyen uyulur — bilinçli
+  //   tercihe asla karışılmaz.
+  // - OTOMATİK (varsayılan, roomIds boşsa): mekan artık gün/saat/öğretmen
+  //   aramasıyla TAMAMEN AYNI ANDA, dinamik olarak seçiliyor (kullanıcı
+  //   isteği, 2026 Aralık: "ders programıyla beraber çakışmadan derslikleri
+  //   de ata... o kombinasyonu sağlarken dersliği de içine kat") — her aday
+  //   gün/saat için, dersin uygun havuzundan (bkz. dersIcinOdaOncelikSirasi)
+  //   O ANDA boş olan ilk uygun mekan(lar) seçilir; başka bir ders/sınıf
+  //   onları zaten tutuyorsa otomatik olarak bir başka gün/saate geçilir.
+  const manuelRoomIds = (assignment.roomIds || []).filter(Boolean);
+  const manuelMi = manuelRoomIds.length > 0;
+  const course = manuelMi ? null : courseById(assignment.courseId);
+  const odaOncelikSirasi = manuelMi ? null : dersIcinOdaOncelikSirasi(cls, course);
+  const gerekliOdaSayisi = manuelMi ? manuelRoomIds.length : (odaOncelikSirasi.length === 0 ? 0 : team.length);
+
   function classFreeSim(day, hour) {
     if (!isClassFree(cls.id, day, hour)) return false;
     return !reservations.some(r => r.type === 'class' && r.day === day && r.hour === hour);
@@ -366,10 +356,42 @@ function tryPlaceAssignmentWithTeam(cls, assignment, blocks, team, commit) {
     if (!isTeacherFreeAt(tid, day, hour)) return false;
     return !reservations.some(r => r.type === 'teacher' && r.id === tid && r.day === day && r.hour === hour);
   }
-  function roomFreeSim(day, hour) {
-    if (!areRoomsFree(assignment.roomIds, day, hour, null)) return false;
-    if (rooms.length === 0) return true;
-    return !reservations.some(r => r.type === 'room' && rooms.includes(r.id) && r.day === day && r.hour === hour);
+  // İKİ katmanlı kontrol — classFreeSim/teacherFreeSim ile AYNI desen:
+  // (1) bu çağrıdaki reservations (henüz commit edilmemiş, SADECE bu
+  // atamanın kendi blokları arasında çakışmayı önler), (2) GERÇEK
+  // S.schedule (bu attempt() içinde DAHA ÖNCE commit EDİLMİŞ başka
+  // atamaların/sınıfların mekanları). (2) unutulursa aynı attempt
+  // içinde iki farklı ders aynı mekanı aynı saatte alabiliyordu (gerçek
+  // test verisiyle bulundu) — areRoomsFree zaten bunu statik modda
+  // yapıyordu, dinamik modda da aynı küresel kontrol şart.
+  function odaDoluMu(roomId, day, hour) {
+    if (reservations.some(r => r.type === 'room' && r.id === roomId && r.day === day && r.hour === hour)) return true;
+    for (const key in S.schedule) {
+      const cell = S.schedule[key];
+      if (cell.day === day && cell.hour === hour && (cell.roomIds || []).includes(roomId)) return true;
+    }
+    return false;
+  }
+  // Manuel moddaki sabit oda listesinin TAMAMI, bloğun HER saatinde boş mu?
+  function manuelOdalarMusaitMi(day, hour) {
+    if (!areRoomsFree(manuelRoomIds, day, hour, null)) return false;
+    return manuelRoomIds.every(rid => !odaDoluMu(rid, day, hour));
+  }
+  // Otomatik moddaki havuzdan, bloğun [hourStart,hourStart+len) aralığının
+  // HER saatinde boş olan n tane BAĞIMSIZ mekan bulur — bulamazsa null
+  // (bu gün/saat bu ders için uygun DEĞİL, arama bir sonraki saate geçer).
+  function dinamikOdalariBul(day, hourStart, len) {
+    if (gerekliOdaSayisi <= 0) return [];
+    const secilen = [];
+    for (const roomId of odaOncelikSirasi) {
+      if (secilen.includes(roomId)) continue;
+      let musait = true;
+      for (let h = hourStart; h < hourStart + len; h++) {
+        if (odaDoluMu(roomId, day, h)) { musait = false; break; }
+      }
+      if (musait) { secilen.push(roomId); if (secilen.length === gerekliOdaSayisi) break; }
+    }
+    return secilen.length === gerekliOdaSayisi ? secilen : null;
   }
   // Gün sırası her seferinde karıştırılır — sabit 0..4 sırası olsaydı dersler
   // sistematik olarak haftanın erken günlerine yığılır, Perşembe/Cuma hep boş
@@ -385,17 +407,22 @@ function tryPlaceAssignmentWithTeam(cls, assignment, blocks, team, commit) {
         let ok = true;
         for (let h = hour; h < hour + len; h++) {
           if (!classFreeSim(day, h)) { ok = false; break; }
-          if (!roomFreeSim(day, h)) { ok = false; break; }
+          if (manuelMi && !manuelOdalarMusaitMi(day, h)) { ok = false; break; }
           for (const tid of team) { if (!teacherFreeSim(tid, day, h)) { ok = false; break; } }
           if (!ok) break;
+        }
+        let seciliOdalar = manuelRoomIds;
+        if (ok && !manuelMi) {
+          seciliOdalar = dinamikOdalariBul(day, hour, len);
+          if (!seciliOdalar) ok = false;
         }
         if (ok) {
           for (let h = hour; h < hour + len; h++) {
             reservations.push({ type: 'class', day, hour: h });
-            rooms.forEach(rid => reservations.push({ type: 'room', id: rid, day, hour: h }));
+            seciliOdalar.forEach(rid => reservations.push({ type: 'room', id: rid, day, hour: h }));
             team.forEach(tid => reservations.push({ type: 'teacher', id: tid, day, hour: h }));
           }
-          placements.push({ day, hourStart: hour, len });
+          placements.push({ day, hourStart: hour, len, rooms: seciliOdalar.slice() });
           placed = true;
           break;
         }
@@ -409,7 +436,7 @@ function tryPlaceAssignmentWithTeam(cls, assignment, blocks, team, commit) {
       for (let h = p.hourStart; h < p.hourStart + p.len; h++) {
         S.schedule[scheduleKey(cls.id, p.day, h)] = {
           day: p.day, hour: h, classId: cls.id, assignmentId: assignment.id,
-          courseId: assignment.courseId, teacherIds: team.slice(), roomIds: rooms.slice()
+          courseId: assignment.courseId, teacherIds: team.slice(), roomIds: p.rooms.slice()
         };
       }
     });
@@ -1073,7 +1100,7 @@ function teacherWeeklySchedule(teacherId) {
 /* Derslik Dağılım Çizelgesi için — teacherWeeklySchedule ile BİREBİR aynı
    mantık, sadece teacherIds yerine roomIds'e bakıyor. Bir hücrenin roomIds'i
    BİRDEN FAZLA mekan içerebilir (bir ders aynı anda birden fazla öğretmenle,
-   her biri farklı bir atölyede/derslikte yürüyorsa — bkz. dersliklereOtomatikAta,
+   her biri farklı bir atölyede/derslikte yürüyorsa — bkz. tryPlaceAssignmentWithTeam,
    views.js) — bu durumda AYNI hücre, ilgili HER mekanın kendi grid'inde ayrı
    ayrı görünür (çakışma değil, aynı dersin paralel gruplarının doğru gösterimi). */
 function roomWeeklySchedule(roomId) {

@@ -919,6 +919,37 @@ function normalizeState(s) {
       if (!varMi) s.rooms.push({ id: uid("r"), name: ad });
     });
   }
+  // Yukarıdaki ilk liste kullanıcının gönderdiği ESKİ bir örnek çizelgeden
+  // çıkarılmıştı — kullanıcı gerçek durumu düzeltti (2026 Aralık): "C23
+  // sınıfımız artık yok, B9 sınıfımız da yok. B1/B2/B7 var, bir de
+  // bilgisayar atölyemiz var. 2 tane de atölyemiz var: İmalat Yöntemleri
+  // Atölyesi ve İmalat İşlemleri Atölyesi." B1'in GERÇEKTE sıradan bir
+  // derslik olduğu (bilgisayar laboratuvarı değil) ortaya çıktı — id'si
+  // KORUNARAK (üzerine zaten roomIds yazılmışsa referans bozulmasın) sadece
+  // adı düzeltiliyor. Artık var olmayan mekanlar (C23, B9, eski B3/B4-Atölye
+  // genel adları, D Blok) deleteOda ile AYNI temizlikle (hem ders
+  // atamalarındaki hem zaten yerleştirilmiş S.schedule hücrelerindeki
+  // roomIds referansları dahil) kaldırılıyor.
+  if (!s.gercekDerslikListesiDuzeltme2026b) {
+    s.gercekDerslikListesiDuzeltme2026b = true;
+    const b1 = s.rooms.find(r => (r.name || "").toLocaleLowerCase("tr-TR") === "b1 - bilgisayar laboratuvarı");
+    if (b1) b1.name = "B1 - Derslik";
+    const silinecekAdlar = ["b9 - yenilikçi üretim atölyesi", "c23 - bilgisayar laboratuvarı", "d blok", "b3 - atölye", "b4 - atölye"];
+    const silinecekIdler = s.rooms.filter(r => silinecekAdlar.includes((r.name || "").toLocaleLowerCase("tr-TR"))).map(r => r.id);
+    s.rooms = s.rooms.filter(r => !silinecekIdler.includes(r.id));
+    s.classes.forEach(cls => {
+      (cls.assignments || []).forEach(a => {
+        if (Array.isArray(a.roomIds)) a.roomIds = a.roomIds.filter(rid => !silinecekIdler.includes(rid));
+      });
+    });
+    Object.values(s.schedule || {}).forEach(cell => {
+      if (Array.isArray(cell.roomIds)) cell.roomIds = cell.roomIds.filter(rid => !silinecekIdler.includes(rid));
+    });
+    ["Bilgisayar Atölyesi", "İmalat Yöntemleri Atölyesi", "İmalat İşlemleri Atölyesi"].forEach(ad => {
+      const varMi = s.rooms.some(r => (r.name || "").toLocaleLowerCase("tr-TR") === ad.toLocaleLowerCase("tr-TR"));
+      if (!varMi) s.rooms.push({ id: uid("r"), name: ad });
+    });
+  }
   // Günlük Plan — üç dersin Yıllık Planı Maarif Model'e taşındığı için
   // Günlük Plan'daki eşleşen kayıtları da "maarif" olarak işaretliyoruz.
   // İçerik AYRI taşınmıyor (haftaIcerik hiç dokunulmuyor) — Günlük Plan

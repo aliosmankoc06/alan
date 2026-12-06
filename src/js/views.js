@@ -5042,7 +5042,7 @@ function gercekDersDagitimCizelgesiHtml(kaynakSeciciHtml) {
    öğretmen değil MEKAN (derslik/atölye) — "öğretmen derse girdiği zaman
    hangi sınıfa girdiğini biliyor ama hangi derslikte gireceğini ne öğrenci
    biliyor ne öğretmen biliyor, bizim bunu da planlamamız gerekiyor."
-   Mevcut yerleştirilmiş S.schedule'dan (dersliklereOtomatikAta ile
+   Mevcut yerleştirilmiş S.schedule'dan (Programı Yenile ile
    doldurulmuş roomIds'ten) türetilir, ayrı bir veri girişi gerektirmez.
    Kaynak program seçici (dersDagitimKaynakProgramId/setDersDagitimKaynak)
    Ders Dağılım Çizelgesi ile BİLEREK ORTAK — ikisi de "hangi programdan
@@ -5135,7 +5135,7 @@ function gercekDerslikCizelgesiHtml(kaynakSeciciHtml) {
   return `
   <div class="card no-print">
     <h2>Derslik Dağılım Çizelgesi</h2>
-    <p class="small">Ders Programı'ndaki güncel, fiilen yerleştirilmiş programdan otomatik üretilir — hangi dersin hangi gün/saatte hangi derslikte/atölyede işlendiği tek bir ızgarada. Mekanlar "Sınıflar ve Ders Atama" ekranındaki "Dersliklere Otomatik Ata" ile (ya da elle Mekan/Atölye seçimiyle) doldurulur. Okul Müdürü onayına sunmak için yazdırın/indirin.</p>
+    <p class="small">Ders Programı'ndaki güncel, fiilen yerleştirilmiş programdan otomatik üretilir — hangi dersin hangi gün/saatte hangi derslikte/atölyede işlendiği tek bir ızgarada. Mekanlar, Ders Programı'ndaki "Programı Yenile" ile gün/saat/öğretmen seçimiyle AYNI ANDA otomatik atanır (ya da "Sınıflar ve Ders Atama"dan elle Mekan/Atölye seçimiyle sabitlenir). Okul Müdürü onayına sunmak için yazdırın/indirin.</p>
     <p class="small">Not: Koordinatörlük/İşletme ziyaretleri, İdari Görevler ve Rehberlik saatleri fiziksel bir derslik/atölye gerektirmediği için bu çizelgeye hiç yerleşmez (boş görünür).</p>
     ${kaynakSeciciHtml}
     ${belgeAracCubugu(dosyaAdi, true, null)}
@@ -12030,14 +12030,6 @@ function updateWorkingOverlay(sub) {
 }
 function hideWorkingOverlay() { closeModal(); }
 
-function dersliklereOtomatikAtaTiklandi() {
-  if (!confirm("Her ders atamasına (İdari Görevler/Rehberlik/Koordinatörlük hariç) kurala göre bir derslik/atölye atanacak — daha önce elle seçtiğiniz varsa ÜZERİNE YAZILIR. Devam edilsin mi?")) return;
-  const sonuc = dersliklereOtomatikAta();
-  if (!sonuc.basarili) { alert(sonuc.mesaj); return; }
-  save();
-  renderMain();
-  alert(`${sonuc.degisen} ders atamasına derslik/atölye atandı. Şimdi "Programı Yenile" ile günlere/saatlere yerleştirebilirsiniz — aynı mekanı aynı anda isteyen iki ders varsa program otomatik olarak farklı bir saate yerleştirir.`);
-}
 function refreshProgram() {
   showPreDistributionWarnings(() => {
     showWorkingOverlay("Program hesaplanıyor…");
@@ -12563,9 +12555,8 @@ function viewProgramlar() {
     <h2>Programlar</h2>
     ${programSeciciWidget()}
     <p class="small">Sistem tek denemeyle yetinmiyor — onlarca farklı sıralama/kombinasyon deneyip <b>en az boşta ders bırakan, en dengeli saat dağıtan</b> sonucu seçiyor. Bu birkaç saniye sürebilir. 12. sınıflar için önce "Sınıflar ve Ders Atama" ekranından okula geldikleri günleri seçmeniz gerekir. Koordinatörlük saatleri de bu dağıtıma dahildir — bkz. <b>Koordinatörlük</b> sekmesi.</p>
-    <p class="small">Dersliği/atölyeyi önce <b>"Dersliklere Otomatik Ata"</b> ile doldurun (Temel İmalat İşlemleri/İmalat Yöntemleri atölyelere bölünür, diğer dersler dersliklere eşit dağıtılır), sonra <b>"Programı Yenile"</b>'ye basın — mekanlar da gün/saate aynı anda, çakışmasız yerleştirilir. Sonucu <b>Derslik Dağılım Çizelgesi</b>'nden görüp yazdırabilirsiniz. (Not: kilitlediğiniz hücreler "Programı Yenile" ile hiç değişmediği için yeni derslik ataması da onlara işlemez — yeni mekanın uygulanması için önce o hücrenin kilidini açmanız gerekir.)</p>
-    <div class="row" style="max-width:620px"><button class="btn" onclick="dersliklereOtomatikAtaTiklandi()">Dersliklere Otomatik Ata</button>
-    <button class="btn primary" onclick="refreshProgram()">Programı Yenile (baştan farklı kombinasyonla dağıt)</button>
+    <p class="small"><b>"Programı Yenile"</b> artık dersliği/atölyeyi de AYNI ANDA, ayrı bir adım gerekmeden otomatik atıyor: Temel İmalat İşlemleri/İmalat Yöntemleri kendi atölyesine, diğer dersler dersliklere, bilgisayar atölyesi sadece yer kalmayınca — hepsi gün/saat aramasının bir parçası olduğu için aynı mekan aynı saatte iki derse asla verilmiyor. ("Sınıflar ve Ders Atama"daki Mekan/Atölye kutucuklarından bir dersi ELLE belirli bir mekana sabitlerseniz, o seçime dokunulmaz.) Sonucu <b>Derslik Dağılım Çizelgesi</b>'nden görüp yazdırabilirsiniz. (Not: kilitlediğiniz hücreler "Programı Yenile" ile hiç değişmediği için yeni derslik ataması da onlara işlemez — yeni mekanın uygulanması için önce o hücrenin kilidini açmanız gerekir.)</p>
+    <div class="row" style="max-width:620px"><button class="btn primary" onclick="refreshProgram()">Programı Yenile (baştan farklı kombinasyonla dağıt)</button>
     <button class="btn danger" onclick="resetAll()">Tüm Dağıtımı Sıfırla</button></div>
     <p class="small" style="margin-top:14px;">Boş bir hücreye tıklayın: ders ekleyin ya da o saati boşta kilitleyin. Dolu bir hücreye tıklayın: dersi kilitleyin ya da kaldırın. Bir öğretmenin programında birden fazla hücrede aynı anda işlem yapmak için o öğretmenin başlığındaki <b>Çoklu Seçim</b>'i açın: ardışık olmayan saatleri (ör. 2. ve 5.) tek tek tıklayarak seçime ekleyip <b>Uygula</b> ile toplu işleyin, ya da basılı tutup sürükleyerek bitişik bir aralığı (ör. 2-3-4-5) tek hamlede seçin — aralığı bırakınca işlem penceresi otomatik açılır.</p>
     <div style="margin-bottom:10px;">${hoursSummary}</div>
