@@ -4677,9 +4677,15 @@ function normKadroToplamSatiri(etiket, saat) {
 }
 /* Not: bu filtre SADECE ekran görünümü içindir — extractNormKadroForExcel()
    kasıtlı olarak buna dokunmaz, çünkü resmî Norm Kadro belgesi her zaman
-   alan genelini (tüm dallar birden) göstermek zorunda. */
+   alan genelini (tüm dallar birden) göstermek zorunda.
+   excludeFromDistribution:true olan sınıflar (henüz öğrencisi/şubesi
+   olmayan, ileri yıllar için arşivde tutulan dersler — kullanıcı isteği,
+   2026 Aralık: "bu dersler şu an okutulmuyor ki, öğrenci yok, niye
+   burada var?") hem ekrandan hem RESMİ Excel/sayı hesabından çıkarılıyor
+   — bunlar gerçek/fiili bir ders yükü değil, sadece ileride kullanılacak
+   bir taslak. */
 function normKadroBaseClasses() {
-  return S.classes.filter(c => c.id !== "cl-idari" && c.assignments.length > 0 && !c.id.startsWith("isletme-"));
+  return S.classes.filter(c => c.id !== "cl-idari" && c.assignments.length > 0 && !c.id.startsWith("isletme-") && !c.excludeFromDistribution);
 }
 function normKadroRelevantClasses() {
   let list = normKadroBaseClasses();
@@ -12365,7 +12371,11 @@ function programSeciciWidget() {
 // (gerçek sınıf değil) hariç tutulur.
 function viewDersDoluluk() {
   const rows = [];
-  S.classes.filter(c => c.id !== "cl-idari" && !c.id.startsWith("isletme-")).forEach(cls => {
+  // excludeFromDistribution:true sınıflar (henüz öğrencisi/şubesi olmayan,
+  // ileride kullanılmak üzere arşivde tutulan dersler) hariç tutuluyor —
+  // kullanıcı isteği: "ben bu dersleri hiç seçmedim... dağıtıma
+  // katılmayan dersleri gösterme, böyle bir dalda öğrenci yok."
+  S.classes.filter(c => c.id !== "cl-idari" && !c.id.startsWith("isletme-") && !c.excludeFromDistribution).forEach(cls => {
     cls.assignments.forEach(a => {
       const course = courseById(a.courseId);
       if (!course || course.name === "Rehberlik") return;

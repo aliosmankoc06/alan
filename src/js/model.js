@@ -736,6 +736,21 @@ function normalizeState(s) {
     sinifaDersEkle("cl-10b", ["Bilgisayar Destekli Çizim", "Makine Meslek Resmi", "İmalat İşlemleri"]);
     sinifaDersEkle("cl-11b", ["Bilgisayar Destekli Tasarım (CAD)", "Bilgisayar Kontrollü Üretim (CNC-CAM)", "Yenilikçi İmalat Yöntemleri"]);
   }
+  // 12-B — kullanıcı isteği (2026 Aralık): "bu dersler şu an okutulmuyor
+  // ki, öğrenci yok, niye burada var... böyle bir dalda öğrenci yok."
+  // 9-B/10-B/11-B zaten excludeFromDistribution:true idi (henüz şubesi/
+  // öğrencisi olmayan Bilgisayarlı Makine İmalatı Dalı, ileride
+  // kullanılmak üzere arşivde tutuluyor) — 12-B bu bayraktan YOKSUNDU,
+  // bu yüzden hem Norm Kadro'nun resmi sayısına hem Ders Doluluk raporuna
+  // (ve Programı Yenile'nin gerçek dağıtımına) hâlâ dahil oluyordu. Aynı
+  // dalın aynı durumdaki dördüncü sınıfı olarak tutarlılık için
+  // işaretleniyor — ders atamaları (ileride lazım olacak taslak olarak)
+  // SİLİNMİYOR, sadece aktif dağıtım/raporlamadan çıkarılıyor.
+  if (!s.bmi12bDagitimDisiBirakildi2026) {
+    s.bmi12bDagitimDisiBirakildi2026 = true;
+    const cl12b = s.classes.find(c => c.id === "cl-12b");
+    if (cl12b) cl12b.excludeFromDistribution = true;
+  }
   // Bilgisayarlı Makine İmalatı Dalı — yukarıdaki zorunlu Yıllık Plan
   // seed'inin kendisinde bir hafta-anahtarlama hatası bulundu: tatil
   // haftaları (10, 20, 25) içerik dizisine DAHİL EDİLMİŞTİ, bu da tüm
