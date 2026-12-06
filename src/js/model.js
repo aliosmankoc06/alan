@@ -706,6 +706,31 @@ function normalizeState(s) {
       });
     }
   }
+  // Bilgisayarlı Makine İmalatı Dalı — yukarıdaki zorunlu ders seed'i ilk
+  // çalıştığında 3 dersin Ders Saati'ni (CAD/CNC-CAM/Yenilikçi İmalat
+  // Yöntemleri) DBF belgelerinin kendi başlığından almıştı (3/10/3) —
+  // kullanıcının gönderdiği resmi çerçeve programının "5.4 Anadolu Meslek
+  // Programı Haftalık Ders Çizelgesi" tablosuyla (sayfa 14) karşılaştırınca
+  // bunların güncel olmadığı anlaşıldı (doğrusu 4/9/4). Yukarıdaki seed
+  // bayrağı kalıcı olarak kapandığı (bir kerelik) için kaynak dosyadaki
+  // düzeltme kullanıcının ZATEN SEED EDİLMİŞ verisine kendiliğinden
+  // ulaşmıyor — bu yüzden ayrı, bir kerelik bir düzeltme bayrağıyla var
+  // olan kayıtların Ders Saati alanı (SADECE bu alan, başka hiçbir şeye
+  // dokunulmaz — kullanıcı haftalık içerikte elle değişiklik yapmışsa o
+  // korunur) güncelleniyor.
+  if (!s.bilgisayarliMakineImalatiSaatDuzeltmesi2026) {
+    s.bilgisayarliMakineImalatiSaatDuzeltmesi2026 = true;
+    [
+      ["bilgisayar destekli tasarım (cad)", "amp 11-b", "4 SAAT"],
+      ["bilgisayar kontrollü üretim (cnc-cam)", "amp 11-b", "9 SAAT"],
+      ["yenilikçi imalat yöntemleri", "amp 11-b", "4 SAAT"]
+    ].forEach(([ders, sinif, dogruSaat]) => {
+      const p = s.yillikPlanlar.find(x =>
+        (x.ders || "").toLocaleLowerCase("tr-TR") === ders &&
+        (x.sinif || "").toLocaleLowerCase("tr-TR") === sinif);
+      if (p) p.dersSaati = dogruSaat;
+    });
+  }
   // Günlük Plan — üç dersin Yıllık Planı Maarif Model'e taşındığı için
   // Günlük Plan'daki eşleşen kayıtları da "maarif" olarak işaretliyoruz.
   // İçerik AYRI taşınmıyor (haftaIcerik hiç dokunulmuyor) — Günlük Plan
