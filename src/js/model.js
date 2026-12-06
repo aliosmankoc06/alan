@@ -685,6 +685,26 @@ function normalizeState(s) {
       });
     }
   }
+  // Bilgisayarlı Makine İmalatı Dalı — Ders Havuzu'na (S.courses, Ders
+  // Programı/zamanlayıcının kullandığı gerçek ders kataloğu) 10-11. sınıf
+  // ZORUNLU dersleri ekler — kullanıcı isteği: "Ders havuzuna da ekleyelim
+  // dersleri ama seçmeli olanları ekleme, onları gerek duyarsam ben manuel
+  // eklerim" (Yıllık Plan'a zaten TÜMÜ eklenmişti, bu AYRI bir sistem).
+  // Saatler/kodlar resmi çerçeve çizelgesiyle (sayfa 14) birebir aynı.
+  if (!s.bilgisayarliMakineImalatiDersHavuzunaEklendi2026) {
+    s.bilgisayarliMakineImalatiDersHavuzunaEklendi2026 = true;
+    [
+      { code: "BDÇ", name: "Bilgisayar Destekli Çizim", grade: 10, hours: 3 },
+      { code: "MMR", name: "Makine Meslek Resmi", grade: 10, hours: 3 },
+      { code: "İMİ", name: "İmalat İşlemleri", grade: 10, hours: 7 },
+      { code: "CAD", name: "Bilgisayar Destekli Tasarım (CAD)", grade: 11, hours: 4 },
+      { code: "CNC", name: "Bilgisayar Kontrollü Üretim (CNC-CAM)", grade: 11, hours: 9 },
+      { code: "YİY", name: "Yenilikçi İmalat Yöntemleri", grade: 11, hours: 4 }
+    ].forEach(c => {
+      const varMi = s.courses.some(x => (x.name || "").toLocaleLowerCase("tr-TR") === c.name.toLocaleLowerCase("tr-TR"));
+      if (!varMi) s.courses.push({ id: uid("crs"), code: c.code, name: c.name, dal: "BMI", grade: c.grade, hours: c.hours, blocks: [c.hours] });
+    });
+  }
   // Bilgisayarlı Makine İmalatı Dalı — 11. sınıf SEÇMELİ derslerin TAMAMI
   // (kullanıcı isteği: "seçmeli dersleri hepsini hazırlayalım, hangisini
   // uygularsak yılına göre seçeriz oradan" — hem dala özel SEÇMELİ havuzu
@@ -724,6 +744,40 @@ function normalizeState(s) {
       });
     }
   }
+  // Bilgisayarlı Makine İmalatı Dalı — yukarıdaki 9 seçmeli dersin (DBF'i
+  // olmayıp çerçeve PDF'inden hazırlanan) Günlük Plan içeriği de eklendi
+  // (kullanıcı isteği: "yıllık plan ve günlük planlara ekle"). konu/
+  // kazanım/yöntem/araç/ölçme Yıllık Plan'daki karşılığıyla birebir aynı,
+  // giriş/gelişme/sonuç günlük ders akışı için ayrıca yazıldı. Öğretmen/
+  // Ders Günü bilinmediği için boş — kullanıcı "Bilgileri Düzenle" ile
+  // dolduracak.
+  if (!s.bilgisayarliMakineImalatiGunlukSecmeli2Eklendi2026) {
+    s.bilgisayarliMakineImalatiGunlukSecmeli2Eklendi2026 = true;
+    if (typeof GUNLUK_PLAN_BMI11_SECMELI2_VERI !== "undefined") {
+      GUNLUK_PLAN_BMI11_SECMELI2_VERI.forEach(p => {
+        const varMi = s.gunlukPlanlar.some(x =>
+          (x.ders || "").toLocaleLowerCase("tr-TR") === p.ders.toLocaleLowerCase("tr-TR") &&
+          (x.sinif || "").toLocaleLowerCase("tr-TR") === p.sinif.toLocaleLowerCase("tr-TR"));
+        if (!varMi) s.gunlukPlanlar.push(Object.assign({ id: uid("gp") }, JSON.parse(JSON.stringify(p))));
+      });
+    }
+  }
+  // Bilgisayarlı Makine İmalatı Dalı — DBF'i olan ilk 12 seçmeli dersin de
+  // (yillik-plan-bmi11-secmeli-veri.js) Günlük Plan içeriği eklendi — yukarıdaki
+  // 9 derslik blokla AYNI desen, ayrı bayrak. konu/kazanım/yöntem/araç/ölçme
+  // Yıllık Plan'daki karşılığıyla birebir aynı, giriş/gelişme/sonuç ayrıca
+  // yazıldı. Öğretmen/Ders Günü bilinmediği için boş.
+  if (!s.bilgisayarliMakineImalatiGunlukSecmeliEklendi2026) {
+    s.bilgisayarliMakineImalatiGunlukSecmeliEklendi2026 = true;
+    if (typeof GUNLUK_PLAN_BMI11_SECMELI_VERI !== "undefined") {
+      GUNLUK_PLAN_BMI11_SECMELI_VERI.forEach(p => {
+        const varMi = s.gunlukPlanlar.some(x =>
+          (x.ders || "").toLocaleLowerCase("tr-TR") === p.ders.toLocaleLowerCase("tr-TR") &&
+          (x.sinif || "").toLocaleLowerCase("tr-TR") === p.sinif.toLocaleLowerCase("tr-TR"));
+        if (!varMi) s.gunlukPlanlar.push(Object.assign({ id: uid("gp") }, JSON.parse(JSON.stringify(p))));
+      });
+    }
+  }
   // Bilgisayarlı Makine İmalatı Dalı — yukarıdaki zorunlu ders seed'i ilk
   // çalıştığında 3 dersin Ders Saati'ni (CAD/CNC-CAM/Yenilikçi İmalat
   // Yöntemleri) DBF belgelerinin kendi başlığından almıştı (3/10/3) —
@@ -748,6 +802,30 @@ function normalizeState(s) {
         (x.sinif || "").toLocaleLowerCase("tr-TR") === sinif);
       if (p) p.dersSaati = dogruSaat;
     });
+  }
+  // Bilgisayarlı Makine İmalatı Dalı — zorunlu ders seed'i (yukarıda)
+  // ilk çalıştığında haftaIcerik'i SIRA numarasıyla (1,2,3...36)
+  // anahtarlamıştı — ekran/PDF/Word/Excel HER ZAMAN GERÇEK takvim hafta
+  // numarasıyla arıyor (bkz. views.js, p.haftaIcerik[h.no]); bu projede
+  // daha önce MGA'da bir kez yaşanmış, CLAUDE.md'ye "Bilinen, düzeltilmiş
+  // bir hata" olarak not edilmiş AYNI hata türü. Tatil haftasından (bu
+  // takvimde 10, 20, 25) sonraki her hafta bir öncekinin içeriğini
+  // gösteriyordu, son birkaç hafta da boş kalıyordu. Kaynak dosya artık
+  // gerçek hafta no'larıyla (1-9,11-19,21-24,26-39) düzeltildi — ama
+  // zorunlu-ders seed bayrağı kalıcı olarak kapandığı için bu düzeltme
+  // kullanıcının ZATEN SEED EDİLMİŞ verisine kendiliğinden ulaşmıyor.
+  // Ayrı, bir kerelik bir düzeltme bayrağıyla bu 6 dersin haftaIcerik'i
+  // (SADECE bu alan) kaynak dosyadaki düzeltilmiş hâliyle değiştiriliyor.
+  if (!s.bilgisayarliMakineImalatiHaftaAnahtarDuzeltmesi2026) {
+    s.bilgisayarliMakineImalatiHaftaAnahtarDuzeltmesi2026 = true;
+    if (typeof YILLIK_PLAN_BMI_ZORUNLU_VERI !== "undefined") {
+      YILLIK_PLAN_BMI_ZORUNLU_VERI.forEach(kaynak => {
+        const p = s.yillikPlanlar.find(x =>
+          (x.ders || "").toLocaleLowerCase("tr-TR") === kaynak.ders.toLocaleLowerCase("tr-TR") &&
+          (x.sinif || "").toLocaleLowerCase("tr-TR") === kaynak.sinif.toLocaleLowerCase("tr-TR"));
+        if (p) p.haftaIcerik = JSON.parse(JSON.stringify(kaynak.haftaIcerik));
+      });
+    }
   }
   // Günlük Plan — üç dersin Yıllık Planı Maarif Model'e taşındığı için
   // Günlük Plan'daki eşleşen kayıtları da "maarif" olarak işaretliyoruz.
