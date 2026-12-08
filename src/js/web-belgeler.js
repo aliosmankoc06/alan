@@ -755,6 +755,10 @@ function webBuildWordHtml(innerHtml, landscape) {
   .durum-tespit-tablo th, .durum-tespit-tablo td { padding: 2pt 3pt; }
   .maarif-yillik-tablo { table-layout: fixed; font-size: 7.5pt; }
   .maarif-yillik-tablo td, .maarif-yillik-tablo th { padding: 2pt 3pt; }
+  /* Uygulama Faaliyetleri/Etkinlikler artık ızgara sütunu değil, her ünite
+     bloğunun altına tam genişlik satır olarak ekleniyor — bkz. app.css'teki
+     aynı kuralın açıklaması (views.js renderYillikHaftaTablosuMaarif). */
+  .maarif-yillik-tablo .maarif-uygulama-satiri td { background: #F4F6FA; font-size: 9pt; padding: 4pt 6pt; }
   .maarif-meta-tablo { table-layout: fixed; }
   /* Norm Kadro sınıf-bloğu tbody'leri — bkz. app.css'teki aynı kural
      (.norm-kadro-tablo .nk-sinif-blok) açıklaması; Word da sınıf başlığını
@@ -771,6 +775,10 @@ function webBuildWordHtml(innerHtml, landscape) {
      açıklaması: GÜN×SAAT×ÖĞRETMEN ızgarası, her gün bloğu kendi tbody'sinde. */
   .ders-dagitim-tablo { table-layout: fixed; font-size: 6pt; line-height: 1.1; }
   .ders-dagitim-tablo th, .ders-dagitim-tablo td { padding: 0.75pt 1.5pt; text-align: center; vertical-align: top; }
+  /* Öğretmen adı/unvanı (başlık) ve gün adı — bkz. app.css'teki aynı kuralın
+     açıklaması (kullanıcı fotoğrafı: isimler/günler belirgin değildi). */
+  .ders-dagitim-tablo th { font-size: 8pt; }
+  .ders-dagitim-tablo .ddc-gun { font-weight: 700; font-size: 8.5pt; }
   .ders-dagitim-tablo .ddc-c1 { font-weight: 700; }
   .ders-dagitim-tablo .ddc-c2 { }
   .ders-dagitim-tablo tbody.ddc-gun-blok { page-break-inside: avoid; mso-break-type: avoid; }

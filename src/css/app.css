@@ -485,6 +485,17 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      davranmaya zorluyor — sığmıyorsa blok BÜTÜNÜYLE bir sonraki sayfaya
      kayıyor, hiçbir satırı yarıda/boş kalmıyor. */
   .maarif-yillik-tablo tbody{page-break-inside:avoid;}
+  /* Uygulama Faaliyetleri/Etkinlikler artık dar bir ızgara sütunu değil —
+     her ünite bloğunun en altına, bütün sütunları kaplayan (colspan tam
+     genişlik) tek bir satır (bkz. views.js renderYillikHaftaTablosuMaarif,
+     "faaliyetSatiri"). Bu metin genelde uzun (resmi DBF'ten, 8-14 bin
+     karakter) olduğu için tam genişlikte bile BİRKAÇ sayfa sürebilir —
+     bu durumda tbody{page-break-inside:avoid} kuralı yok sayılıp satır
+     ortasından bölünür (CLAUDE.md'deki "çok uzun tek satır" istisnasıyla
+     aynı kategori, veri kaybı DEĞİL, sadece görsel). Hafif bir arka plan
+     ve biraz daha büyük punto ile diğer dar sütunlardan görsel olarak
+     ayrılıyor (okunabilirlik için — artık tam genişlikte düz metin). */
+  .maarif-yillik-tablo .maarif-uygulama-satiri td{background:var(--panel-2);font-size:9px;line-height:1.35;padding:4px 6px;}
   /* Norm Kadro'da her sınıfın başlık satırı ("12-A Sınıfı") + ders
      satırları kendi <tbody>'sine sarılıyor (viewNormKadro, views.js) —
      gerçek PDF'te doğrulanan aynı "öksüz başlık" hatasını önlemek için
@@ -527,8 +538,15 @@ label.small{font-size:11px;color:var(--ink-soft);display:block;margin:8px 0 3px;
      altı pratikte okunamaz hale gelir. */
   .ders-dagitim-tablo{table-layout:fixed;font-size:6.5px;line-height:1.15;}
   .ders-dagitim-tablo th,.ders-dagitim-tablo td{padding:1px 2px;overflow-wrap:break-word;word-break:break-word;text-align:center;vertical-align:top;}
-  .ders-dagitim-tablo th{font-size:6.5px;}
-  .ders-dagitim-tablo .ddc-gun{font-weight:700;writing-mode:horizontal-tb;}
+  /* (2026 Aralık) Kullanıcı gerçek çıktısının fotoğrafını gönderdi: "ne
+     isimler adam gibi belli ne günler adam gibi belli" — gövde hücrelerinin
+     (ders/sınıf) 6.5px'i okunabilirlik için zaten en alt sınırda (yukarıdaki
+     açıklama), ama öğretmen adı/unvanı (başlık satırı) ve gün adı
+     (Pazartesi/Salı/...) SADECE BİR satır/sütun olduğu için büyütmenin
+     tabloyu 2 sayfadan 3'e taşıma riski yok — bu ikisi kasıtlı olarak
+     gövdeden daha büyük puntoya çıkarıldı, gövde punto DOKUNULMADI. */
+  .ders-dagitim-tablo th{font-size:8.5px;line-height:1.25;}
+  .ders-dagitim-tablo .ddc-gun{font-weight:700;font-size:9px;writing-mode:horizontal-tb;}
   .ders-dagitim-tablo .ddc-saat{font-weight:600;}
   .ders-dagitim-tablo .ddc-c1{font-weight:700;}
   .ders-dagitim-tablo .ddc-c2{opacity:.8;}

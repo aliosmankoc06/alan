@@ -52,16 +52,20 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
    programı PDF'i) BAŞTAN SONA okunur — sadece ilk birkaç sayfası değil,
    her ünitenin Öğrenme Çıktıları/Süreç Bileşenleri, Öğrenme Kanıtları
    (Ölçme ve Değerlendirme) ve Farklılaştırma bölümleri dahil.
-2. **(2027 Ocak'ta ÜÇÜNCÜ kez değişti — bkz. madde 3) Haftalık ızgara 13
-   alt sütun taşır** (`MAARIF_YILLIK_ALANLAR`, views.js): Hafta (gerçek
-   tarih aralığıyla birlikte), Ders Saati, Öğrenme Birimi/Modül, Konu
-   (İçerik Çerçevesi), **Öğrenme Çıktısı Grubu** (tek görsel sütun, içinde
-   iki bağımsız alan: Öğrenme Çıktısı + Süreç Bileşenleri), **Öğrenme
-   Kanıtları (Ölçme Değerlendirme)**, **Eğilimler**, Sosyal-Duygusal
-   Öğrenme Becerileri, Değerler, Okuryazarlık Becerileri,
-   **Becerilerarası İlişkiler**, Belirli Gün ve Haftalar, **Uygulama
-   Faaliyetleri/Etkinlikler**. **Farklılaştırma ızgarada YOK** — ünite
-   başına bir EK kartı olarak ızgaranın hemen altında (bkz. madde 3).
+2. **(2027 Ocak'ta ÜÇÜNCÜ kez değişti — bkz. madde 3; Uygulama
+   Faaliyetleri/Etkinlikler ayrıca 2026 Aralık'ta DÖRDÜNCÜ kez değişti,
+   bkz. madde 8) Haftalık ızgara 12 alt sütun taşır**
+   (`MAARIF_YILLIK_ALANLAR`, views.js): Hafta (gerçek tarih aralığıyla
+   birlikte), Ders Saati, Öğrenme Birimi/Modül, Konu (İçerik Çerçevesi),
+   **Öğrenme Çıktısı Grubu** (tek görsel sütun, içinde iki bağımsız alan:
+   Öğrenme Çıktısı + Süreç Bileşenleri), **Öğrenme Kanıtları (Ölçme
+   Değerlendirme)**, **Eğilimler**, Sosyal-Duygusal Öğrenme Becerileri,
+   Değerler, Okuryazarlık Becerileri, **Becerilerarası İlişkiler**,
+   Belirli Gün ve Haftalar. **Farklılaştırma ızgarada YOK** — ünite başına
+   bir EK kartı olarak ızgaranın hemen altında (bkz. madde 3). **Uygulama
+   Faaliyetleri/Etkinlikler de artık ızgara SÜTUNU DEĞİL** — ünite
+   bloğunun en altına tam genişlik bir SATIR olarak ekleniyor (bkz.
+   madde 8) — bu yüzden sütun sayısı eskiki (13) 12'ye düştü.
 3. **(2027 Ocak, İKİNCİ resmi eğitim sonrası) Sütun yapısı TEKRAR
    değişti — bu sefer kullanıcının eğitimde gördüğü GERÇEK örnek görüntüye
    göre.** Önceki (2026 Aralık) karar "Ölçme-Değerlendirme ve
@@ -73,7 +77,9 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
    görüntüde Farklılaştırma diye bir sütun hiç yok) ve **Eğilimler/
    Becerilerarası İlişkiler/Uygulama Faaliyetleri-Etkinlikler adlı ÜÇ YENİ
    sütun eklendi** (resmi DBF'in "Uygulamaya İlişkin Esaslar" bölümünde
-   bunlar da ayrı başlıklar olarak geçiyor — uydurma değil). Ayrıca Ünite/
+   bunlar da ayrı başlıklar olarak geçiyor — uydurma değil; Uygulama
+   Faaliyetleri/Etkinlikler'in SÜTUN olması daha sonra, madde 8'de,
+   SATIR'a çevrildi). Ayrıca Ünite/
    Tema → "Öğrenme Birimi/Modül", Konu → "Konu (İçerik Çerçevesi)" olarak
    yeniden adlandırıldı. Veri modelinde `ogrenmeCiktilari`/
    `surecBilesenleri` hâlâ İKİ AYRI alan (bağımsız düzenlenebilir
@@ -84,10 +90,14 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
    ki Eğilimler/Becerilerarası İlişkiler resmi DBF'te ders GENELİ için TEK
    bir liste (hiç değişmiyor), Uygulama Faaliyetleri/Etkinlikler ise ünite
    başına TEK liste — SDB/Değerler/Okuryazarlık'tan FARKLI olarak bunlar
-   aslında Ölçme-Değerlendirme ile aynı kategoride.** Üçü de artık
+   aslında Ölçme-Değerlendirme ile aynı kategoride.** Üçü de o zaman
    `MAARIF_YILLIK_ROWSPAN_ALANLAR`'a eklenip aynı üniteye ait haftalarda
-   rowspan ile birleştiriliyor — yoksa kısa, sabit bir metin 37 hafta
-   boyunca tekrar tekrar basılıyordu.)
+   rowspan ile birleştirilmişti — yoksa kısa, sabit bir metin 37 hafta
+   boyunca tekrar tekrar basılıyordu. **Uygulama Faaliyetleri/Etkinlikler
+   için bu artık GEÇERLİ DEĞİL — bkz. madde 8, SÜTUNDAN TAMAMEN ÇIKARILDI
+   (ne rowspan'lı sütun ne de hafta-başına sütun, SATIR oldu); Öğrenme
+   Kanıtları ve Eğilimler/Becerilerarası İlişkiler için rowspan hâlâ
+   geçerli.**)
    `renderYillikPlanMaarifFarklilastirmaEkleri` (Yıllık Plan ekranına özel,
    SADECE Farklılaştırma gösterir) ile `renderMaarifEkKarti`'nin Günlük
    Plan'daki kullanımı (Öğrenme Kanıtları + Farklılaştırma birlikte, ünite
@@ -111,9 +121,10 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
      (gerçek sütun adları), `MAARIF_YILLIK_GRUP_BASLIKLARI` config
      dizisinden colspan/rowspan hesaplanarak üretilir.
    - **Öğrenme Kanıtları (eski adıyla Ölçme-Değerlendirme) VE Eğilimler/
-     Becerilerarası İlişkiler/Uygulama Faaliyetleri-Etkinlikler**
-     (`MAARIF_YILLIK_ROWSPAN_ALANLAR`, views.js — bkz. madde 3'teki
-     düzeltme) aynı üniteye ait ARKA ARKAYA gelen haftalarda `rowspan`
+     Becerilerarası İlişkiler** (`MAARIF_YILLIK_ROWSPAN_ALANLAR`, views.js
+     — bkz. madde 3'teki düzeltme; Uygulama Faaliyetleri/Etkinlikler
+     artık burada DEĞİL, bkz. madde 8) aynı üniteye ait ARKA ARKAYA gelen
+     haftalarda `rowspan`
      ile TEK hücrede birleştirilir (bir tatil haftası araya girerse blok
      biter) — aynı metin her hafta tekrar tekrar BASILMASIN diye
      (kullanıcı isteği: "ortak olanları ortalayacak/tek bir yerde
@@ -156,6 +167,51 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
      sığarsa o kadar hafta/ünite alır — kısa ünitelerde bir sayfaya 4-5
      hafta sığabilir, uzun içerikli bir ünite tek başına bir sayfaya
      yayılabilir. Bu kasıtlı ve kullanıcıyla konuşulup onaylandı.
+8. **(2026 Aralık, kullanıcının GERÇEK basılı PDF çıktısını görmesi
+   üzerine) Uygulama Faaliyetleri/Etkinlikler ızgaradan ÇIKARILDI, ünite
+   bloğunun en altına TAM GENİŞLİK bir satır oldu.** Kullanıcı 3 dersten
+   birinin indirip bastığı gerçek PDF'i gönderdi: "o kadar birbirinden
+   bağımsız ki böyle evrak olmaz" — bazı sayfalarda diğer bütün sütunlar
+   boşken sadece Uygulama Faaliyetleri sütununun metni akıp gidiyordu,
+   4-6 sayfa arka arkaya. Sebep: bu alanın gerçek içeriği (resmi DBF'ten,
+   content-authorship ajanlarınca doldurulan) genelde 8.000-14.000
+   karakterlik tam bir senaryo metni — Eğilimler/Becerilerarası
+   İlişkiler'in kısa listelerinden çok farklı uzunlukta. 13 sütundan
+   birine (sayfa genişliğinin ~onda biri) sıkıştırılan bu metin tek
+   başına çok sayfa sürüyor, "neredeyse boş sayfa" hatasının bir başka
+   türünü üretiyordu (madde 7'deki rowspan-boş-satır durumundan FARKLI —
+   o kısa metnin bıraktığı boşluk, bu ise uzun metnin aşırı yer kaplaması).
+   **Düzeltme** (`renderYillikHaftaTablosuMaarif`, views.js):
+   - `uygulamaFaaliyetleri` artık `MAARIF_YILLIK_ALANLAR`'da (ızgara
+     sütunu) ve `MAARIF_YILLIK_ROWSPAN_ALANLAR`'da YOK — sütun sayısı
+     13'ten 12'ye düştü, `MAARIF_YILLIK_GRUP_BASLIKLARI`'ndaki son
+     `{baslik:null,span:1}` girişi de kaldırıldı.
+   - Bunun yerine her ünite bloğunun (`<tbody>`) EN ALTINA, bütün
+     sütunları kaplayan (`colspan` tam genişlik) tek bir `<tr
+     class="maarif-uygulama-satiri">` ekleniyor — veri hâlâ blok
+     başlangıcındaki haftanın `uygulamaFaaliyetleri` alanından okunuyor
+     (her hafta aynı metni taşıyor), düzenleme yine `updateYillikUniteEki`
+     ile ünitenin TÜM haftalarına birden yazılıyor.
+   - Aynı metin artık ~10 kat geniş bir alana (dar sütun yerine tam sayfa
+     genişliği) yayıldığı için satır/sayfa sayısı da orantılı düşüyor —
+     metin KISALTILMADI/ÖZETLENMEDİ, sadece YERLEŞİMİ değişti.
+   - `.maarif-uygulama-satiri` satırı hâlâ `.maarif-yillik-tablo
+     tbody{page-break-inside:avoid}` kuralına tabi (app.css) — metin yine
+     de bir sayfaya sığmayacak kadar uzunsa (nadiren, en uzun ünitelerde)
+     Chromium `avoid`'i yok sayıp satırı ortadan böler; bu madde 7'deki
+     "çok uzun tek satır" istisnasıyla aynı kategoridedir, veri kaybı
+     DEĞİLDİR. CSS: `app.css`'teki `.maarif-yillik-tablo
+     .maarif-uygulama-satiri td` + `web-belgeler.js`'teki
+     `webBuildWordHtml()`'in aynı adlı kuralı (dual-maintenance, bkz.
+     yukarıdaki genel yazdırma kuralı).
+   - Günlük Plan'daki `renderGunlukHaftaKartlariMaarif`'in "Yıllık Plan
+     referansı" açılır bölümü ve `MAARIF_YILLIK_EK_ALANLAR`/
+     `MAARIF_GUNLUK_EK_ALANLAR` (Farklılaştırma EK kartları) bu
+     değişiklikten ETKİLENMEDİ — onlar `uygulamaFaaliyetleri`'ni zaten
+     ayrı, kendi context'lerinde okuyor; Excel çıktısı
+     (`webExportYillikPlanMaarifExcel`, web-belgeler.js) da BİLEREK
+     değiştirilmedi (Excel'in sayfalama sorunu yok, kendi sütununda
+     kalmaya devam ediyor).
 
 ## Tamamlanan dersler (Maarif Model, AMP 9A)
 

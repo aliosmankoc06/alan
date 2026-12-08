@@ -3027,7 +3027,7 @@ function renderYillikHaftaTablosu(p) {
 // Türkiye Yüzyılı Maarif Modeli'nin yeni yıllık plan şablonu — 12 içerik
 // alanı (bkz. bosYillikHaftaIcerik). Tarih/tatil bilgisi Eski Sistem'le
 // aynı şekilde S.akademikTakvim'den canlı okunur, sadece içerik alanları
-// farklı. Sütun sayısı fazla olduğu için (13) sayfa yatay kaydırılabilir —
+// farklı. Sütun sayısı fazla olduğu için (12) sayfa yatay kaydırılabilir —
 // app genelindeki otomatik yatay kaydırma butonları burada da çalışır.
 // (2027 Ocak, ikinci resmi eğitim sonrası) Kullanıcının eğitimde gördüğü
 // GERÇEK MEB Maarif Model şablonu — ilk eğitimde görülen örnekten (bir
@@ -3036,19 +3036,23 @@ function renderYillikHaftaTablosu(p) {
 // (Hafta/Ders Saati) → ÖĞRENME BİRİMİ/MODÜL - KONU (İÇERİK ÇERÇEVESİ) →
 // ÖĞRENME ÇIKTISI GRUBU → ÖĞRENME KANITLARI (ÖLÇME DEĞERLENDİRME) →
 // EĞİLİMLER → PROGRAMLAR ARASI BİLEŞENLER (SDB/Değerler/Okuryazarlık) →
-// BECERİLERARASI İLİŞKİLER → BELİRLİ GÜN VE HAFTALAR → UYGULAMA
-// FAALİYETLERİ/ETKİNLİKLER. "Eğilimler" ve "Beceriler Arası İlişkiler"
-// resmi Ders Bilgi Formu'nda da ayrı başlıklar olarak geçiyor (bkz. DBF
-// PDF'lerinin "1.2 Uygulamaya İlişkin Esaslar" bölümü) — uydurma değil.
-// Farklılaştırma bu şablonda haftalık ızgarada YOK (kullanıcı onayladı) —
-// EKLER bölümüne taşındı (bkz. renderYillikPlanMaarifFarklilastirmaEkleri),
-// tıpkı daha önce ters çevrilen "EKLER'e ayır" kararının Farklılaştırma'ya
-// özel olarak GERİ dönmesi gibi (Ölçme-Değerlendirme ise ızgarada kalıyor,
-// sadece adı "Öğrenme Kanıtları" oldu). Öğrenme Çıktıları ve Süreç
-// Bileşenleri hâlâ İKİ AYRI veri alanı (ogrenmeCiktilari/surecBilesenleri,
-// bağımsız düzenlenebilir) ama tek bir "Öğrenme Çıktısı Grubu" görsel
-// sütununda BİRLİKTE gösteriliyor (bkz. alan() içindeki özel durum) —
-// resmi şablonda da tek sütun.
+// BECERİLERARASI İLİŞKİLER → BELİRLİ GÜN VE HAFTALAR. "Eğilimler" ve
+// "Beceriler Arası İlişkiler" resmi Ders Bilgi Formu'nda da ayrı başlıklar
+// olarak geçiyor (bkz. DBF PDF'lerinin "1.2 Uygulamaya İlişkin Esaslar"
+// bölümü) — uydurma değil. Farklılaştırma bu şablonda haftalık ızgarada
+// YOK (kullanıcı onayladı) — EKLER bölümüne taşındı (bkz.
+// renderYillikPlanMaarifFarklilastirmaEkleri), tıpkı daha önce ters
+// çevrilen "EKLER'e ayır" kararının Farklılaştırma'ya özel olarak GERİ
+// dönmesi gibi (Ölçme-Değerlendirme ise ızgarada kalıyor, sadece adı
+// "Öğrenme Kanıtları" oldu). Öğrenme Çıktıları ve Süreç Bileşenleri hâlâ
+// İKİ AYRI veri alanı (ogrenmeCiktilari/surecBilesenleri, bağımsız
+// düzenlenebilir) ama tek bir "Öğrenme Çıktısı Grubu" görsel sütununda
+// BİRLİKTE gösteriliyor (bkz. alan() içindeki özel durum) — resmi
+// şablonda da tek sütun. UYGULAMA FAALİYETLERİ/ETKİNLİKLER artık bu
+// listede YOK — bkz. renderYillikHaftaTablosuMaarif'in sonundaki
+// "faaliyetSatiri" açıklaması (2026 Aralık, ÜÇÜNCÜ düzeltme: gerçek basılı
+// PDF çıktısı görüldükten sonra ızgaradan tam genişlikli bir satıra
+// taşındı).
 const MAARIF_YILLIK_ALANLAR = [
   ["dersSaatiNot", "Ders Saati"],
   ["uniteTema", "Öğrenme Birimi/Modül"], ["konu", "Konu (İçerik Çerçevesi)"],
@@ -3058,8 +3062,7 @@ const MAARIF_YILLIK_ALANLAR = [
   ["sdb", "Sosyal-Duygusal Öğrenme Becerileri"],
   ["degerler", "Değerler"], ["okuryazarlik", "Okuryazarlık Becerileri"],
   ["beceriGrubu", "Becerilerarası İlişkiler"],
-  ["belirliGunHafta", "Belirli Gün ve Haftalar"],
-  ["uygulamaFaaliyetleri", "Uygulama Faaliyetleri/Etkinlikler"]
+  ["belirliGunHafta", "Belirli Gün ve Haftalar"]
 ];
 // Günlük Plan'ın haftalık kart akışındaki "EK n" kartı (ünite sonunda,
 // ders anlatımına yardımcı özet) — Yıllık Plan'ın resmi ızgarasından
@@ -3101,7 +3104,6 @@ const MAARIF_YILLIK_GRUP_BASLIKLARI = [
   { baslik: null, span: 1 },
   { baslik: null, span: 1 },
   { baslik: "PROGRAMLAR ARASI BİLEŞENLER", span: 3 },
-  { baslik: null, span: 1 },
   { baslik: null, span: 1 },
   { baslik: null, span: 1 }
 ];
@@ -3155,18 +3157,36 @@ function renderYillikHaftaTablosuMaarif(p) {
   // devam eder). Bir tatil haftası araya girerse blok orada biter, sonraki
   // haftalarda (aynı ünite devam etse bile) yeni bir blok başlar — rowspan
   // bir tatil satırının colspan'ını bozmasın diye.
-  // Eğilimler/Becerilerarası İlişkiler/Uygulama Faaliyetleri de AYNI
-  // sebepten rowspan'lı: 3 dersin gerçek Ders Bilgi Formu'ndan içerik
-  // doldurulurken görüldü ki (content-authorship ajanlarının bulgusu)
-  // Eğilimler ve Becerilerarası İlişkiler resmi belgede ders GENELİ için
-  // TEK bir liste (SDB/Değerler/Okuryazarlık'ın aksine, haftaya/üniteye
-  // göre hiç değişmiyor), Uygulama Faaliyetleri/Etkinlikler ise ünite
-  // başına (hafta başına değil) TEK bir temrin/etkinlik listesi. Bunları
+  // Eğilimler/Becerilerarası İlişkiler de AYNI sebepten rowspan'lı: 3
+  // dersin gerçek Ders Bilgi Formu'ndan içerik doldurulurken görüldü ki
+  // (content-authorship ajanlarının bulgusu) Eğilimler ve Becerilerarası
+  // İlişkiler resmi belgede ders GENELİ için TEK bir liste (SDB/Değerler/
+  // Okuryazarlık'ın aksine, haftaya/üniteye göre hiç değişmiyor). Bunları
   // SDB/Değerler/Okuryazarlık gibi hafta başına bırakmak, aynı kısa metnin
-  // 37 hafta boyunca (Eğilimler/Becerilerarası İlişkiler için neredeyse
-  // hiç değişmeden) tekrar tekrar basılmasına yol açıyordu — tam da bu
-  // dosyanın en başında Ölçme-Değerlendirme için çözülen sorunun aynısı.
-  const MAARIF_YILLIK_ROWSPAN_ALANLAR = ["olcmeDegerlendirme", "egilimler", "beceriGrubu", "uygulamaFaaliyetleri"];
+  // 37 hafta boyunca (neredeyse hiç değişmeden) tekrar tekrar basılmasına
+  // yol açıyordu — tam da bu dosyanın en başında Ölçme-Değerlendirme için
+  // çözülen sorunun aynısı.
+  // Uygulama Faaliyetleri/Etkinlikler ESKİDEN burada, dar bir sütunda
+  // rowspan'lıydı (ünite başına TEK liste olduğu için, yukarıdakilerle
+  // aynı mantık) — ama (2026 Aralık, ÜÇÜNCÜ düzeltme) kullanıcının
+  // GERÇEK basılı PDF çıktısını görmesi üzerine bunun ciddi bir sorun
+  // olduğu ortaya çıktı: bu alanın gerçek içeriği (resmi DBF'ten,
+  // content-authorship ajanlarınca doldurulan) genelde 8.000-14.000
+  // karakterlik TAM BİR SENARYO METNİ — Eğilimler/Becerilerarası
+  // İlişkiler'in kısa listelerinden çok farklı. Dar bir sütuna (~13
+  // sütundan biri, sayfa genişliğinin onda biri kadar) sıkıştırılınca bu
+  // metin TEK BAŞINA 4-6 sayfa sürüyor, o sayfalarda diğer bütün sütunlar
+  // boş kalıyordu ("neredeyse boş sayfa" + "sayfalar birbirinden bağımsız"
+  // görünümü — kullanıcı: "o kadar birbirinden bağımsız ki böyle evrak
+  // olmaz"). Bu yüzden Uygulama Faaliyetleri/Etkinlikler ızgaradan
+  // ÇIKARILDI (artık MAARIF_YILLIK_ALANLAR'da YOK) ve her ünite
+  // bloğunun EN ALTINA, TÜM SÜTUNLARI KAPLAYAN (tam genişlik) tek bir
+  // satır olarak ekleniyor (bkz. aşağıdaki "faaliyetSatiri") — aynı metin,
+  // ama satır uzunluğu ~10 kat kısalıyor (tam sayfa genişliği = dar sütunun
+  // ~10 katı), dolayısıyla sayfa sayısı da orantılı düşüyor. Veri modelinde
+  // hâlâ hafta başına ayrı bir alan (uygulamaFaaliyetleri, her hafta aynı
+  // metni taşıyor) — sadece GÖSTERİM/YERLEŞİM değişti, veri şekli aynı.
+  const MAARIF_YILLIK_ROWSPAN_ALANLAR = ["olcmeDegerlendirme", "egilimler", "beceriGrubu"];
   const EK_ALANLAR = new Set(MAARIF_YILLIK_ROWSPAN_ALANLAR);
   const blokUzunlugu = new Map(); // haftaNo (blok başlangıcı) -> blok içindeki hafta sayısı
   const blokIciAtlanacak = new Set(); // haftaNo: blok başlangıcı değil, bu haftada EK_ALANLAR hiç basılmaz
@@ -3225,7 +3245,7 @@ function renderYillikHaftaTablosuMaarif(p) {
   // bölündüğünde, rowspan'ın başlangıcı önceki sayfada kaldığı için sonraki
   // sayfadaki haftalarda Öğrenme Kanıtları HİÇ GÖRÜNMÜYORDU (veri kaybolmuş
   // gibi duruyordu) — gerçek PDF'te tespit edilip düzeltildi.
-  const tbodyGruplari = [];
+  const tbodyGruplari = []; // { startHafta, rows: [] }
   let aktifGrup = null;
   haftalar.forEach(h => {
     const haftaHucresi = `<td style="white-space:nowrap;text-align:center;">${h.no}. Hafta<br><span class="small" style="color:var(--ink-2,#666);">(${escHtml(h.tarihAraligi)})</span></td>`;
@@ -3239,10 +3259,30 @@ function renderYillikHaftaTablosuMaarif(p) {
           ${MAARIF_YILLIK_ALANLAR.map(([field]) => alan(h, field)).join("")}
         </tr>`;
     const yeniGrupBasliyor = h.tatilMi || !blokIciAtlanacak.has(h.no);
-    if (yeniGrupBasliyor || !aktifGrup) { aktifGrup = []; tbodyGruplari.push(aktifGrup); }
-    aktifGrup.push(trHtml);
+    if (yeniGrupBasliyor || !aktifGrup) { aktifGrup = { startHafta: h, rows: [] }; tbodyGruplari.push(aktifGrup); }
+    aktifGrup.rows.push(trHtml);
   });
-  const rows = tbodyGruplari.map(grup => `<tbody>${grup.join("")}</tbody>`).join("");
+  // Uygulama Faaliyetleri/Etkinlikler artık ızgara sütunu değil — her ünite
+  // bloğunun (tbody'nin) EN ALTINA, bütün sütunları kaplayan (colspan tam
+  // genişlik) tek bir satır olarak ekleniyor (bkz. yukarıdaki
+  // MAARIF_YILLIK_ROWSPAN_ALANLAR yorumu). Veri hâlâ blok başlangıcındaki
+  // haftanın uygulamaFaaliyetleri alanından okunuyor (her hafta aynı metni
+  // taşıdığı için hangi haftadan okunduğu önemli değil) ve düzenleme yine
+  // updateYillikUniteEki ile ünitenin TÜM haftalarına birden yazılıyor.
+  const TOPLAM_SUTUN = 1 + MAARIF_YILLIK_ALANLAR.length; // Hafta + diğer sütunlar
+  const rows = tbodyGruplari.map(grup => {
+    const h0 = grup.startHafta;
+    const ic0 = p.haftaIcerik[h0.no] || {};
+    const faaliyetMetni = ic0.uygulamaFaaliyetleri || "";
+    const faaliyetSatiri = (!h0.tatilMi && ic0.uniteNo != null)
+      ? `<tr class="maarif-uygulama-satiri"><td colspan="${TOPLAM_SUTUN}">
+          <b class="no-print small" style="display:block;color:var(--ink-2,#666);">Uygulama Faaliyetleri/Etkinlikler</b>
+          <textarea class="no-print" rows="4" style="width:100%;border:none;resize:vertical;font-family:inherit;font-size:11.5px;" oninput="updateYillikUniteEki('${p.id}',${ic0.uniteNo},'uygulamaFaaliyetleri',this.value)" onblur="save()">${escHtml(faaliyetMetni)}</textarea>
+          <div class="print-only"><b>Uygulama Faaliyetleri/Etkinlikler:</b> ${nlToBr(faaliyetMetni)}</div>
+        </td></tr>`
+      : "";
+    return `<tbody>${grup.rows.join("")}${faaliyetSatiri}</tbody>`;
+  }).join("");
   // İki satırlı gruplu başlık: 1. satır üst gruplar (SÜRE, PROGRAMLAR ARASI
   // BİLEŞENLER vb.), 2. satır her grubun kendi alt sütun adları. "Hafta"
   // (gerçek takvimden hesaplanan tarih aralığıyla birlikte, bkz. haftaHucresi
