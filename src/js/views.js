@@ -11500,6 +11500,9 @@ function editTeacher(id) {
       <div class="modal" style="width:360px;">
         <h3>Öğretmeni Düzenle</h3>
         <label class="small">Ad Soyad</label><input type="text" id="et-name" value="${escHtml(t.name)}" style="width:100%">
+        <label class="small" style="margin-top:10px;display:block;">Ünvan (İmza)</label>
+        <textarea id="et-unvan" placeholder="örn. Alan Şefi" style="width:100%;min-height:54px;resize:vertical;">${escHtml(t.unvan || '')}</textarea>
+        <p class="small" style="margin-top:2px;">Yıllık Plan'ın imza bloğunda bu metin kullanılır — serbestçe yazıp düzenleyebilirsiniz.</p>
         <div class="row">
           <button class="btn primary" onclick="saveTeacherEdit('${id}')">Kaydet</button>
           <button class="btn" onclick="closeModal()">İptal</button>
@@ -11526,6 +11529,8 @@ function saveTeacherEdit(id) {
   if (!t) return;
   const name = document.getElementById("et-name").value.trim();
   if (!name) { alert("Ad soyad girin."); return; }
+  const unvanEl = document.getElementById("et-unvan");
+  if (unvanEl) t.unvan = unvanEl.value.trim();
   const eskiAd = t.name;
   t.name = name;
   // Makine Envanteri'ndeki "Sorumlu Personel" alanı öğretmen id'si değil,
