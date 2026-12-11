@@ -10199,13 +10199,67 @@ function viewSinavHavuzu() {
     <button class="btn ${activeSinavTab === 'havuz' ? 'primary' : ''}" onclick="setSinavTab('havuz')">Soru Havuzu</button>
     <button class="btn ${activeSinavTab === 'kagitlar' ? 'primary' : ''}" onclick="setSinavTab('kagitlar')">Sınav Kağıtları</button>
     <button class="btn ${activeSinavTab === 'calisma' ? 'primary' : ''}" onclick="setSinavTab('calisma')">Çalışma Kağıdı Hazırla</button>
+    <button class="btn ${activeSinavTab === 'dagilim' ? 'primary' : ''}" onclick="setSinavTab('dagilim')">Soru Dağılım Tablosu</button>
   </div>`;
 
   const govde = activeSinavTab === "kagitlar" ? viewKagitlarBolum(activeSinavSinifId, activeSinavCourseId, "sinav")
     : activeSinavTab === "calisma" ? viewKagitlarBolum(activeSinavSinifId, activeSinavCourseId, "calisma")
+    : activeSinavTab === "dagilim" ? viewSoruDagilimTablosu(activeSinavSinifId, activeSinavCourseId)
     : viewSoruHavuzuBolum(activeSinavSinifId, activeSinavCourseId);
 
   return ustBar + sinifBar + dersBar + tabBar + govde;
+}
+/* "Soru Dağılım Tablosu" (2026 Aralık, kullanıcı isteği) —
+   makineteknolojisi.com'daki "Soru Senaryo/Dağılım Tablosu" (ders
+   başına, kazanım/konu bazlı kaç soru sorulduğunu gösteren resmi
+   formattaki belge) fikrinden ilham alındı. Yeni veri eklenmiyor —
+   mevcut Soru Havuzu'ndaki sorular (S.sinavHavuzu.sorular), zaten var
+   olan "konu" ve "donem" alanlarına göre gruplanıp rapor haline
+   getiriliyor. */
+function viewSoruDagilimTablosu(classId, courseId) {
+  const cls = classById(classId), course = courseById(courseId);
+  const sorular = S.sinavHavuzu.sorular.filter(q => q.classId === classId && q.courseId === courseId);
+  const donemSirasi = ["1. Dönem", "2. Dönem", ""];
+  const gruplar = {};
+  sorular.forEach(q => {
+    const donem = q.donem || "";
+    const konu = (q.konu || "").trim() || "Konu belirtilmemiş";
+    const anahtar = donem + "||" + konu;
+    if (!gruplar[anahtar]) gruplar[anahtar] = { donem, konu, test: 0, klasik: 0, uygulamali: 0, toplamPuan: 0 };
+    const g = gruplar[anahtar];
+    g[q.tur] = (g[q.tur] || 0) + 1;
+    g.toplamPuan += Number(q.puan) || 0;
+  });
+  const satirlar = Object.values(gruplar).sort((a, b) => {
+    const di = donemSirasi.indexOf(a.donem) - donemSirasi.indexOf(b.donem);
+    return di !== 0 ? di : a.konu.localeCompare(b.konu, "tr");
+  });
+  const toplamSoru = sorular.length;
+  const govde = satirlar.length ? `
+  <div class="print-area">
+    <table style="width:100%;">
+      <colgroup><col style="width:14%"><col style="width:36%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:14%"></colgroup>
+      <thead><tr><th>Dönem</th><th>Konu / Kazanım</th><th>Test</th><th>Klasik</th><th>Uygulamalı</th><th>Toplam Puan</th></tr></thead>
+      <tbody>
+        ${satirlar.map(g => `<tr>
+          <td>${escHtml(g.donem || "Belirtilmemiş")}</td>
+          <td>${escHtml(g.konu)}</td>
+          <td style="text-align:center;">${g.test || 0}</td>
+          <td style="text-align:center;">${g.klasik || 0}</td>
+          <td style="text-align:center;">${g.uygulamali || 0}</td>
+          <td style="text-align:center;">${g.toplamPuan}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:8px;">Toplam soru sayısı: <b>${toplamSoru}</b></p>
+  </div>` : `<div class="card"><p class="small">Bu ders için Soru Havuzu'nda henüz soru yok — önce "Soru Havuzu" sekmesinden soru ekleyin (konu alanını doldurmanız bu tabloda doğru gruplanması için önemlidir).</p></div>`;
+  return `
+  <div class="card">
+    <h2>Soru Dağılım Tablosu</h2>
+    <p class="small">${escHtml(cls ? cls.name : "")} — ${escHtml(course ? course.name : "")} dersi için Soru Havuzu'ndaki sorular, konu/kazanım ve dönem bazında gruplanmış hâliyle. Soru eklerken "Konu" alanını doldurmanız bu tablonun anlamlı olması için gereklidir.</p>
+    ${satirlar.length ? belgeAracCubugu((cls ? cls.name + " " : "") + (course ? course.name + " " : "") + "Soru Dagilim Tablosu") : ""}
+  </div>
+  ${govde}`;
 }
 
 /* ---- Ayarlar (Kurum Bilgileri) ---- */
