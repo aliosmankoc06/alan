@@ -11279,8 +11279,18 @@ function viewOgretmen() {
     const mode = t.hoursMode || "min";
     const title = teacherTitleLabel(t.id);
     const modeLabel = mode === 'exact' ? 'Tam bu kadar (sabit)' : 'En az (asgari)';
+    const gorevKey = title === 'Alan Şefi' ? 'alan-sefi' : title === 'Atölye Şefi' ? 'atolye-sefi' : '';
     return `<tr>
-      <td>${t.name} ${title !== 'Öğretmen' ? `<span class="pill info">${title}</span>` : ''}</td>
+      <td>${t.name}
+        <div class="no-print" style="margin-top:4px;">
+          <select onchange="setTeacherGorev('${t.id}', this.value)" style="font-size:11px;" title="Alan Şefi / Atölye Şefi görevini buradan atayabilir ya da değiştirebilirsiniz">
+            <option value="" ${gorevKey === '' ? 'selected' : ''}>— Görev yok —</option>
+            <option value="alan-sefi" ${gorevKey === 'alan-sefi' ? 'selected' : ''}>Alan Şefi</option>
+            <option value="atolye-sefi" ${gorevKey === 'atolye-sefi' ? 'selected' : ''}>Atölye Şefi</option>
+          </select>
+        </div>
+        ${title !== 'Öğretmen' ? `<span class="pill info print-only">${title}</span>` : ''}
+      </td>
       <td>${dersSaat}</td>
       <td class="no-print"><input type="number" min="0" placeholder="—" value="${target}" style="width:70px" onchange="setTeacherHoursTarget('${t.id}',this.value)"></td>
       <td class="print-only-cell">${target !== "" ? target : "—"}</td>
@@ -11316,6 +11326,34 @@ function viewOgretmen() {
 function setTeacherUnvan(teacherId, value) {
   const t = teacherById(teacherId);
   t.unvan = value.trim();
+  save(); renderMain();
+}
+/* Öğretmenler ekranından Alan Şefi / Atölye Şefi görevini doğrudan
+   atayabilme (2026 Aralık, kullanıcı isteği: "önümüzdeki yıl başkasını
+   alan şefi/atölye şefi yaparız, bunlar düzenlenebilir olsun"). Bu
+   görevler aslında "İdari Görevler" sözde-sınıfındaki (cl-idari) özel
+   ders atamalarından (pbo-10=Alan Şefi, pbo-6=Atölye Şefi — bkz.
+   teacherTitleLabel) okunuyor; bu fonksiyon da AYNI veriyi güncelliyor,
+   yeni bir alan icat etmiyor — "Sınıflar ve Ders Atama > İdari
+   Görevler"deki idariOgretmenEkle ile aynı kaynağı paylaşıyor. Alan
+   Şefi TEK kişidir (yeni atanan öncekinin yerine geçer); Atölye Şefi
+   birden fazla kişi olabilir (her biri kendi ayrı atama satırı). */
+function setTeacherGorev(teacherId, gorev) {
+  const idari = classById("cl-idari");
+  if (!idari) return;
+  idari.assignments.forEach(a => {
+    if (a.courseId === "pbo-10" || a.courseId === "pbo-6") {
+      a.eligibleTeacherIds = (a.eligibleTeacherIds || []).filter(id => id !== teacherId);
+    }
+  });
+  idari.assignments = idari.assignments.filter(a => !(a.courseId === "pbo-6" && (a.eligibleTeacherIds || []).length === 0));
+  if (gorev === "alan-sefi") {
+    let a = idari.assignments.find(x => x.courseId === "pbo-10");
+    if (!a) { a = { id: uid("a"), courseId: "pbo-10", eligibleTeacherIds: [], teacherCount: 1, roomIds: [] }; idari.assignments.push(a); }
+    a.eligibleTeacherIds = [teacherId];
+  } else if (gorev === "atolye-sefi") {
+    idari.assignments.push({ id: uid("a"), courseId: "pbo-6", eligibleTeacherIds: [teacherId], teacherCount: 1, roomIds: [] });
+  }
   save(); renderMain();
 }
 function setActiveOffTeacher(id) { activeOffTeacherId = id; selectedTeacherCells.clear(); renderMain(); }
