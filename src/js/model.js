@@ -202,7 +202,6 @@ function defaultState() {
     sinavKagitlari: [],
     calismaKagitlari: [],
     imzaSirkuleri: [],
-    dokumanlar: [],
     kalfalikUstalik: { kayitlar: [] },
     beceriSinavi: { kayitlar: [] },
     ogrenciListesi: [],
@@ -267,7 +266,6 @@ function emptyState() {
     sinavKagitlari: [],
     calismaKagitlari: [],
     imzaSirkuleri: [],
-    dokumanlar: [],
     kalfalikUstalik: { kayitlar: [] },
     beceriSinavi: { kayitlar: [] },
     ogrenciListesi: [],
@@ -1374,8 +1372,6 @@ function normalizeState(s) {
   });
   if (!Array.isArray(s.imzaSirkuleri)) s.imzaSirkuleri = [];
   s.imzaSirkuleri.forEach(k => { if (!k.id) k.id = uid("imza"); });
-  if (!Array.isArray(s.dokumanlar)) s.dokumanlar = [];
-  s.dokumanlar.forEach(d => { if (!d.id) d.id = uid("dok"); });
   function normalizeSinavKayitListesi(liste, prefix) {
     if (!Array.isArray(liste)) return [];
     liste.forEach(k => {
