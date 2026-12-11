@@ -1,0 +1,28 @@
+name: Deploy to Natro FTP (alanyonetimsistemi.com.tr)
+
+on:
+  push:
+    branches:
+      - "claude/**"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Yerel script etiketlerine önbellek-kırıcı sürüm ekle
+        run: sed -i -E 's#(src="js/[A-Za-z0-9_.-]+\.js)(")#\1?v=${{ github.sha }}\2#g' src/index.html
+      - name: FTP ile public_html'e yükle
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./src/
+          server-dir: ./public_html/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            CNAME
