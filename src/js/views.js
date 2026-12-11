@@ -27,6 +27,8 @@ const MODULES = [
   { id: "sorumluluk-sinavi", label: "Sorumluluk Sınavı", icon: "penSquare", group: "Sınav & Değerlendirme" },
   { id: "donem-raporlari", label: "Ders Kesim / Yazılı Teslim", icon: "report", group: "Dönem Raporları" },
   { id: "seflik-raporu", label: "Şeflik Aylık Raporu", icon: "calendarCheck", group: "Dönem Raporları" },
+  { id: "araclar", label: "Hesaplama Araçları", icon: "calculator", group: "Araçlar & Kaynaklar" },
+  { id: "dokumanlar", label: "Dokümanlar", icon: "stack", group: "Araçlar & Kaynaklar" },
   { id: "ayarlar", label: "Ayarlar", icon: "settings", group: "Sistem" }
 ];
 const DERS_PROGRAMI_TABS = [
@@ -85,6 +87,24 @@ const TOPLANTI_TABS = [
   { id: "il", label: "İl Zümresi", icon: "building" },
   { id: "rehberlik-raporu", label: "Rehberlik Faaliyet Raporu", icon: "clipboardCheck" }
 ];
+/* "Hesaplama Araçları" (2026 Aralık, kullanıcı isteği) — makineteknolojisi.com
+   adlı bir meslektaşın (makine alanı) sitesindeki "Araçlar" bölümünden ilham
+   alınarak eklendi. Bunlar S.* veri modeline hiç dokunmayan, tamamen
+   STATELESS (sayfa yenilenince sıfırlanan) hesap makineleri — bu yüzden
+   normalizeState()'e migrasyon eklenmedi, S.save() tetiklenmiyor. Formüller
+   standart makine/metal mühendisliği formülleridir (telif/kaynak sorunu
+   yok), kaynak sitenin İÇERİĞİ kopyalanmadı — sadece "bu tür bir modül
+   faydalı olur" fikri alındı ve kendi arayüz/kod desenimizle sıfırdan
+   yazıldı. */
+const ARACLAR_TABS = [
+  { id: "kesme-hizi", label: "Kesme Hızı / Devir", icon: "chart" },
+  { id: "disli", label: "Dişli Hesaplama", icon: "settings" },
+  { id: "vida-somun", label: "Vida - Somun", icon: "tool" },
+  { id: "konik", label: "Konik Hesaplama", icon: "shuffle" },
+  { id: "birim-cevirici", label: "Birim Çevirici", icon: "grid" },
+  { id: "malzeme-bilgisi", label: "Malzeme Bilgisi", icon: "book" }
+];
+let activeAraclarTab = "kesme-hizi";
 let activeModule = "ana";
 let activeTab = "havuz";
 let activeStajTab = "ogrenciler";
@@ -166,6 +186,11 @@ function subTabButtonsFor(moduleId) {
       `<button class="nav-btn sub ${t.id === activeToplantiTab ? 'active' : ''}" onclick="setToplantiTab('${t.id}')">${icon(t.icon)}<span>${t.label}</span></button>`
     ).join("");
   }
+  if (moduleId === "araclar") {
+    return ARACLAR_TABS.map(t =>
+      `<button class="nav-btn sub ${t.id === activeAraclarTab ? 'active' : ''}" onclick="setAraclarTab('${t.id}')">${icon(t.icon)}<span>${t.label}</span></button>`
+    ).join("");
+  }
   return "";
 }
 function renderTabbar() {
@@ -184,7 +209,7 @@ function renderTabbar() {
     }
     if (m.group !== expandedGroup) return;
     const isActive = m.id === activeModule || (m.id === 'ders-programi' && activeModule === 'ders-programi-secim');
-    const hasSubTabs = ['ders-programi', 'dal-yerlestirme', 'staj-yerlestirme', 'staj-takip', 'toplantilar'].includes(m.id);
+    const hasSubTabs = ['ders-programi', 'dal-yerlestirme', 'staj-yerlestirme', 'staj-takip', 'toplantilar', 'araclar'].includes(m.id);
     if (isActive && hasSubTabs) {
       parts.push(`<div class="nav-btn active" style="cursor:default;">${icon(m.icon)}<span>${m.label}</span></div>`);
     } else {
@@ -205,6 +230,7 @@ function setModule(id) {
   if (id === "staj-yerlestirme" && !STAJ_TABS.some(t => t.id === activeStajTab)) activeStajTab = "ogrenciler";
   if (id === "staj-takip" && !STAJ_TAKIP_TABS.some(t => t.id === activeStajTakipTab)) activeStajTakipTab = "ogrenciler";
   if (id === "toplantilar" && !TOPLANTI_TABS.some(t => t.id === activeToplantiTab)) activeToplantiTab = "sube";
+  if (id === "araclar" && !ARACLAR_TABS.some(t => t.id === activeAraclarTab)) activeAraclarTab = "kesme-hizi";
   const grup = moduleGroupOf(id);
   if (grup) expandedGroup = grup;
   selectedTeacherCells.clear();
@@ -217,6 +243,7 @@ function setDalYerlestirmeTab(id) { activeDalYerlestirmeTab = id; renderTabbar()
 function setStajTab(id) { activeStajTab = id; renderTabbar(); renderMain(); }
 function setStajTakipTab(id) { activeStajTakipTab = id; renderTabbar(); renderMain(); }
 function setToplantiTab(id) { activeToplantiTab = id; renderTabbar(); renderMain(); }
+function setAraclarTab(id) { activeAraclarTab = id; renderTabbar(); renderMain(); }
 
 // Birçok ekranda (Devamsızlık, Performans, Kalfalık/Ustalık vb.) tablo
 // ekrandan taşıyor — önceden kullanıcı bunu ancak fare/trackpad ile elle
@@ -303,6 +330,8 @@ function renderMainIcerik() {
   if (activeModule === "donem-raporlari") { el.innerHTML = viewDonemRaporlari(); return; }
   if (activeModule === "seflik-raporu") { el.innerHTML = viewSeflikRaporlari(); return; }
   if (activeModule === "sinav-havuzu") { el.innerHTML = viewSinavHavuzu(); return; }
+  if (activeModule === "araclar") { el.innerHTML = viewAraclar(); return; }
+  if (activeModule === "dokumanlar") { el.innerHTML = viewDokumanlar(); return; }
   if (activeModule === "ayarlar") { el.innerHTML = viewAyarlar(); return; }
   const govde = activeTab === "havuz" ? viewHavuz()
     : activeTab === "ogretmen" ? viewOgretmen()
@@ -10583,6 +10612,358 @@ function renderAkademikTakvimKarti() {
       <tbody>${haftaRows || `<tr><td colspan="4" class="small">Yukarıdan Öğretim Yılı'nı yazın — 40 haftalık takvim otomatik oluşsun.</td></tr>`}</tbody></table>
     </div>
   </div>`;
+}
+/* ============================================================
+   HESAPLAMA ARAÇLARI (makineteknolojisi.com'dan ilham alınarak
+   eklendi — bkz. ARACLAR_TABS tanımındaki not)
+   ============================================================ */
+function araclarSayi(id) {
+  const el = document.getElementById(id);
+  if (!el) return NaN;
+  return parseFloat(String(el.value || "").replace(",", "."));
+}
+function araclarSonucYaz(id, html) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = html;
+}
+function viewAraclar() {
+  if (activeAraclarTab === "disli") return viewAraclarDisli();
+  if (activeAraclarTab === "vida-somun") return viewAraclarVidaSomun();
+  if (activeAraclarTab === "konik") return viewAraclarKonik();
+  if (activeAraclarTab === "birim-cevirici") return viewAraclarBirimCevirici();
+  if (activeAraclarTab === "malzeme-bilgisi") return viewAraclarMalzemeBilgisi();
+  return viewAraclarKesmeHizi();
+}
+function hesaplaDevir() {
+  const V = araclarSayi("kh-v"), D = araclarSayi("kh-d1");
+  if (!(V > 0) || !(D > 0)) { araclarSonucYaz("kh-sonuc1", "—"); return; }
+  const n = (1000 * V) / (Math.PI * D);
+  araclarSonucYaz("kh-sonuc1", `n = <b>${n.toFixed(1)}</b> dev/dak`);
+}
+function hesaplaKesmeHizi() {
+  const n = araclarSayi("kh-n2"), D = araclarSayi("kh-d2");
+  if (!(n > 0) || !(D > 0)) { araclarSonucYaz("kh-sonuc2", "—"); return; }
+  const V = (Math.PI * D * n) / 1000;
+  araclarSonucYaz("kh-sonuc2", `V = <b>${V.toFixed(2)}</b> m/dak`);
+}
+function hesaplaIlerlemeTorna() {
+  const n = araclarSayi("kh-n3"), f = araclarSayi("kh-f3");
+  if (!(n > 0) || !(f > 0)) { araclarSonucYaz("kh-sonuc3", "—"); return; }
+  araclarSonucYaz("kh-sonuc3", `F = <b>${(n * f).toFixed(1)}</b> mm/dak`);
+}
+function hesaplaIlerlemeFreze() {
+  const n = araclarSayi("kh-n4"), fz = araclarSayi("kh-fz4"), z = araclarSayi("kh-z4");
+  if (!(n > 0) || !(fz > 0) || !(z > 0)) { araclarSonucYaz("kh-sonuc4", "—"); return; }
+  araclarSonucYaz("kh-sonuc4", `F = <b>${(n * fz * z).toFixed(1)}</b> mm/dak`);
+}
+function viewAraclarKesmeHizi() {
+  return `
+  <div class="card">
+    <h2>Kesme Hızı / Devir Hesaplama</h2>
+    <p class="small">Torna ve freze tezgâhlarında kesme hızı (V), devir (n) ve ilerleme (F) hesaplamaları. Temel formül: V = π·D·n / 1000</p>
+  </div>
+  <div class="card">
+    <h3>1) Devir Hesabı <span class="small">(V ve D biliniyor → n)</span></h3>
+    <div class="row" style="align-items:flex-end;">
+      <div><label class="small">Kesme Hızı V (m/dak)</label><br><input type="text" inputmode="decimal" id="kh-v" style="width:120px;" oninput="hesaplaDevir()"></div>
+      <div><label class="small">Parça/Takım Çapı D (mm)</label><br><input type="text" inputmode="decimal" id="kh-d1" style="width:140px;" oninput="hesaplaDevir()"></div>
+    </div>
+    <p style="margin-top:10px;font-size:15px;" id="kh-sonuc1">—</p>
+  </div>
+  <div class="card">
+    <h3>2) Kesme Hızı Hesabı <span class="small">(n ve D biliniyor → V)</span></h3>
+    <div class="row" style="align-items:flex-end;">
+      <div><label class="small">Devir n (dev/dak)</label><br><input type="text" inputmode="decimal" id="kh-n2" style="width:120px;" oninput="hesaplaKesmeHizi()"></div>
+      <div><label class="small">Çap D (mm)</label><br><input type="text" inputmode="decimal" id="kh-d2" style="width:120px;" oninput="hesaplaKesmeHizi()"></div>
+    </div>
+    <p style="margin-top:10px;font-size:15px;" id="kh-sonuc2">—</p>
+  </div>
+  <div class="card">
+    <h3>3) İlerleme Hızı — Torna <span class="small">(n ve f biliniyor → F)</span></h3>
+    <div class="row" style="align-items:flex-end;">
+      <div><label class="small">Devir n (dev/dak)</label><br><input type="text" inputmode="decimal" id="kh-n3" style="width:120px;" oninput="hesaplaIlerlemeTorna()"></div>
+      <div><label class="small">İlerleme f (mm/dev)</label><br><input type="text" inputmode="decimal" id="kh-f3" style="width:120px;" oninput="hesaplaIlerlemeTorna()"></div>
+    </div>
+    <p style="margin-top:10px;font-size:15px;" id="kh-sonuc3">—</p>
+  </div>
+  <div class="card">
+    <h3>4) İlerleme Hızı — Freze <span class="small">(n, fz, z biliniyor → F)</span></h3>
+    <div class="row" style="align-items:flex-end;">
+      <div><label class="small">Devir n (dev/dak)</label><br><input type="text" inputmode="decimal" id="kh-n4" style="width:110px;" oninput="hesaplaIlerlemeFreze()"></div>
+      <div><label class="small">Diş başı ilerleme fz (mm/diş)</label><br><input type="text" inputmode="decimal" id="kh-fz4" style="width:120px;" oninput="hesaplaIlerlemeFreze()"></div>
+      <div><label class="small">Diş/ağız sayısı z</label><br><input type="text" inputmode="decimal" id="kh-z4" style="width:90px;" oninput="hesaplaIlerlemeFreze()"></div>
+    </div>
+    <p style="margin-top:10px;font-size:15px;" id="kh-sonuc4">—</p>
+  </div>`;
+}
+let activeDisliTipi = "duz";
+function setDisliTipi(t) { activeDisliTipi = t; renderMain(); }
+function hesaplaDisliDuz() {
+  const m = araclarSayi("dd-m"), z = araclarSayi("dd-z");
+  if (!(m > 0) || !(z > 0)) { araclarSonucYaz("dd-sonuc", "—"); return; }
+  const d = m * z, da = d + 2 * m, df = d - 2.5 * m, h = 2.25 * m, p = Math.PI * m;
+  araclarSonucYaz("dd-sonuc", `Bölüm dairesi çapı (d) = <b>${d.toFixed(2)}</b> mm<br>Baş dairesi çapı (da) = <b>${da.toFixed(2)}</b> mm<br>Diş dibi çapı (df) = <b>${df.toFixed(2)}</b> mm<br>Diş yüksekliği (h) = <b>${h.toFixed(2)}</b> mm<br>Adım (p) = <b>${p.toFixed(2)}</b> mm`);
+}
+function hesaplaDisliHelisel() {
+  const mn = araclarSayi("dh-mn"), z = araclarSayi("dh-z"), beta = araclarSayi("dh-beta");
+  if (!(mn > 0) || !(z > 0) || !(beta >= 0 && beta < 90)) { araclarSonucYaz("dh-sonuc", "—"); return; }
+  const mt = mn / Math.cos(beta * Math.PI / 180);
+  const d = mt * z, da = d + 2 * mn, df = d - 2.5 * mn;
+  araclarSonucYaz("dh-sonuc", `Teğetsel modül (mt) = <b>${mt.toFixed(3)}</b> mm<br>Bölüm dairesi çapı (d) = <b>${d.toFixed(2)}</b> mm<br>Baş dairesi çapı (da) = <b>${da.toFixed(2)}</b> mm<br>Diş dibi çapı (df) = <b>${df.toFixed(2)}</b> mm`);
+}
+function hesaplaDisliKonik() {
+  const m = araclarSayi("dk-m"), z1 = araclarSayi("dk-z1"), z2 = araclarSayi("dk-z2");
+  if (!(m > 0) || !(z1 > 0) || !(z2 > 0)) { araclarSonucYaz("dk-sonuc", "—"); return; }
+  const d1 = m * z1, d2 = m * z2;
+  const delta1 = Math.atan(z1 / z2) * 180 / Math.PI, delta2 = 90 - delta1;
+  const re = 0.5 * m * Math.sqrt(z1 * z1 + z2 * z2);
+  araclarSonucYaz("dk-sonuc", `Küçük dişli çapı (d1) = <b>${d1.toFixed(2)}</b> mm<br>Büyük dişli çapı (d2) = <b>${d2.toFixed(2)}</b> mm<br>Küçük dişli konik açısı (δ1) = <b>${delta1.toFixed(2)}</b>°<br>Büyük dişli konik açısı (δ2) = <b>${delta2.toFixed(2)}</b>°<br>Dış konik mesafesi (Re) = <b>${re.toFixed(2)}</b> mm<br><span class="small">(90° mil açısı için basitleştirilmiş hesap)</span>`);
+}
+function hesaplaDisliKremayer() {
+  const m = araclarSayi("dkr-m"), adet = araclarSayi("dkr-adet");
+  if (!(m > 0)) { araclarSonucYaz("dkr-sonuc", "—"); return; }
+  const p = Math.PI * m, h = 2.25 * m, ha = m, hf = 1.25 * m;
+  let sonuc = `Adım (p) = <b>${p.toFixed(2)}</b> mm<br>Diş başı yüksekliği (ha) = <b>${ha.toFixed(2)}</b> mm<br>Diş dibi yüksekliği (hf) = <b>${hf.toFixed(2)}</b> mm<br>Toplam diş yüksekliği (h) = <b>${h.toFixed(2)}</b> mm`;
+  if (adet > 0) sonuc += `<br>Toplam uzunluk (${adet} diş) = <b>${(p * adet).toFixed(2)}</b> mm`;
+  araclarSonucYaz("dkr-sonuc", sonuc);
+}
+function disliDuzHtml() {
+  return `<div class="card"><h3>Düz Dişli</h3>
+  <div class="row" style="align-items:flex-end;">
+    <div><label class="small">Modül m</label><br><input type="text" inputmode="decimal" id="dd-m" style="width:100px;" oninput="hesaplaDisliDuz()"></div>
+    <div><label class="small">Diş sayısı z</label><br><input type="text" inputmode="decimal" id="dd-z" style="width:100px;" oninput="hesaplaDisliDuz()"></div>
+  </div>
+  <p style="margin-top:10px;font-size:14px;line-height:1.7;" id="dd-sonuc">—</p></div>`;
+}
+function disliHeliselHtml() {
+  return `<div class="card"><h3>Helisel Dişli</h3>
+  <div class="row" style="align-items:flex-end;">
+    <div><label class="small">Normal Modül mn</label><br><input type="text" inputmode="decimal" id="dh-mn" style="width:100px;" oninput="hesaplaDisliHelisel()"></div>
+    <div><label class="small">Diş sayısı z</label><br><input type="text" inputmode="decimal" id="dh-z" style="width:100px;" oninput="hesaplaDisliHelisel()"></div>
+    <div><label class="small">Helis açısı β (°)</label><br><input type="text" inputmode="decimal" id="dh-beta" style="width:100px;" oninput="hesaplaDisliHelisel()"></div>
+  </div>
+  <p style="margin-top:10px;font-size:14px;line-height:1.7;" id="dh-sonuc">—</p></div>`;
+}
+function disliKonikHtml() {
+  return `<div class="card"><h3>Konik Dişli <span class="small">(90° mil açısı)</span></h3>
+  <div class="row" style="align-items:flex-end;">
+    <div><label class="small">Modül m</label><br><input type="text" inputmode="decimal" id="dk-m" style="width:100px;" oninput="hesaplaDisliKonik()"></div>
+    <div><label class="small">Küçük dişli diş sayısı z1</label><br><input type="text" inputmode="decimal" id="dk-z1" style="width:140px;" oninput="hesaplaDisliKonik()"></div>
+    <div><label class="small">Büyük dişli diş sayısı z2</label><br><input type="text" inputmode="decimal" id="dk-z2" style="width:140px;" oninput="hesaplaDisliKonik()"></div>
+  </div>
+  <p style="margin-top:10px;font-size:14px;line-height:1.7;" id="dk-sonuc">—</p></div>`;
+}
+function disliKremayerHtml() {
+  return `<div class="card"><h3>Kremayer <span class="small">(Düz Taraklı Dişli)</span></h3>
+  <div class="row" style="align-items:flex-end;">
+    <div><label class="small">Modül m</label><br><input type="text" inputmode="decimal" id="dkr-m" style="width:100px;" oninput="hesaplaDisliKremayer()"></div>
+    <div><label class="small">Diş sayısı (opsiyonel)</label><br><input type="text" inputmode="decimal" id="dkr-adet" style="width:160px;" oninput="hesaplaDisliKremayer()"></div>
+  </div>
+  <p style="margin-top:10px;font-size:14px;line-height:1.7;" id="dkr-sonuc">—</p></div>`;
+}
+function viewAraclarDisli() {
+  const secenekler = [["duz", "Düz Dişli"], ["helisel", "Helisel Dişli"], ["konik", "Konik Dişli"], ["kremayer", "Kremayer (Düz Taraklı)"]];
+  let govde;
+  if (activeDisliTipi === "helisel") govde = disliHeliselHtml();
+  else if (activeDisliTipi === "konik") govde = disliKonikHtml();
+  else if (activeDisliTipi === "kremayer") govde = disliKremayerHtml();
+  else govde = disliDuzHtml();
+  return `
+  <div class="card">
+    <h2>Dişli Hesaplama</h2>
+    <label class="small">Dişli Tipi</label><br>
+    <select onchange="setDisliTipi(this.value)" style="width:240px;">
+      ${secenekler.map(([v, l]) => `<option value="${v}" ${activeDisliTipi === v ? "selected" : ""}>${l}</option>`).join("")}
+    </select>
+  </div>
+  ${govde}`;
+}
+function hesaplaVidaSomun() {
+  const d = araclarSayi("vs-d"), P = araclarSayi("vs-p");
+  if (!(d > 0) || !(P > 0)) { araclarSonucYaz("vs-sonuc", "—"); return; }
+  const H = 0.866025 * P, d2 = d - 0.6495 * P, d1 = d - 1.0825 * P;
+  araclarSonucYaz("vs-sonuc", `Teorik üçgen yüksekliği (H) = <b>${H.toFixed(3)}</b> mm<br>Orta çap d2 = D2 = <b>${d2.toFixed(3)}</b> mm<br>Diş dibi çapı (vida) d1 = <b>${d1.toFixed(3)}</b> mm — somun iç çapı D1 ile aynı<br><span class="small">ISO metrik vida standardı (60° üçgen diş profili)</span>`);
+}
+function viewAraclarVidaSomun() {
+  return `
+  <div class="card">
+    <h2>Vida - Somun Hesaplama</h2>
+    <p class="small">ISO metrik vida profili (60° üçgen diş) için nominal çap ve adımdan orta çap ve diş dibi çapı hesabı.</p>
+    <div class="row" style="align-items:flex-end;">
+      <div><label class="small">Nominal Çap d (mm)</label><br><input type="text" inputmode="decimal" id="vs-d" style="width:130px;" oninput="hesaplaVidaSomun()"></div>
+      <div><label class="small">Adım P (mm)</label><br><input type="text" inputmode="decimal" id="vs-p" style="width:130px;" oninput="hesaplaVidaSomun()"></div>
+    </div>
+    <p style="margin-top:12px;font-size:14px;line-height:1.7;" id="vs-sonuc">—</p>
+  </div>`;
+}
+function hesaplaKonik() {
+  const D = araclarSayi("kn-d"), d = araclarSayi("kn-dk"), L = araclarSayi("kn-l");
+  if (!(D > 0) || !(d >= 0) || !(L > 0) || D <= d) { araclarSonucYaz("kn-sonuc", "—"); return; }
+  const K = (D - d) / L;
+  const yariAci = Math.atan(K / 2) * 180 / Math.PI;
+  araclarSonucYaz("kn-sonuc", `Konik oranı (K) = <b>${K.toFixed(4)}</b> (1:${(1 / K).toFixed(2)})<br>Yarım açı (α) = <b>${yariAci.toFixed(3)}</b>°<br>Tam konik açısı (2α) = <b>${(2 * yariAci).toFixed(3)}</b>°`);
+}
+function araclarTangentTablosuHtml() {
+  let rows = "";
+  for (let a = 1; a <= 45; a++) rows += `<tr><td>${a}°</td><td>${Math.tan(a * Math.PI / 180).toFixed(5)}</td></tr>`;
+  return `<div class="card">
+    <h3>Tangent Tablosu <span class="small">(1° – 45°)</span></h3>
+    <div style="max-height:360px;overflow-y:auto;overflow-x:auto;">
+    <table style="width:220px;"><thead><tr><th>Açı</th><th>tan(Açı)</th></tr></thead><tbody>${rows}</tbody></table>
+    </div>
+  </div>`;
+}
+function viewAraclarKonik() {
+  return `
+  <div class="card">
+    <h2>Konik Hesaplama</h2>
+    <p class="small">Büyük çap (D), küçük çap (d) ve konik boyundan (L) konik oranı ve açı hesabı.</p>
+    <div class="row" style="align-items:flex-end;">
+      <div><label class="small">Büyük Çap D (mm)</label><br><input type="text" inputmode="decimal" id="kn-d" style="width:120px;" oninput="hesaplaKonik()"></div>
+      <div><label class="small">Küçük Çap d (mm)</label><br><input type="text" inputmode="decimal" id="kn-dk" style="width:120px;" oninput="hesaplaKonik()"></div>
+      <div><label class="small">Konik Boy L (mm)</label><br><input type="text" inputmode="decimal" id="kn-l" style="width:120px;" oninput="hesaplaKonik()"></div>
+    </div>
+    <p style="margin-top:12px;font-size:14px;line-height:1.7;" id="kn-sonuc">—</p>
+  </div>
+  ${araclarTangentTablosuHtml()}`;
+}
+const BIRIM_KATEGORILERI = {
+  uzunluk: { ad: "Uzunluk", birimler: { mm: 0.001, cm: 0.01, m: 1, km: 1000, inc: 0.0254, ft: 0.3048, yard: 0.9144 }, etiketler: { mm: "mm", cm: "cm", m: "m", km: "km", inc: "inç", ft: "ft", yard: "yd" } },
+  alan: { ad: "Alan", birimler: { mm2: 0.000001, cm2: 0.0001, m2: 1, km2: 1000000, inc2: 0.00064516 }, etiketler: { mm2: "mm²", cm2: "cm²", m2: "m²", km2: "km²", inc2: "inç²" } },
+  hacim: { ad: "Hacim", birimler: { ml: 0.001, l: 1, m3: 1000, galon: 3.78541 }, etiketler: { ml: "mL", l: "L", m3: "m³", galon: "galon(US)" } },
+  agirlik: { ad: "Ağırlık", birimler: { g: 0.001, kg: 1, ton: 1000, lb: 0.453592, oz: 0.0283495 }, etiketler: { g: "g", kg: "kg", ton: "ton", lb: "lb", oz: "oz" } },
+  enerji: { ad: "Enerji", birimler: { j: 1, kj: 1000, cal: 4.184, kcal: 4184, kwh: 3600000 }, etiketler: { j: "J", kj: "kJ", cal: "cal", kcal: "kcal", kwh: "kWh" } },
+  kuvvet: { ad: "Kuvvet", birimler: { n: 1, kn: 1000, kgf: 9.80665, lbf: 4.44822 }, etiketler: { n: "N", kn: "kN", kgf: "kgf", lbf: "lbf" } },
+  zaman: { ad: "Zaman", birimler: { sn: 1, dk: 60, saat: 3600, gun: 86400 }, etiketler: { sn: "sn", dk: "dk", saat: "saat", gun: "gün" } },
+  guc: { ad: "Güç", birimler: { w: 1, kw: 1000, hp: 745.7, ps: 735.5 }, etiketler: { w: "W", kw: "kW", hp: "HP", ps: "PS (BG)" } },
+  basinc: { ad: "Basınç", birimler: { pa: 1, kpa: 1000, bar: 100000, atm: 101325, psi: 6894.76, mmhg: 133.322 }, etiketler: { pa: "Pa", kpa: "kPa", bar: "bar", atm: "atm", psi: "psi", mmhg: "mmHg" } }
+};
+let activeBirimKategori = "uzunluk";
+function setBirimKategori(k) { activeBirimKategori = k; renderMain(); }
+function hesaplaBirimCevir() {
+  const kat = BIRIM_KATEGORILERI[activeBirimKategori];
+  const deger = araclarSayi("bc-deger");
+  const birimdenEl = document.getElementById("bc-birimden"), birimeEl = document.getElementById("bc-birime");
+  if (isNaN(deger) || !birimdenEl || !birimeEl) { araclarSonucYaz("bc-sonuc", "—"); return; }
+  const base = deger * kat.birimler[birimdenEl.value];
+  const sonuc = base / kat.birimler[birimeEl.value];
+  araclarSonucYaz("bc-sonuc", `<b>${deger}</b> ${kat.etiketler[birimdenEl.value]} = <b>${sonuc.toLocaleString("tr-TR", { maximumFractionDigits: 6 })}</b> ${kat.etiketler[birimeEl.value]}`);
+}
+function viewAraclarBirimCevirici() {
+  const kat = BIRIM_KATEGORILERI[activeBirimKategori];
+  const birimAnahtarlari = Object.keys(kat.birimler);
+  const birimSecenekleri = (secili) => birimAnahtarlari.map(b => `<option value="${b}" ${b === secili ? "selected" : ""}>${kat.etiketler[b]}</option>`).join("");
+  return `
+  <div class="card">
+    <h2>Birim Çevirici</h2>
+    <label class="small">Kategori</label><br>
+    <select onchange="setBirimKategori(this.value)" style="width:200px;margin-bottom:12px;">
+      ${Object.entries(BIRIM_KATEGORILERI).map(([k, v]) => `<option value="${k}" ${k === activeBirimKategori ? "selected" : ""}>${v.ad}</option>`).join("")}
+    </select>
+    <div class="row" style="align-items:flex-end;">
+      <div><label class="small">Değer</label><br><input type="text" inputmode="decimal" id="bc-deger" style="width:120px;" oninput="hesaplaBirimCevir()"></div>
+      <div><label class="small">Birimden</label><br><select id="bc-birimden" style="width:120px;" onchange="hesaplaBirimCevir()">${birimSecenekleri(birimAnahtarlari[0])}</select></div>
+      <div><label class="small">Birime</label><br><select id="bc-birime" style="width:120px;" onchange="hesaplaBirimCevir()">${birimSecenekleri(birimAnahtarlari[1] || birimAnahtarlari[0])}</select></div>
+    </div>
+    <p style="margin-top:12px;font-size:15px;" id="bc-sonuc">—</p>
+  </div>`;
+}
+function viewAraclarMalzemeBilgisi() {
+  return `
+  <div class="card">
+    <h2>Malzeme Bilgisi</h2>
+    <p class="small">Makine imalatında sık kullanılan metal malzemelerin kısa referans bilgileri.</p>
+  </div>
+  <div class="card">
+    <h3>Metal Malzemelerin Özellikleri</h3>
+    <div style="overflow-x:auto;">
+    <table style="width:100%;min-width:640px;">
+      <thead><tr><th>Malzeme</th><th>Yoğunluk (g/cm³)</th><th>Erime Noktası (°C)</th><th>Kullanım Alanları</th></tr></thead>
+      <tbody>
+        <tr><td>Çelik (karbon)</td><td>7.85</td><td>~1370-1510</td><td>Makine parçaları, mil, dişli, kalıp gövdesi</td></tr>
+        <tr><td>Paslanmaz Çelik</td><td>7.9-8.0</td><td>~1400-1450</td><td>Gıda/kimya ekipmanı, korozyona dayanıklı parçalar</td></tr>
+        <tr><td>Alüminyum</td><td>2.70</td><td>660</td><td>Hafif gövde parçaları, havacılık, kalıp</td></tr>
+        <tr><td>Bakır</td><td>8.96</td><td>1085</td><td>Elektrik iletkenleri, ısı değiştiriciler</td></tr>
+        <tr><td>Pirinç (Cu-Zn)</td><td>8.4-8.7</td><td>~900-940</td><td>Rulman kovanı, bağlantı elemanları, musluk</td></tr>
+        <tr><td>Bronz (Cu-Sn)</td><td>8.7-8.9</td><td>~850-1000</td><td>Dişli, kaymalı yatak, pompa parçaları</td></tr>
+        <tr><td>Dökme Demir</td><td>7.0-7.3</td><td>~1150-1200</td><td>Tezgah gövdesi, motor bloğu, titreşim sönümleme</td></tr>
+        <tr><td>Titanyum</td><td>4.51</td><td>1668</td><td>Havacılık, tıbbi implant, yüksek mukavemet/ağırlık oranı</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Önemli Alaşımlar</h3>
+    <p class="small"><b>Çelik</b> = Demir (Fe) + Karbon (C, %0.02-2.1) — karbon oranı arttıkça sertlik artar, süneklik azalır.<br>
+    <b>Paslanmaz Çelik</b> = Fe + Cr (≥%10.5) + Ni — krom, yüzeyde pasif oksit tabakası oluşturarak korozyonu önler.<br>
+    <b>Pirinç</b> = Cu + Zn — çinko oranı arttıkça sertlik ve dayanım artar, işlenebilirlik iyidir.<br>
+    <b>Bronz</b> = Cu + Sn (kalay) — aşınmaya dayanıklı, kaymalı yataklarda tercih edilir.<br>
+    <b>Dural (örn. 7075)</b> = Al + Cu + Mg + Zn — hafif ve yüksek mukavemetli, havacılıkta kullanılır.</p>
+  </div>
+  <div class="card">
+    <h3>Sertleştirme Yöntemleri</h3>
+    <p class="small">
+    <b>Su Verme (Quenching):</b> Parça kritik sıcaklığa (~800-900°C) ısıtılıp hızlıca su/yağda soğutulur — sertlik artar ama malzeme gevrekleşir.<br>
+    <b>Temperleme:</b> Su verilmiş parça 150-650°C arasında yeniden ısıtılıp yavaş soğutulur — iç gerilmeler azalır, tokluk kazanılır.<br>
+    <b>Normalizasyon:</b> Parça östenitleme sıcaklığına ısıtılıp havada soğutulur — iç yapı homojenleşir, iç gerilmeler azalır.<br>
+    <b>Sementasyon (Karbürizasyon):</b> Düşük karbonlu çeliğin yüzeyine karbon difüze edilip su verilir — yüzey sert, öz kısım tok kalır (dişli, mil).<br>
+    <b>Nitrürasyon:</b> Yüzeye azot difüze edilir, su vermeye gerek kalmaz — çok yüksek yüzey sertliği, düşük deformasyon.<br>
+    <b>İndüksiyonla Sertleştirme:</b> Sadece yüzey, indüksiyon bobini ile hızlıca ısıtılıp su verilir — bölgesel sertleştirme (mil, kam).</p>
+  </div>`;
+}
+/* ============================================================
+   DOKÜMANLAR (çerçeve öğretim programı, ders bilgi formu vb.
+   resmi belgeler için kategori bazlı, LİNK tabanlı bir dizin —
+   kota riski olmasın diye dosya kendisi değil, dışarıda
+   (okul sunucusu/Drive) barındırılan dosyanın linki tutulur)
+   ============================================================ */
+const DOKUMAN_KATEGORILERI = ["Çerçeve Öğretim Programları", "Ders Bilgi Formları", "Ders Materyalleri", "Bireysel Öğrenme Materyali", "Diğer"];
+function addDokumanKategoriIle(kategori) {
+  S.dokumanlar.push({ id: uid("dok"), baslik: "", kategori: kategori, url: "", aciklama: "" });
+  save(); renderMain();
+}
+function updateDokuman(id, field, value) {
+  const d = S.dokumanlar.find(x => x.id === id);
+  if (d) d[field] = value;
+  save();
+}
+function deleteDokuman(id) {
+  if (!confirm("Bu döküman kaydı silinsin mi?")) return;
+  S.dokumanlar = S.dokumanlar.filter(x => x.id !== id);
+  save(); renderMain();
+}
+function viewDokumanlar() {
+  const gruplar = {};
+  DOKUMAN_KATEGORILERI.forEach(k => gruplar[k] = []);
+  S.dokumanlar.forEach(d => { (gruplar[d.kategori] || (gruplar[d.kategori] = [])).push(d); });
+  const kategoriKartlari = Object.keys(gruplar).map(kategori => {
+    const liste = gruplar[kategori];
+    const satirlar = liste.map(d => `
+      <tr>
+        <td><input type="text" placeholder="Başlık" value="${escHtml(d.baslik)}" style="width:100%;min-width:160px;" onchange="updateDokuman('${d.id}','baslik',this.value)"></td>
+        <td><input type="text" placeholder="https://..." value="${escHtml(d.url)}" style="width:100%;min-width:180px;" onchange="updateDokuman('${d.id}','url',this.value)"></td>
+        <td><input type="text" placeholder="Not / açıklama" value="${escHtml(d.aciklama)}" style="width:100%;min-width:140px;" onchange="updateDokuman('${d.id}','aciklama',this.value)"></td>
+        <td style="white-space:nowrap;">${d.url ? `<a href="${escHtml(d.url)}" target="_blank" rel="noopener" class="btn">Aç</a>` : ""} <button class="btn danger" onclick="deleteDokuman('${d.id}')">Sil</button></td>
+      </tr>`).join("");
+    return `
+    <div class="card">
+      <h3>${escHtml(kategori)}</h3>
+      ${liste.length ? `
+      <div style="overflow-x:auto;">
+      <table style="width:100%;min-width:600px;">
+        <thead><tr><th>Başlık</th><th>Link</th><th>Not</th><th></th></tr></thead>
+        <tbody>${satirlar}</tbody>
+      </table>
+      </div>` : `<p class="small">Henüz kayıt yok.</p>`}
+      <div class="row"><button class="btn" onclick="addDokumanKategoriIle('${jsq(kategori)}')">+ ${escHtml(kategori)} Ekle</button></div>
+    </div>`;
+  }).join("");
+  return `
+  <div class="card">
+    <h2>Dokümanlar</h2>
+    <p class="small">Çerçeve öğretim programı, ders bilgi formu gibi resmi belgelerin bağlantılarını (link) kategori bazında merkezi olarak burada tutabilirsiniz — dosyayı okulun/Drive'ın bir yerine yükleyip linkini buraya ekleyin.</p>
+  </div>
+  ${kategoriKartlari}`;
 }
 function viewAyarlar() {
   const k = S.kurumBilgileri;
