@@ -18,9 +18,15 @@ const MODULES = [
   { id: "atolye-envanter", label: "Atölye / Envanter", icon: "tool", group: "Atölye" },
   { id: "performans", label: "Performans Kriterleri", icon: "star", group: "Sınav & Değerlendirme" },
   { id: "sinav-havuzu", label: "Sınav Havuzu / Çalışma Kağıdı", icon: "question", group: "Sınav & Değerlendirme" },
-  { id: "sinav-notlari", label: "Sınav Notları", icon: "penSquare", group: "Sınav & Değerlendirme" },
+  // (2026 Aralık, kullanıcı isteği: "Sınav Notları ve Sonuç Karnesi'ni
+  // çıkaralım, zaten onları e-Okul takip ediyor") Sınav Notları/Sonuç
+  // Karnesi sidebar'dan kaldırıldı — not takibi zaten resmi olarak
+  // e-Okul üzerinden yapıldığı için burada tekrar tutulmasına gerek
+  // görülmedi. Performans Notları (farklı bir şey, e-Okul'un kapsamadığı)
+  // KALDI. Altta yatan kod/veri (viewSinavNotlari, viewSonucKarnesi,
+  // S.sinavNotlari vb.) kasıtlı olarak SİLİNMEDİ — sadece sidebar girişi
+  // kaldırıldı (Dal Tanımları/Toplantılar'daki aynı tradeoff).
   { id: "performans-notlari", label: "Performans Notları", icon: "percent", group: "Sınav & Değerlendirme" },
-  { id: "sonuc-karnesi", label: "Sonuç Karnesi", icon: "badge", group: "Sınav & Değerlendirme" },
   { id: "kalfalik-ustalik", label: "Kalfalık / Ustalık Sınavı", icon: "medal", group: "Sınav & Değerlendirme" },
   { id: "beceri-sinavi", label: "Beceri Sınavı", icon: "clipboardCheck", group: "Sınav & Değerlendirme" },
   { id: "sorumluluk-sinavi", label: "Sorumluluk Sınavı", icon: "penSquare", group: "Sınav & Değerlendirme" },
@@ -291,9 +297,7 @@ function renderMainIcerik() {
   }
   if (activeModule === "atolye-envanter") { el.innerHTML = viewAtolyeEnvanter(); return; }
   if (activeModule === "performans") { el.innerHTML = viewPerformans(); return; }
-  if (activeModule === "sinav-notlari") { el.innerHTML = viewSinavNotlari(); return; }
   if (activeModule === "performans-notlari") { el.innerHTML = viewPerformansNotlari(); return; }
-  if (activeModule === "sonuc-karnesi") { el.innerHTML = viewSonucKarnesi(); return; }
   if (activeModule === "kalfalik-ustalik") { el.innerHTML = viewKalfalikUstalik(); return; }
   if (activeModule === "beceri-sinavi") { el.innerHTML = viewBeceriSinavi(); return; }
   if (activeModule === "sorumluluk-sinavi") { el.innerHTML = viewSorumlulukSinavi(); return; }
