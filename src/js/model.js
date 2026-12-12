@@ -468,6 +468,17 @@ function normalizeState(s) {
     if (!Array.isArray(og.d2)) og.d2 = [];
     while (og.d1.length < 6) og.d1.push("");
     while (og.d2.length < 6) og.d2.push("");
+    // Varsayılan veri dosyasındaki bir hazırlama hatası yüzünden "1./2.
+    // Yarıyıl Başlangıcı" alanları diğerleri gibi "GG.AA.YYYY" değil, ham
+    // "YYYY-AA-GG SS:DD:SS" metni olarak gelmişti (Yıllık Plan belge
+    // başlığında ve Önemli Gün ve Haftalar tablosunda çirkin/tutarsız
+    // görünüyordu — gerçek PDF'te tespit edildi). Bir kereliğine düzeltiyoruz.
+    const isoTarihDuzelt = v => {
+      const m = typeof v === "string" && v.match(/^(\d{4})-(\d{2})-(\d{2}) \d{2}:\d{2}:\d{2}$/);
+      return m ? `${m[3]}.${m[2]}.${m[1]}` : v;
+    };
+    og.d1 = og.d1.map(isoTarihDuzelt);
+    og.d2 = og.d2.map(isoTarihDuzelt);
   }
   if (s.akademikTakvim && !Array.isArray(s.akademikTakvim.haftalar)) s.akademikTakvim.haftalar = [];
   if (!Array.isArray(s.yillikPlanlar)) s.yillikPlanlar = [];

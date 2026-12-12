@@ -3148,24 +3148,21 @@ function renderYillikHaftaTablosuMaarif(p) {
   // yok. Bu yüzden bu alana buradan yapılan bir düzenleme updateYillikUniteEki
   // ile o ünitenin BÜTÜN haftalarına birden yazılır (diğer alanlar gibi tek
   // haftaya değil), yoksa aynı ünitenin farklı haftalarında farklı metinler
-  // birikir. AYNI metin her haftada tekrar tekrar YAZDIRILMASIN diye (hem
-  // gereksiz tekrar hem de her haftanın koca bir metin yüzünden tek başına
-  // bir sayfa kaplaması — kullanıcı isteği) bu sütun, aynı üniteye ait ARKA
-  // ARKAYA (bir tatil haftası araya girmeden) gelen haftalar boyunca TEK bir
-  // hücrede (rowspan ile) birleştirilir; o bloğun ilk haftası hariç diğer
-  // haftalarda bu sütun için hiç hücre basılmaz (üstteki hücre görsel olarak
-  // devam eder). Bir tatil haftası araya girerse blok orada biter, sonraki
-  // haftalarda (aynı ünite devam etse bile) yeni bir blok başlar — rowspan
-  // bir tatil satırının colspan'ını bozmasın diye.
-  // Eğilimler/Becerilerarası İlişkiler de AYNI sebepten rowspan'lı: 3
-  // dersin gerçek Ders Bilgi Formu'ndan içerik doldurulurken görüldü ki
-  // (content-authorship ajanlarının bulgusu) Eğilimler ve Becerilerarası
-  // İlişkiler resmi belgede ders GENELİ için TEK bir liste (SDB/Değerler/
-  // Okuryazarlık'ın aksine, haftaya/üniteye göre hiç değişmiyor). Bunları
-  // SDB/Değerler/Okuryazarlık gibi hafta başına bırakmak, aynı kısa metnin
-  // 37 hafta boyunca (neredeyse hiç değişmeden) tekrar tekrar basılmasına
-  // yol açıyordu — tam da bu dosyanın en başında Ölçme-Değerlendirme için
-  // çözülen sorunun aynısı.
+  // birikir.
+  // Eğilimler/Becerilerarası İlişkiler de AYNI sebepten: 3 dersin gerçek
+  // Ders Bilgi Formu'ndan içerik doldurulurken görüldü ki (content-authorship
+  // ajanlarının bulgusu) Eğilimler ve Becerilerarası İlişkiler resmi belgede
+  // ders GENELİ için TEK bir liste (SDB/Değerler/Okuryazarlık'ın aksine,
+  // haftaya/üniteye göre hiç değişmiyor) — bu yüzden onlar da updateYillikUniteEki
+  // ile ünitenin TÜM haftalarına birden yazılıyor.
+  // (ESKİ TASARIM, artık GEÇERLİ DEĞİL — aşağıdaki "alan" fonksiyonundaki
+  // dördüncü düzeltme notuna bakın): Bu iki alan ÖNCEDEN aynı üniteye ait
+  // ardışık haftalar boyunca TEK bir hücrede rowspan ile birleştiriliyordu
+  // (tekrar tekrar basılmasın diye). Gerçek PDF'te bir ünite bloğu sayfa
+  // ortasından bölününce rowspan'ın devamının sonraki sayfada hiç
+  // görünmediği (veri kaybolmuş gibi duran) bir hata tespit edilip rowspan
+  // tamamen kaldırıldı — artık her hafta kendi (zaten ünitenin tamamı için
+  // aynı olan) metnini normal şekilde basıyor.
   // Uygulama Faaliyetleri/Etkinlikler ESKİDEN burada, dar bir sütunda
   // rowspan'lıydı (ünite başına TEK liste olduğu için, yukarıdakilerle
   // aynı mantık) — ama (2026 Aralık, ÜÇÜNCÜ düzeltme) kullanıcının
@@ -3222,13 +3219,27 @@ function renderYillikHaftaTablosuMaarif(p) {
     if (field === "__ogrenmeCiktisiGrubu__") {
       return `<td>${tekHucreAlanBlok(h, "ogrenmeCiktilari", "Öğrenme Çıktısı")}${tekHucreAlanBlok(h, "surecBilesenleri", "Süreç Bileşenleri")}</td>`;
     }
-    if (EK_ALANLAR.has(field) && blokIciAtlanacak.has(h.no)) return ""; // üstteki hücreden rowspan ile devam ediyor
+    // (2026 Aralık, DÖRDÜNCÜ düzeltme — gerçek PDF'te tespit edildi)
+    // EK_ALANLAR artık rowspan İLE BİRLEŞTİRİLMİYOR. Önceki tasarım bir
+    // ünite bloğunu kendi <tbody>'sine sarıp page-break-inside:avoid
+    // uyguluyordu ("rowspan'ın başlangıcı önceki sayfada kalmasın" diye),
+    // ama bu SADECE bloğun TAMAMI bir sayfaya sığdığında işe yarıyor —
+    // blok (birkaç haftalık uzun metinlerle) tek bir sayfadan daha
+    // uzunsa Chromium page-break-inside:avoid'i yok sayıp bloğu ortadan
+    // bölüyor, rowspan'ın başlangıç hücresi önceki sayfada kalıyor ve
+    // sonraki sayfadaki haftalarda bu sütunlar TAMAMEN BOŞ görünüyordu —
+    // okuyan biri için veri kaybolmuş gibi duruyordu (gerçek PDF'te,
+    // "1. ÜNİTE: İletişimin Gücü" 4 haftaya yayılınca doğrulandı). Veri
+    // modelinde zaten her hafta kendi (ünitenin TAMAMI için aynı) kopyasını
+    // taşıyor (updateYillikUniteEki ünitenin TÜM haftalarına birden yazıyor)
+    // — rowspan sadece bir GÖRÜNÜM optimizasyonuydu, veri kaybı riski
+    // olmadan kaldırılabilir. Artık her hafta kendi metnini normal şekilde
+    // basıyor — sayfa nerede bölünürse bölünsün bilgi her zaman görünür.
     const ic = p.haftaIcerik[h.no] || {};
     const deger = ic[field] || "";
     const onInput = EK_ALANLAR.has(field) && ic.uniteNo != null
       ? `updateYillikUniteEki('${p.id}',${ic.uniteNo},'${field}',this.value)`
       : `updateYillikHaftaIcerik('${p.id}',${h.no},'${field}',this.value)`;
-    const rowspanAttr = EK_ALANLAR.has(field) ? ` rowspan="${blokUzunlugu.get(h.no) || 1}"` : "";
     const ortaliStil = ORTALANACAK_ALANLAR.has(field) ? "text-align:center;" : "";
     // NOT: vertical-align:middle buraya kasıtlı olarak KONMADI — Chromium'un
     // PDF yazdırma motoru, rowspan'lı bir hücrede dikey ortalamayı tr{page-
@@ -3236,15 +3247,16 @@ function renderYillikHaftaTablosuMaarif(p) {
     // doğru görünüp PDF'te üstte kalıyor); zorlamak için page-break kuralını
     // kaldırmaksa satırların sayfa ortasında yarıda kesilmesine yol açıyor —
     // bu çok daha kötü. Bu yüzden üstte hizalı (diğer sütunlarla aynı) kalıyor.
-    return `<td${rowspanAttr} style="${ortaliStil}"><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;${ortaliStil}" oninput="${onInput}" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}</div></td>`;
+    return `<td style="${ortaliStil}"><textarea class="no-print" rows="3" style="width:100%;min-width:140px;border:none;resize:vertical;font-family:inherit;font-size:11.5px;${ortaliStil}" oninput="${onInput}" onblur="save()">${escHtml(deger)}</textarea><div class="print-only">${nlToBr(deger)}</div></td>`;
   };
   // Haftalar BLOK bloK halinde ayrı <tbody>'lere bölünür (bir blok = aynı
   // üniteye ait arka arkaya gelen haftalar, bkz. blokUzunlugu/blokIciAtlanacak
   // yukarıda) ve her tbody'ye page-break-inside:avoid uygulanır (bkz. app.css
-  // .maarif-yillik-tablo tbody) — yoksa rowspan'lı bir ünite bloğu iki sayfaya
-  // bölündüğünde, rowspan'ın başlangıcı önceki sayfada kaldığı için sonraki
-  // sayfadaki haftalarda Öğrenme Kanıtları HİÇ GÖRÜNMÜYORDU (veri kaybolmuş
-  // gibi duruyordu) — gerçek PDF'te tespit edilip düzeltildi.
+  // .maarif-yillik-tablo tbody) — bu SADECE kozmetik (kısa/orta bloklarda
+  // sayfa bölünmesini azaltıp okunabilirliği artırmak için); artık rowspan
+  // kullanılmadığından (yukarıdaki "alan" fonksiyonunun dördüncü düzeltme
+  // notuna bakın) bir blok sayfa ortasından bölünse bile veri kaybı/görünmez
+  // olma riski YOK — her satır kendi içinde eksiksiz.
   const tbodyGruplari = []; // { startHafta, rows: [] }
   let aktifGrup = null;
   haftalar.forEach(h => {

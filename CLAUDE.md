@@ -212,6 +212,51 @@ hazırlarken (Mesleki Gelişim Atölyesi'nde kurulan desen):
      (`webExportYillikPlanMaarifExcel`, web-belgeler.js) da BİLEREK
      değiştirilmedi (Excel'in sayfalama sorunu yok, kendi sütununda
      kalmaya devam ediyor).
+9. **(2026 Aralık, kullanıcının "çıktı hiç bütünlük yok" şikayeti üzerine,
+   gerçek PDF render edilip incelenerek bulundu) Öğrenme Kanıtları ve
+   Eğilimler/Becerilerarası İlişkiler artık rowspan İLE BİRLEŞTİRİLMİYOR —
+   her hafta kendi metnini basıyor.** Önceki tasarım (madde 3/7) bu iki
+   alanı aynı üniteye ait ardışık haftalar boyunca TEK bir hücrede rowspan
+   ile birleştirip o bloğu kendi `<tbody>`'sine sarıyordu
+   (`page-break-inside:avoid` ile). Bu SADECE blok bir sayfaya sığdığında
+   işe yarıyordu — blok (birkaç haftalık uzun metinle) bir sayfadan uzun
+   olduğunda Chromium `avoid`'i yok sayıp bloğu rowspan'ın başlangıcından
+   SONRA bir yerden bölüyordu; rowspan'ın kaynağı önceki sayfada kaldığı
+   için SONRAKİ sayfadaki haftalarda bu sütunlar TAMAMEN BOŞ görünüyordu —
+   okuyan için veri kaybolmuş gibi duruyordu (gerçek PDF'te, Mesleki
+   Gelişim Atölyesi'nin "1. ÜNİTE: İletişimin Gücü"sü 4 haftaya yayılınca
+   doğrulandı — 1-2. haftalar bir sayfada, 3-4. haftalar sonraki sayfada,
+   ikisinde de Öğrenme Kanıtları/Eğilimler sütunları boştu). **Düzeltme**
+   (`renderYillikHaftaTablosuMaarif`'teki `alan` fonksiyonu, views.js):
+   rowspan tamamen kaldırıldı, her hafta artık `MAARIF_YILLIK_ALANLAR`'daki
+   diğer alanlar gibi kendi hücresini normal basıyor. Bu veri kaybına yol
+   AÇMIYOR çünkü `updateYillikUniteEki` zaten bu üç alanı ünitenin TÜM
+   haftalarına birden yazıyordu — veri modelinde her hafta zaten aynı
+   (tam) metni taşıyordu, rowspan sadece bir GÖSTERİM optimizasyonuydu.
+   Yan etki: aynı metin artık her hafta tekrar basıldığı için sayfa sayısı
+   artıyor (bu derste 44'ten 59'a çıktı) — bu, dosyanın başındaki genel
+   yazdırma kuralıyla ("gerekirse sayfa sayısı artsın") tutarlı, kabul
+   edilen bir trade-off. `.maarif-yillik-tablo tbody{page-break-inside:
+   avoid}` (app.css) kuralı KALDIRILMADI — artık salt kozmetik (kısa/orta
+   bloklarda sayfa bölünmesini azaltmak için) ama hiçbir şekilde veri
+   kaybına yol açamaz, blok ortadan bölünse bile her satır kendi içinde
+   eksiksiz. Word çıktısı (`exportCurrentViewAsWord`) `.print-area` DOM'unu
+   doğrudan klonladığı için bu düzeltme orada da otomatik geçerli — ayrı
+   bir Word-özel değişiklik gerekmedi. **Aynı araştırmada ayrıca bulunup
+   düzeltilen küçük bir hata**: `yillik-plan-varsayilan.js`'teki
+   `onemliGunler.d1/d2` içinde "1./2. Yarıyıl Başlangıcı" değerleri diğer
+   tarihler gibi "GG.AA.YYYY" değil ham "YYYY-AA-GG SS:DD:SS" metni olarak
+   gelmişti (belge başlığında "2026-09-14 00:00:00" gibi çirkin
+   görünüyordu) — kaynak dosya düzeltildi, `normalizeState()`'e de
+   (model.js) var olan kayıtlardaki aynı hatayı bir kereliğine düzelten
+   genel bir temizlik eklendi.
+   **Dokunulmadı/değiştirilmedi (bilerek):** (a) Dikey ortalama hâlâ
+   kasıtlı olarak kapalı (madde 7) — rowspan kalksa da bu konu rowspan'dan
+   bağımsız, tekrar denenmedi. (b) "Uygulama Faaliyetleri" tam genişlik
+   satırının çok nadiren (en uzun ünitelerde) sayfa ortasından bölünmesi
+   (madde 8'in son maddesi) — bu hâlâ gerçek PDF'te gözlemlendi ama zaten
+   belgelenmiş, kabul edilmiş, veri kaybı olmayan bir istisna; tekrar
+   "düzeltilmeye" çalışılmadı.
 
 ## Tamamlanan dersler (Maarif Model, AMP 9A)
 
