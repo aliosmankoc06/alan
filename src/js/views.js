@@ -78,11 +78,19 @@ const STAJ_TAKIP_TABS = [
    (addToplanti(tur) parametresi). Veri modeli (toplantı kaydının `tur`
    alanı) DEĞİŞMEDİ — sadece navigasyon/giriş noktaları ayrıldı, var olan
    kayıtlar bozulmadan kendi türünün sekmesinde görünmeye devam ediyor. */
+// (2026 Aralık, kullanıcı isteği: "Toplantılar sekmesi çok eksik, onu
+// oradan çıkartalım, zaten anlık değiştirmemiz gerekecek, bunu Claude
+// dışında canlı/esnek yapsak daha doğru") Şube Öğretmenler Kurulu/Zümre
+// Toplantısı/Veli Toplantısı/İl Zümresi sidebar'dan kaldırıldı — İl
+// Zümresi zaten hiç yapılmamış bir yer tutucuydu ("İl zümre toplantı
+// tutanaklarınızı buraya birlikte kuracağız"), diğer üçü de toplantı
+// gündemine göre elle hazırlanması gerektiği için sabit bir şablonun
+// pek işine yaramadığı kullanıcı tarafından belirtildi. Rehberlik
+// Faaliyet Raporu (gerçekten tamamlanmış, daha sabit biçimli bir rapor)
+// KALDI. Altta yatan veri (S.toplantilar, addToplanti/viewToplantiTur
+// vb.) kasıtlı olarak SİLİNMEDİ — sadece bu dört türe giden sidebar
+// girişi kaldırıldı (Dal Tanımları'nda olduğu gibi aynı tradeoff).
 const TOPLANTI_TABS = [
-  { id: "sube", label: "Şube Öğretmenler Kurulu", icon: "school" },
-  { id: "zumre", label: "Zümre Toplantısı", icon: "users" },
-  { id: "veli", label: "Veli Toplantısı", icon: "users" },
-  { id: "il", label: "İl Zümresi", icon: "building" },
   { id: "rehberlik-raporu", label: "Rehberlik Faaliyet Raporu", icon: "clipboardCheck" }
 ];
 let activeModule = "ana";
@@ -91,7 +99,7 @@ let activeStajTab = "ogrenciler";
 let activeDalYerlestirmeTab = "ogrenciler";
 let activeStajTakipTab = "ogrenciler";
 let activeIsletmeBelirlemeTutanakId = null;
-let activeToplantiTab = "sube";
+let activeToplantiTab = "rehberlik-raporu";
 let activeClassId = S.classes[0] ? S.classes[0].id : null;
 let activeTeacherId = S.teachers[0] ? S.teachers[0].id : null;
 let multiSelectMode = false;
@@ -161,11 +169,6 @@ function subTabButtonsFor(moduleId) {
       `<button class="nav-btn sub ${t.id === activeStajTakipTab ? 'active' : ''}" onclick="setStajTakipTab('${t.id}')">${icon(t.icon)}<span>${t.label}</span></button>`
     ).join("");
   }
-  if (moduleId === "toplantilar") {
-    return TOPLANTI_TABS.map(t =>
-      `<button class="nav-btn sub ${t.id === activeToplantiTab ? 'active' : ''}" onclick="setToplantiTab('${t.id}')">${icon(t.icon)}<span>${t.label}</span></button>`
-    ).join("");
-  }
   return "";
 }
 function renderTabbar() {
@@ -204,7 +207,7 @@ function setModule(id) {
   if (id === "dal-yerlestirme" && !DAL_YERLESTIRME_TABS.some(t => t.id === activeDalYerlestirmeTab)) activeDalYerlestirmeTab = "ogrenciler";
   if (id === "staj-yerlestirme" && !STAJ_TABS.some(t => t.id === activeStajTab)) activeStajTab = "ogrenciler";
   if (id === "staj-takip" && !STAJ_TAKIP_TABS.some(t => t.id === activeStajTakipTab)) activeStajTakipTab = "ogrenciler";
-  if (id === "toplantilar" && !TOPLANTI_TABS.some(t => t.id === activeToplantiTab)) activeToplantiTab = "sube";
+  if (id === "toplantilar" && !TOPLANTI_TABS.some(t => t.id === activeToplantiTab)) activeToplantiTab = "rehberlik-raporu";
   const grup = moduleGroupOf(id);
   if (grup) expandedGroup = grup;
   selectedTeacherCells.clear();
@@ -264,9 +267,7 @@ function renderMainIcerik() {
   if (activeModule === "ders-dagitim-cizelgesi") { el.innerHTML = viewDersDagitimCizelgesi(); return; }
   if (activeModule === "derslik-cizelgesi") { el.innerHTML = viewDerslikCizelgesi(); return; }
   if (activeModule === "toplantilar") {
-    el.innerHTML = activeToplantiTab === "il" ? viewPlaceholderModule("İl Zümresi", "İl zümre toplantı tutanaklarınızı buraya birlikte kuracağız.")
-      : activeToplantiTab === "rehberlik-raporu" ? viewRehberlikFaaliyetRaporu()
-      : viewToplantiTur(activeToplantiTab);
+    el.innerHTML = viewRehberlikFaaliyetRaporu();
     return;
   }
   if (activeModule === "dal-yerlestirme") {
@@ -10378,11 +10379,6 @@ function globalSearch(query) {
   S.donemArsivi.forEach(a => {
     if (trLower(a.etiket).includes(q)) {
       results.push({ tip: "Dönem Arşivi", ad: a.etiket, action: () => setModule("ayarlar") });
-    }
-  });
-  S.toplantilar.forEach(t => {
-    if (trLower(t.baslik).includes(q)) {
-      results.push({ tip: "Toplantı Tutanağı", ad: t.baslik + (t.ogretimYili ? " · " + t.ogretimYili : ""), action: () => { setModule("toplantilar"); activeToplantiTab = TOPLANTI_TABS.some(tb => tb.id === t.tur) ? t.tur : "sube"; selectToplanti(t.id); } });
     }
   });
   S.rehberlikFaaliyetRaporlari.forEach(r => {
