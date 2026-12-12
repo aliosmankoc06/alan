@@ -12,7 +12,6 @@ const MODULES = [
   { id: "norm-kadro", label: "Norm Kadro", icon: "chart", group: "Öğrenci & Kadro" },
   { id: "ders-dagitim-cizelgesi", label: "Ders Dağılım Çizelgesi", icon: "report", group: "Öğrenci & Kadro" },
   { id: "derslik-cizelgesi", label: "Derslik Dağılım Çizelgesi", icon: "report", group: "Öğrenci & Kadro" },
-  { id: "toplantilar", label: "Toplantılar", icon: "users", group: "Toplantılar" },
   { id: "dal-yerlestirme", label: "Dal Yerleştirme", icon: "shuffle", group: "Dal Yerleştirme" },
   { id: "staj-yerlestirme", label: "Staj Yerleştirme", icon: "briefcase", group: "Staj" },
   { id: "staj-takip", label: "Stajda Olan Öğrenciler", icon: "calendarCheck", group: "Staj" },
@@ -27,6 +26,12 @@ const MODULES = [
   { id: "sorumluluk-sinavi", label: "Sorumluluk Sınavı", icon: "penSquare", group: "Sınav & Değerlendirme" },
   { id: "donem-raporlari", label: "Ders Kesim / Yazılı Teslim", icon: "report", group: "Dönem Raporları" },
   { id: "seflik-raporu", label: "Şeflik Aylık Raporu", icon: "calendarCheck", group: "Dönem Raporları" },
+  // (2026 Aralık, kullanıcı isteği: "toplantı diye bir şey kalmasın")
+  // Rehberlik Faaliyet Raporu, "Toplantılar" diye ayrı bir grup/başlık
+  // altında DEĞİL — Dönem Raporları'nın bir parçası olarak kendi başına
+  // bir sidebar maddesi. Diğer dört toplantı türü (Şube/Zümre/Veli/İl)
+  // tamamen kaldırıldı (bkz. TOPLANTI_TABS'in eski hali, git geçmişi).
+  { id: "rehberlik-raporu", label: "Rehberlik Faaliyet Raporu", icon: "clipboardCheck", group: "Dönem Raporları" },
   { id: "ayarlar", label: "Ayarlar", icon: "settings", group: "Sistem" }
 ];
 const DERS_PROGRAMI_TABS = [
@@ -79,27 +84,24 @@ const STAJ_TAKIP_TABS = [
    alanı) DEĞİŞMEDİ — sadece navigasyon/giriş noktaları ayrıldı, var olan
    kayıtlar bozulmadan kendi türünün sekmesinde görünmeye devam ediyor. */
 // (2026 Aralık, kullanıcı isteği: "Toplantılar sekmesi çok eksik, onu
-// oradan çıkartalım, zaten anlık değiştirmemiz gerekecek, bunu Claude
-// dışında canlı/esnek yapsak daha doğru") Şube Öğretmenler Kurulu/Zümre
-// Toplantısı/Veli Toplantısı/İl Zümresi sidebar'dan kaldırıldı — İl
-// Zümresi zaten hiç yapılmamış bir yer tutucuydu ("İl zümre toplantı
-// tutanaklarınızı buraya birlikte kuracağız"), diğer üçü de toplantı
-// gündemine göre elle hazırlanması gerektiği için sabit bir şablonun
-// pek işine yaramadığı kullanıcı tarafından belirtildi. Rehberlik
-// Faaliyet Raporu (gerçekten tamamlanmış, daha sabit biçimli bir rapor)
-// KALDI. Altta yatan veri (S.toplantilar, addToplanti/viewToplantiTur
-// vb.) kasıtlı olarak SİLİNMEDİ — sadece bu dört türe giden sidebar
-// girişi kaldırıldı (Dal Tanımları'nda olduğu gibi aynı tradeoff).
-const TOPLANTI_TABS = [
-  { id: "rehberlik-raporu", label: "Rehberlik Faaliyet Raporu", icon: "clipboardCheck" }
-];
+// oradan çıkartalım... toplantı diye bir şey kalmasın") "Toplantılar" diye
+// ayrı bir sidebar grubu/modülü ARTIK YOK. Şube Öğretmenler Kurulu/Zümre
+// Toplantısı/Veli Toplantısı/İl Zümresi tamamen kaldırıldı — İl Zümresi
+// zaten hiç yapılmamış bir yer tutucuydu, diğer üçü de toplantı gündemine
+// göre elle hazırlanması gerektiği için sabit bir şablonun işe yaramadığı
+// kullanıcı tarafından belirtildi. Rehberlik Faaliyet Raporu (gerçekten
+// tamamlanmış, daha sabit biçimli bir rapor) ise "Dönem Raporları"
+// grubunun altına kendi başına bir modül olarak taşındı (bkz. MODULES'teki
+// "rehberlik-raporu" girişi) — artık hiçbir yerde "Toplantı" başlığı
+// görünmüyor. Altta yatan veri (S.toplantilar, addToplanti/viewToplantiTur
+// vb.) kasıtlı olarak SİLİNMEDİ — sadece dört türe giden sidebar girişi
+// kaldırıldı (Dal Tanımları'nda olduğu gibi aynı tradeoff).
 let activeModule = "ana";
 let activeTab = "havuz";
 let activeStajTab = "ogrenciler";
 let activeDalYerlestirmeTab = "ogrenciler";
 let activeStajTakipTab = "ogrenciler";
 let activeIsletmeBelirlemeTutanakId = null;
-let activeToplantiTab = "rehberlik-raporu";
 let activeClassId = S.classes[0] ? S.classes[0].id : null;
 let activeTeacherId = S.teachers[0] ? S.teachers[0].id : null;
 let multiSelectMode = false;
@@ -187,7 +189,7 @@ function renderTabbar() {
     }
     if (m.group !== expandedGroup) return;
     const isActive = m.id === activeModule || (m.id === 'ders-programi' && activeModule === 'ders-programi-secim');
-    const hasSubTabs = ['ders-programi', 'dal-yerlestirme', 'staj-yerlestirme', 'staj-takip', 'toplantilar'].includes(m.id);
+    const hasSubTabs = ['ders-programi', 'dal-yerlestirme', 'staj-yerlestirme', 'staj-takip'].includes(m.id);
     if (isActive && hasSubTabs) {
       parts.push(`<div class="nav-btn active" style="cursor:default;">${icon(m.icon)}<span>${m.label}</span></div>`);
     } else {
@@ -207,7 +209,6 @@ function setModule(id) {
   if (id === "dal-yerlestirme" && !DAL_YERLESTIRME_TABS.some(t => t.id === activeDalYerlestirmeTab)) activeDalYerlestirmeTab = "ogrenciler";
   if (id === "staj-yerlestirme" && !STAJ_TABS.some(t => t.id === activeStajTab)) activeStajTab = "ogrenciler";
   if (id === "staj-takip" && !STAJ_TAKIP_TABS.some(t => t.id === activeStajTakipTab)) activeStajTakipTab = "ogrenciler";
-  if (id === "toplantilar" && !TOPLANTI_TABS.some(t => t.id === activeToplantiTab)) activeToplantiTab = "rehberlik-raporu";
   const grup = moduleGroupOf(id);
   if (grup) expandedGroup = grup;
   selectedTeacherCells.clear();
@@ -219,7 +220,6 @@ function setTab(id) { activeTab = id; selectedTeacherCells.clear(); multiSelectM
 function setDalYerlestirmeTab(id) { activeDalYerlestirmeTab = id; renderTabbar(); renderMain(); }
 function setStajTab(id) { activeStajTab = id; renderTabbar(); renderMain(); }
 function setStajTakipTab(id) { activeStajTakipTab = id; renderTabbar(); renderMain(); }
-function setToplantiTab(id) { activeToplantiTab = id; renderTabbar(); renderMain(); }
 
 // Birçok ekranda (Devamsızlık, Performans, Kalfalık/Ustalık vb.) tablo
 // ekrandan taşıyor — önceden kullanıcı bunu ancak fare/trackpad ile elle
@@ -266,10 +266,6 @@ function renderMainIcerik() {
   if (activeModule === "norm-kadro") { el.innerHTML = viewNormKadro(); return; }
   if (activeModule === "ders-dagitim-cizelgesi") { el.innerHTML = viewDersDagitimCizelgesi(); return; }
   if (activeModule === "derslik-cizelgesi") { el.innerHTML = viewDerslikCizelgesi(); return; }
-  if (activeModule === "toplantilar") {
-    el.innerHTML = viewRehberlikFaaliyetRaporu();
-    return;
-  }
   if (activeModule === "dal-yerlestirme") {
     el.innerHTML = activeDalYerlestirmeTab === "not-ortalamalari" ? viewDalYerlestirmeNotOrtalamalari()
       : activeDalYerlestirmeTab === "tercihler" ? viewDalYerlestirmeTercihler()
@@ -303,6 +299,7 @@ function renderMainIcerik() {
   if (activeModule === "sorumluluk-sinavi") { el.innerHTML = viewSorumlulukSinavi(); return; }
   if (activeModule === "donem-raporlari") { el.innerHTML = viewDonemRaporlari(); return; }
   if (activeModule === "seflik-raporu") { el.innerHTML = viewSeflikRaporlari(); return; }
+  if (activeModule === "rehberlik-raporu") { el.innerHTML = viewRehberlikFaaliyetRaporu(); return; }
   if (activeModule === "sinav-havuzu") { el.innerHTML = viewSinavHavuzu(); return; }
   if (activeModule === "ayarlar") { el.innerHTML = viewAyarlar(); return; }
   const govde = activeTab === "havuz" ? viewHavuz()
@@ -10385,7 +10382,7 @@ function globalSearch(query) {
     const cls = classById(r.classId);
     const ad = (cls ? cls.name : "?") + " · " + r.donem + ". Dönem" + (r.ogretimYili ? " · " + r.ogretimYili : "");
     if (trLower(ad).includes(q)) {
-      results.push({ tip: "Rehberlik Faaliyet Raporu", ad, action: () => { setModule("toplantilar"); activeToplantiTab = "rehberlik-raporu"; activeRehberlikRaporuId = r.id; } });
+      results.push({ tip: "Rehberlik Faaliyet Raporu", ad, action: () => { setModule("rehberlik-raporu"); activeRehberlikRaporuId = r.id; } });
     }
   });
   S.seflikRaporlari.forEach(r => {
