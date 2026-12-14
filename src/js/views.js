@@ -1389,7 +1389,7 @@ function stajTakipOtomatikDurum(st, yil, ay, gun) {
    → tekrar boş. Hafta sonu günleri ayrıca otomatik gösterilir, tıklanamaz. */
 const DEVAMSIZLIK_SIRASI = ["", "tamYok", "sabahYok", "ogledenSonraYok", "okulda", "resmiTatil"];
 const DEVAMSIZLIK_ETIKET = {
-  "": { kisa: "Var", ad: "Tam Gün Var (işletmede)" },
+  "": { kisa: "✓", ad: "Tam Gün Var (işletmede)" },
   tamYok: { kisa: "YOK", ad: "Tam Gün Yok" },
   sabahYok: { kisa: "S.Yok", ad: "Sabah Yok" },
   ogledenSonraYok: { kisa: "ÖS.Yok", ad: "Öğleden Sonra Yok" },
@@ -1469,33 +1469,44 @@ function viewStajTakipDevamsizlik() {
     const donemToplam = stajTakipDevamsizlikDonemToplam(st);
     const esikAsildi = S.stajDevamsizlikEsigi && donemToplam.esdeger >= S.stajDevamsizlikEsigi;
     const gunler = Array.from({ length: gunSayisi }, (_, i) => i + 1).map(g => {
-      if (haftaSonuMu(yil, ay, g)) {
-        // Kullanıcı isteği: hafta sonu "—" çizgisi yerine Resmi Tatil ile
-        // aynı "Tatil" etiketi ve rengiyle gösterilsin — ayrı bir "Hafta
-        // Sonu" kavramı tutulmasın, staj günü olmayan HER gün (resmi tatil
-        // de hafta sonu da) aynı görünsün. Yine de tıklanamaz/düzenlenemez
-        // (zaten hiçbir zaman işletme/okul günü olmadığı için elle
-        // değiştirilecek bir şey yok).
-        return `<td class="small" style="text-align:center;background:var(--panel-2);color:var(--teal-ink);overflow:hidden;white-space:nowrap;" title="Tatil (Hafta Sonu)">Tatil</td>`;
-      }
+      const haftaSonu = haftaSonuMu(yil, ay, g);
       const tarih = stajTakipTarihAnahtari(yil, ay, g);
       const manuelDurum = (st.devamsizlik || {})[tarih];
       const otomatikMi = !manuelDurum;
-      const durum = manuelDurum || stajTakipOtomatikDurum(st, yil, ay, g);
+      const durum = haftaSonu ? "resmiTatil" : (manuelDurum || stajTakipOtomatikDurum(st, yil, ay, g));
+      // Kullanıcı isteği (2026 Aralık): öğrencinin zaten işletmede OLMADIĞI
+      // günler (hafta sonu, resmi tatil, okul günü) tamamen KAPALI —
+      // hiçbir metin, hiçbir tıklanabilir seçenek basılmıyor; ekranda da
+      // yazdırmada da sadece GERÇEKTEN işletmede olması gereken günler
+      // (Var/Yok/Sabah Yok/Öğleden Sonra Yok) görünür/düzenlenebilir
+      // kalıyor — amaç hem ekranı hem çıktıyı sadeleştirip hızlı iş
+      // yapılabilmesini sağlamak (kullanıcı bulgusu: "her şey birbirine
+      // karışıyor"). Bu da demek oluyor ki bir gün artık BU ekrandan elle
+      // "Okul"/"Tatil" olarak işaretlenemiyor — yanlış otomatik tespit
+      // varsa düzeltme yeri Akademik Takvim (tatil haftaları) ya da
+      // öğrencinin Gün Grubu alanı (Öğrenciler sekmesi).
+      if (durum === "okulda" || durum === "resmiTatil") {
+        const baslik = haftaSonu ? "Hafta Sonu" : (durum === "okulda" ? "Okulda (işletme günü değil)" : "Resmi Tatil");
+        return `<td style="background:var(--panel-2);" title="${baslik}"></td>`;
+      }
       const etiket = DEVAMSIZLIK_ETIKET[durum] || DEVAMSIZLIK_ETIKET[""];
-      const renk = durum === "tamYok" || durum === "sabahYok" || durum === "ogledenSonraYok" ? "color:var(--warn);font-weight:600;"
-        : durum === "okulda" ? "color:var(--accent-ink);"
-        : durum === "resmiTatil" ? "color:var(--teal-ink);" : "";
+      // "Var" artık kelime yerine onay tiki (✓) ile gösteriliyor — kullanıcı
+      // isteği: işletmede olduğu her gün için "Var Var Var" yazısı çıktıda
+      // göz kirliliği yapıyordu, kısa/belirgin bir onay işareti istendi.
+      const renk = durum === "tamYok" || durum === "sabahYok" || durum === "ogledenSonraYok" ? "color:var(--warn);font-weight:600;" : "color:var(--teal-ink);font-weight:700;";
       const baslik = otomatikMi && durum ? etiket.ad + " (otomatik — gün grubuna/takvime göre, elle değiştirilebilir)" : etiket.ad;
       // Önceden tıklandıkça sırayla ilerliyordu (istenen durum son sıradaysa
       // 5 kez tıklamak gerekiyordu) — artık açılır listeden istenen durum
-      // doğrudan, tek seferde seçilebiliyor.
-      const secenekler = DEVAMSIZLIK_SIRASI.map(d => `<option value="${d}" ${d === durum ? "selected" : ""}>${DEVAMSIZLIK_ETIKET[d].kisa}</option>`).join("");
+      // doğrudan, tek seferde seçilebiliyor. "Okul"/"Tatil" seçenekleri
+      // listeden kaldırıldı (yukarıdaki kapalı-hücre kuralıyla tutarlı —
+      // artık sadece otomatik olarak belirleniyorlar, elle seçilemiyor).
+      const secenekler = DEVAMSIZLIK_SIRASI.filter(d => d !== "okulda" && d !== "resmiTatil")
+        .map(d => `<option value="${d}" ${d === durum ? "selected" : ""}>${DEVAMSIZLIK_ETIKET[d].kisa}</option>`).join("");
       // Native <select> oku (▾), varsayılan select{padding:6px 8px} kuralıyla
       // (app.css) birleşince bu kadar dar bir hücrede (36px) seçili etiketin
       // kendisine yer bırakmıyor, sadece ok görünüyordu (kullanıcı bulgusu) —
-      // appearance:none + sıfıra yakın padding ile seçili kısa etiket (YOK,
-      // Okul, Tatil vb.) artık ekranda da okunuyor, yazdırmada zaten
+      // appearance:none + sıfıra yakın padding ile seçili kısa etiket (✓,
+      // YOK vb.) artık ekranda da okunuyor, yazdırmada zaten
       // .print-only-inline kullanılıyor (bu select no-print).
       return `<td class="small" style="text-align:center;padding:1px;${renk}" title="${escHtml(baslik)}">
         <select class="no-print" style="width:100%;border:none;background:transparent;text-align:center;font-size:11px;padding:1px 0;-webkit-appearance:none;-moz-appearance:none;appearance:none;${otomatikMi ? 'font-style:italic;' : ''}${renk}" onchange="stajTakipDevamsizlikDurumSec('${st.id}','${tarih}',this.value)">${secenekler}</select>
@@ -1521,7 +1532,7 @@ function viewStajTakipDevamsizlik() {
     <div class="card" style="overflow-x:auto;">
       <table class="staj-devam-tablo">${devamColgroup}<thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${headerGunler}<th>Toplam</th><th title="Tüm dönem, tam gün eşdeğeri">Dönem Toplam</th></tr></thead>
       <tbody>${rows}</tbody></table>
-      <p class="small" style="margin-top:8px;">Var: Tam Gün Var (işletmede) · YOK: Tam Gün Yok (devamsızlık) · S.Yok: Sabah Yok (devamsızlık) · ÖS.Yok: Öğleden Sonra Yok (devamsızlık) · Okul: Okulda (işletme günü değil) · Tatil: Resmi Tatil / Hafta Sonu</p>
+      <p class="small" style="margin-top:8px;">✓: Tam Gün Var (işletmede) · YOK: Tam Gün Yok (devamsızlık) · S.Yok: Sabah Yok (devamsızlık) · ÖS.Yok: Öğleden Sonra Yok (devamsızlık) · Boş/gri hücre: Okulda ya da Resmi Tatil/Hafta Sonu (işletme günü değil, otomatik belirlenir)</p>
     </div>
   </div>`;
 }
