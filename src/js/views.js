@@ -1285,18 +1285,14 @@ function viewStajTakipOgrenciler() {
     <h2>Öğrenci Ekle</h2>
     <div class="grid3">
       <div><label class="small">Sınıf</label>
-        <select id="sdo-new-sinif" style="width:100%">
-          <option value="">— seçin —</option>
-          ${ogrenciListesiSiniflari().map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join("")}
-        </select>
+        <input type="text" id="sdo-new-sinif" list="sdo-new-sinif-list" style="width:100%" placeholder="örn. 12-C — listede yoksa elle yazın">
+        <datalist id="sdo-new-sinif-list">${ogrenciListesiSiniflari().map(s => `<option value="${escHtml(s)}">`).join("")}</datalist>
       </div>
       <div><label class="small">Okul No</label><input type="text" id="sdo-new-okulno" style="width:100%"></div>
       <div><label class="small">Ad Soyad</label><input type="text" id="sdo-new-ad" style="width:100%"></div>
       <div><label class="small">Dal</label>
-        <select id="sdo-new-dal" style="width:100%">
-          <option value="">— —</option>
-          ${havuzDalSecenekleri().map(d => `<option value="${d.value}">${escHtml(d.label)}</option>`).join("")}
-        </select>
+        <input type="text" id="sdo-new-dal" list="sdo-new-dal-list" style="width:100%" placeholder="örn. Metal Teknolojisi — listede yoksa elle yazın">
+        <datalist id="sdo-new-dal-list">${havuzDalSecenekleri().map(d => `<option value="${d.value}" label="${escHtml(d.label)}">`).join("")}</datalist>
       </div>
       <div><label class="small">İşletme</label><select id="sdo-new-isletme" style="width:100%">${studentIsletmeOptions()}</select></div>
     </div>
@@ -1632,12 +1628,12 @@ function viewStajTakipNotFisi() {
   // gerçek işletme kartları ile aşağıdaki iki "Boş" şablon AYNI yapıyı
   // kullanır, farkları işletme adı/satırlar ve (alanGoster=false ise) Alan
   // bilgisinin hiç basılmaması.
-  const notFisiKarti = (isletmeAdiGoster, rowsHtml, ekSinif, alanGoster) => `
+  const notFisiKarti = (isletmeAdiGoster, rowsHtml, ekSinif, alanGoster, dalEtiket) => `
     <div class="card${ekSinif} print-no-break" style="overflow-x:auto;margin-bottom:14px;">
       ${belgeYazdirmaBasligi("Dönem Not Fişi — " + donem + ". Dönem", alanGoster)}
       <p style="text-align:center;font-weight:700;margin:0 0 6px 0;">İŞLETMELERDE MESLEK EĞİTİMİ GÖREN ÖĞRENCİLERE AİT DÖNEM NOT FİŞİ</p>
       <table style="margin-bottom:10px;"><tr><td><b>Okul/Kurumun Adı</b></td><td>${alanGoster === false ? escHtml(k.okulAdi) : escHtml(k.okulAdi) + " / " + escHtml(k.alanAdi)}</td><td><b>Öğretim Yılı</b></td><td>${escHtml(ogretimYili)}</td><td><b>Dönemi</b></td><td>${donem}. Dönem</td></tr>
-      <tr><td><b>İşletmenin Adı</b></td><td colspan="5">${isletmeAdiGoster}</td></tr></table>
+      <tr><td><b>İşletmenin Adı</b></td><td colspan="${dalEtiket ? 3 : 5}">${isletmeAdiGoster}</td>${dalEtiket ? `<td><b>Dal</b></td><td colspan="2">${escHtml(dalEtiket)}</td>` : ""}</tr></table>
       <table style="table-layout:fixed;"><colgroup>
         <col style="width:5%"><col style="width:19%"><col style="width:6%">
         <col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%">
@@ -1683,11 +1679,33 @@ function viewStajTakipNotFisi() {
   let notFisiBaseOgrenciler = S.stajdakiOgrenciler;
   if (activeStajNotFisiProgram !== "ALL") notFisiBaseOgrenciler = notFisiBaseOgrenciler.filter(st => (st.program === "MESEM" ? "MESEM" : "AMP") === activeStajNotFisiProgram);
   if (activeStajNotFisiOgretmen !== "ALL") notFisiBaseOgrenciler = notFisiBaseOgrenciler.filter(st => st.sorumluOgretmenId === activeStajNotFisiOgretmen);
+  // İşletme bazında gruplamadan sonra, AYNI işletmede Dal'ı FARKLI öğrenciler
+  // varsa (ör. aynı işletme hem Makine Bakım Onarım hem Bilgisayarlı Makine
+  // İmalatı dalından öğrenci alıyorsa) bunlar da birbirine karışmadan AYRI
+  // kartlarda/sayfalarda basılsın isteniyor (kullanıcı isteği, 2026 Aralık)
+  // — işletme içinde ayrıca Dal'a göre alt-gruplanıyor, ilk karşılaşılan
+  // sırayla (rastgele/alfabetik değil). Tek dallı bir işletmede tek kart
+  // çıkar, davranış öncekiyle birebir aynı kalır.
+  const kartGruplari = gosterilecekIsletmeler.flatMap(isletmeAdi => {
+    const ogrenciler = notFisiBaseOgrenciler.filter(st => st.isletme === isletmeAdi);
+    if (!ogrenciler.length) return [{ isletmeAdi, dal: null, ogrenciler: [] }];
+    const dalSirasi = [];
+    const dalMap = {};
+    ogrenciler.forEach(st => {
+      const dalKey = st.dal || "—";
+      if (!dalMap[dalKey]) { dalMap[dalKey] = []; dalSirasi.push(dalKey); }
+      dalMap[dalKey].push(st);
+    });
+    // Tek dallı işletmede Dal bilgisini kart başlığında ayrıca göstermeye
+    // gerek yok (zaten tablodaki Dal sütununda var) — sadece gerçekten
+    // birden fazla dal karışıksa gösteriliyor.
+    const tekDal = dalSirasi.length <= 1;
+    return dalSirasi.map(dalKey => ({ isletmeAdi, dal: tekDal ? null : dalKey, ogrenciler: dalMap[dalKey] }));
+  });
   const gruplar = activeStajNotFisiIsletme === "BLANK" ? notFisiKarti("&nbsp;", bosSatirlarHtml, "", true)
     : activeStajNotFisiIsletme === "BLANK_NOALAN" ? notFisiKarti("&nbsp;", bosSatirlarHtml, "", false)
-    : (gosterilecekIsletmeler.length ? gosterilecekIsletmeler.map((isletmeAdi, i) => {
-        const ogrenciler = notFisiBaseOgrenciler.filter(st => st.isletme === isletmeAdi);
-        const rows = ogrenciler.map(st => {
+    : (kartGruplari.length ? kartGruplari.map((grup, i) => {
+        const rows = grup.ogrenciler.map(st => {
           const ort = stajNotFisiOrtalama(st.notFisi && st.notFisi[donem]);
           const ortGosterim = ort === null ? "" : ort.toFixed(1);
           const ortYazi = ort === null ? "" : sayiYaziIleTr(Math.round(ort));
@@ -1704,12 +1722,14 @@ function viewStajTakipNotFisi() {
             <td style="text-align:center;font-weight:600;">${ortGosterim}</td><td class="small">${ortYazi}</td>
           </tr>`;
         }).join("") || `<tr><td colspan="13" class="small">${activeStajNotFisiProgram !== "ALL" || activeStajNotFisiOgretmen !== "ALL" ? "Bu işletmede, seçilen süzgeçlere uyan öğrenci yok." : "Bu işletmede öğrenci yok."}</td></tr>`;
-        // Kullanıcı isteği: her işletmenin Dönem Not Fişi KENDİ sayfasında,
-        // karışık/iç içe değil ayrı ayrı çıksın — bir önceki işletmenin kartı
-        // sayfanın neresinde bitmiş olursa olsun (ör. 2 öğrencilik kısa bir
-        // işletme bile tek başına bir sayfa kaplar), ilk işletme hariç her
-        // kartın önüne zorla sayfa sonu (.print-page-break) konuyor.
-        return notFisiKarti(escHtml(isletmeAdi), rows, i > 0 ? ' print-page-break' : '', true);
+        // Kullanıcı isteği: her işletmenin (ve işletme içinde her Dal
+        // grubunun) Dönem Not Fişi KENDİ sayfasında, karışık/iç içe değil
+        // ayrı ayrı çıksın — bir önceki kartın sayfanın neresinde bitmiş
+        // olursa olsun (ör. 2 öğrencilik kısa bir grup bile tek başına bir
+        // sayfa kaplar), ilk kart hariç her kartın önüne zorla sayfa sonu
+        // (.print-page-break) konuyor.
+        const dalEtiket = grup.dal ? (DAL_LABELS[grup.dal] || grup.dal) : null;
+        return notFisiKarti(escHtml(grup.isletmeAdi), rows, i > 0 ? ' print-page-break' : '', true, dalEtiket);
       }).join("") : `<div class="card small" style="text-align:center;padding:20px;">Henüz öğrenciye işletme ataması yapılmadı — Öğrenciler sekmesinden atayın.</div>`);
   return `
   <div class="card no-print">
