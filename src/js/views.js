@@ -1331,6 +1331,14 @@ function viewStajTakipIsletmeler() {
 let stajTakipDevamYil = new Date().getFullYear();
 let stajTakipDevamAy = new Date().getMonth() + 1;
 let stajTakipDevamOgretmenFiltre = "ALL";
+// Kullanıcı isteği (2026 Aralık): Devamsızlık çizelgesi tek bir karışık
+// listeydi (sınıf+ad sırasıyla, işletmeler birbirine karışmış) — artık
+// Sınıf ve Program (AMP/MESEM) süzgeçleriyle her sınıfın/programın
+// çizelgesi AYRI çıktı alınabiliyor (12-A ayrı sayfa, 12-B ayrı sayfa,
+// MESEM öğrencileri ayrı sayfa gibi) — bkz. Dönem Not Fişi'ndeki aynı
+// mantık (Program süzgeci).
+let stajTakipDevamSinifFiltre = "ALL";
+let stajTakipDevamProgramFiltre = "ALL";
 function setStajTakipDevamDonem(yil, ay) {
   stajTakipDevamYil = parseInt(yil, 10) || stajTakipDevamYil;
   stajTakipDevamAy = parseInt(ay, 10) || stajTakipDevamAy;
@@ -1338,6 +1346,14 @@ function setStajTakipDevamDonem(yil, ay) {
 }
 function setStajTakipDevamOgretmenFiltre(id) {
   stajTakipDevamOgretmenFiltre = id || "ALL";
+  renderMain();
+}
+function setStajTakipDevamSinifFiltre(v) {
+  stajTakipDevamSinifFiltre = v || "ALL";
+  renderMain();
+}
+function setStajTakipDevamProgramFiltre(v) {
+  stajTakipDevamProgramFiltre = v || "ALL";
   renderMain();
 }
 function ayGunSayisi(yil, ay) { return new Date(yil, ay, 0).getDate(); }
@@ -1446,9 +1462,23 @@ function viewStajTakipDevamsizlik() {
   const ayAdlari = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
   const aySecenekleri = ayAdlari.map((ad, i) => `<option value="${i + 1}" ${i + 1 === ay ? "selected" : ""}>${ad}</option>`).join("");
   const ogretmenSecenekleri = S.teachers.map(t => `<option value="${t.id}" ${t.id === stajTakipDevamOgretmenFiltre ? "selected" : ""}>${escHtml(t.name)}</option>`).join("");
-  let liste = S.stajdakiOgrenciler.slice().sort((a, b) => (a.sinif || "").localeCompare(b.sinif || "", "tr") || (a.ad || "").localeCompare(b.ad || "", "tr"));
+  const sinifAdlari = [...new Set(S.stajdakiOgrenciler.map(st => st.sinif).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
+  if (stajTakipDevamSinifFiltre !== "ALL" && !sinifAdlari.includes(stajTakipDevamSinifFiltre)) stajTakipDevamSinifFiltre = "ALL";
+  const sinifSecenekleri = sinifAdlari.map(s => `<option value="${escHtml(s)}" ${s === stajTakipDevamSinifFiltre ? "selected" : ""}>${escHtml(s)}</option>`).join("");
+  // Kullanıcı isteği: liste artık Sınıf+Ad yerine İşletme'ye göre
+  // sıralanıyor — aynı işletmedeki öğrenciler alt alta, karışık değil
+  // (önceki sıralamada aynı sınıftaki öğrenciler farklı işletmelere
+  // dağılmış olabildiğinden işletmeler satır satır birbirine karışıyordu).
+  let liste = S.stajdakiOgrenciler.slice().sort((a, b) => (a.isletme || "").localeCompare(b.isletme || "", "tr") || (a.ad || "").localeCompare(b.ad || "", "tr"));
   if (stajTakipDevamOgretmenFiltre !== "ALL") liste = liste.filter(st => st.sorumluOgretmenId === stajTakipDevamOgretmenFiltre);
-  const baslikAciklama = stajTakipDevamOgretmenFiltre !== "ALL" ? ` — ${escHtml((teacherById(stajTakipDevamOgretmenFiltre) || {}).name || "")} öğretmenin öğrencileri` : "";
+  if (stajTakipDevamSinifFiltre !== "ALL") liste = liste.filter(st => st.sinif === stajTakipDevamSinifFiltre);
+  if (stajTakipDevamProgramFiltre !== "ALL") liste = liste.filter(st => (st.program === "MESEM" ? "MESEM" : "AMP") === stajTakipDevamProgramFiltre);
+  const baslikParcalari = [
+    stajTakipDevamSinifFiltre !== "ALL" ? `${escHtml(stajTakipDevamSinifFiltre)} sınıfı` : "",
+    stajTakipDevamProgramFiltre !== "ALL" ? stajTakipDevamProgramFiltre : "",
+    stajTakipDevamOgretmenFiltre !== "ALL" ? `${escHtml((teacherById(stajTakipDevamOgretmenFiltre) || {}).name || "")} öğretmenin öğrencileri` : ""
+  ].filter(Boolean);
+  const baslikAciklama = baslikParcalari.length ? ` — ${baslikParcalari.join(", ")}` : "";
   const headerGunler = Array.from({ length: gunSayisi }, (_, i) => i + 1)
     .map(g => `<th style="${haftaSonuMu(yil, ay, g) ? "background:var(--panel-2);color:var(--ink-soft);" : ""}min-width:36px;">${g}</th>`).join("");
   const colCount = 6 + gunSayisi;
@@ -1518,10 +1548,12 @@ function viewStajTakipDevamsizlik() {
   return `
   <div class="card no-print">
     <h2>Devamsızlık</h2>
-    <p class="small">Her gün <b>otomatik olarak doldurulur</b> — staj/işletme günlerinde "Var", okul günlerinde (Koordinatörlük'teki gün grubuna göre) "Okul", hafta sonu ve akademik takvimdeki tatil haftalarında (ör. ara tatil) "Tatil" yazar; hiçbir şeye tıklamanıza gerek yoktur. Öğrenci gelmediyse SADECE o günü açılır listeden <b>Tam Gün Yok / Sabah Yok / Öğleden Sonra Yok</b> olarak değiştirin — bu devamsızlık olarak kaydedilir ve Toplam/Dönem Toplam'a yansır (italik yazı = otomatik dolan, düz yazı = sizin elle değiştirdiğiniz).</p>
+    <p class="small">Her gün <b>otomatik olarak doldurulur</b> — staj/işletme günlerinde ✓, okul günlerinde (Koordinatörlük'teki gün grubuna göre) ve hafta sonu/akademik takvimdeki tatil haftalarında (ör. ara tatil) hücre tamamen boş/kapalı kalır; hiçbir şeye tıklamanıza gerek yoktur. Öğrenci gelmediyse SADECE o günü açılır listeden <b>Tam Gün Yok / Sabah Yok / Öğleden Sonra Yok</b> olarak değiştirin — bu devamsızlık olarak kaydedilir ve Toplam/Dönem Toplam'a yansır (italik yazı = otomatik dolan, düz yazı = sizin elle değiştirdiğiniz). Liste İşletme'ye göre sıralanır (aynı işletmedeki öğrenciler alt alta); Sınıf/Program/Öğretmen süzgeçleriyle her sınıfın ya da AMP/MESEM'in çizelgesini ayrı ayrı çıktı alabilirsiniz.</p>
     <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;">
       <div><label class="small">Ay</label><select onchange="setStajTakipDevamDonem(${yil}, this.value)">${aySecenekleri}</select></div>
       <div><label class="small">Yıl</label><input type="number" value="${yil}" style="width:90px" onchange="setStajTakipDevamDonem(this.value, ${ay})"></div>
+      <div><label class="small">Sınıf</label><select onchange="setStajTakipDevamSinifFiltre(this.value)"><option value="ALL" ${stajTakipDevamSinifFiltre === "ALL" ? "selected" : ""}>Tüm Sınıflar</option>${sinifSecenekleri}</select></div>
+      <div><label class="small">Program</label><select onchange="setStajTakipDevamProgramFiltre(this.value)"><option value="ALL" ${stajTakipDevamProgramFiltre === "ALL" ? "selected" : ""}>Tümü (AMP + MESEM)</option><option value="AMP" ${stajTakipDevamProgramFiltre === "AMP" ? "selected" : ""}>Sadece AMP</option><option value="MESEM" ${stajTakipDevamProgramFiltre === "MESEM" ? "selected" : ""}>Sadece MESEM</option></select></div>
       <div><label class="small">Sorumlu Öğretmen</label><select onchange="setStajTakipDevamOgretmenFiltre(this.value)"><option value="ALL" ${stajTakipDevamOgretmenFiltre === "ALL" ? "selected" : ""}>Tüm Öğretmenler</option>${ogretmenSecenekleri}</select></div>
       <div><label class="small" title="Dönem toplamında (yarım gün = 0.5) bu sayıya ulaşan/geçen öğrenci kırmızı işaretlenir ve Ana Sayfa'da uyarı verir. Boş bırakılırsa uyarı kapalı kalır.">Devamsızlık Uyarı Eşiği (tam gün)</label><input type="number" min="0" step="0.5" placeholder="kapalı" value="${S.stajDevamsizlikEsigi || ''}" style="width:110px" onchange="setStajDevamsizlikEsigi(this.value)"></div>
     </div>
