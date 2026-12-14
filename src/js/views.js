@@ -11774,13 +11774,32 @@ function deleteTeacher(id) {
 }
 
 /* ---- Sınıflar ve Ders Atama ---- */
+// Kullanıcı bulgusu (2026 Aralık): Norm Kadro ekranında (viewNormKadro,
+// aynı sayfada BİRDEN FAZLA sınıf aynı anda listeleniyor) "Ders Havuzundan
+// Ekle" butonu çoğu sınıf için hiçbir şey yapmıyormuş gibi görünüyordu.
+// Sebep: groupId her zaman sabit "sinif-ders-havuzu" idi — aynı sayfada
+// aynı id'li ("tabdd-sinif-ders-havuzu") birden fazla <div> oluşuyor
+// (geçersiz, tekrarlı HTML id), toggleTabDropdown()'daki
+// document.getElementById() ise HER ZAMAN belgedeki İLK eşleşmeyi
+// döndürüyor — yani hangi sınıfın butonuna tıklanırsa tıklansın, sadece
+// sayfadaki İLK sınıfın (genelde görünür alanın dışında kalan) menüsü
+// açılıp kapanıyordu, diğer sınıflarda hiçbir şey olmuyormuş gibi
+// görünüyordu. Bu buton Sınıflar ve Ders Atama'da (viewSinif) tek
+// seferde SADECE bir sınıf gösterildiği için hiç fark edilmemişti.
+// Düzeltme: groupId artık clsId'yi içeriyor, her sınıfın kendi benzersiz
+// dropdown'u oluyor. NOT: bu buton gereksiz/kopya bir ekleme yolu DEĞİL —
+// addAssignment() AYNI fonksiyon, cls.assignments AYNI veri; Ders
+// Atama'da zaten atanmış dersler buraya otomatik yansıyor (dersRows
+// cls.assignments'tan türüyor), bu buton SADECE henüz atanmamış bir
+// dersi Norm Kadro'dan ayrılmadan eklemek için ikinci bir erişim noktası.
 function sinifDersHavuzuDropdown(clsId, available) {
+  const groupId = "sinif-ders-havuzu-" + clsId;
   const items = available.map(c => `
-    <div class="tab-dropdown-item" onclick="addAssignment('${jsq(clsId)}','${jsq(c.id)}'); toggleTabDropdown('sinif-ders-havuzu');">${escHtml(c.name)} <span class="small">(${c.hours} sa)</span></div>`).join("")
+    <div class="tab-dropdown-item" onclick="addAssignment('${jsq(clsId)}','${jsq(c.id)}'); toggleTabDropdown('${jsq(groupId)}');">${escHtml(c.name)} <span class="small">(${c.hours} sa)</span></div>`).join("")
     || `<div class="tab-dropdown-item small">Eklenebilecek başka ders yok.</div>`;
   return `<div class="tab-dropdown no-print">
-    <button class="btn primary" onclick="toggleTabDropdown('sinif-ders-havuzu')">▴ Ders Havuzundan Ekle</button>
-    <div id="tabdd-sinif-ders-havuzu" class="tab-dropdown-menu" style="top:auto;bottom:calc(100% + 4px);">${items}</div>
+    <button class="btn primary" onclick="toggleTabDropdown('${jsq(groupId)}')">▴ Ders Havuzundan Ekle</button>
+    <div id="${jsq('tabdd-' + groupId)}" class="tab-dropdown-menu" style="top:auto;bottom:calc(100% + 4px);">${items}</div>
   </div>`;
 }
 // İdari Görevler'de normal "Ders Havuzundan Ekle" (ekip halinde tek bloğu
