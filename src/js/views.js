@@ -1493,62 +1493,106 @@ function viewStajTakipDevamsizlik() {
   const devamColgroup = `<colgroup><col style="width:5%"><col style="width:11%"><col style="width:11%"><col style="width:9%">${
     Array.from({ length: gunSayisi }, () => `<col style="width:${gunGenislik}%">`).join("")
   }<col style="width:7%"><col style="width:8%"></colgroup>`;
-  const rows = liste.length ? liste.map(st => {
-    const ogretmenAdi = st.sorumluOgretmenId ? ((teacherById(st.sorumluOgretmenId) || {}).name || "—") : "—";
-    const { tamYok, yarimYok } = stajTakipDevamsizlikOzet(st, yil, ay);
-    const donemToplam = stajTakipDevamsizlikDonemToplam(st);
-    const esikAsildi = S.stajDevamsizlikEsigi && donemToplam.esdeger >= S.stajDevamsizlikEsigi;
-    const gunler = Array.from({ length: gunSayisi }, (_, i) => i + 1).map(g => {
-      const haftaSonu = haftaSonuMu(yil, ay, g);
-      const tarih = stajTakipTarihAnahtari(yil, ay, g);
-      const manuelDurum = (st.devamsizlik || {})[tarih];
-      const otomatikMi = !manuelDurum;
-      const durum = haftaSonu ? "resmiTatil" : (manuelDurum || stajTakipOtomatikDurum(st, yil, ay, g));
-      // Kullanıcı isteği (2026 Aralık): öğrencinin zaten işletmede OLMADIĞI
-      // günler (hafta sonu, resmi tatil, okul günü) tamamen KAPALI —
-      // hiçbir metin, hiçbir tıklanabilir seçenek basılmıyor; ekranda da
-      // yazdırmada da sadece GERÇEKTEN işletmede olması gereken günler
-      // (Var/Yok/Sabah Yok/Öğleden Sonra Yok) görünür/düzenlenebilir
-      // kalıyor — amaç hem ekranı hem çıktıyı sadeleştirip hızlı iş
-      // yapılabilmesini sağlamak (kullanıcı bulgusu: "her şey birbirine
-      // karışıyor"). Bu da demek oluyor ki bir gün artık BU ekrandan elle
-      // "Okul"/"Tatil" olarak işaretlenemiyor — yanlış otomatik tespit
-      // varsa düzeltme yeri Akademik Takvim (tatil haftaları) ya da
-      // öğrencinin Gün Grubu alanı (Öğrenciler sekmesi).
-      if (durum === "okulda" || durum === "resmiTatil") {
-        const baslik = haftaSonu ? "Hafta Sonu" : (durum === "okulda" ? "Okulda (işletme günü değil)" : "Resmi Tatil");
-        return `<td style="background:var(--panel-2);" title="${baslik}"></td>`;
-      }
-      const etiket = DEVAMSIZLIK_ETIKET[durum] || DEVAMSIZLIK_ETIKET[""];
-      // "Var" artık kelime yerine onay tiki (✓) ile gösteriliyor — kullanıcı
-      // isteği: işletmede olduğu her gün için "Var Var Var" yazısı çıktıda
-      // göz kirliliği yapıyordu, kısa/belirgin bir onay işareti istendi.
-      const renk = durum === "tamYok" || durum === "sabahYok" || durum === "ogledenSonraYok" ? "color:var(--warn);font-weight:600;" : "color:var(--teal-ink);font-weight:700;";
-      const baslik = otomatikMi && durum ? etiket.ad + " (otomatik — gün grubuna/takvime göre, elle değiştirilebilir)" : etiket.ad;
-      // Önceden tıklandıkça sırayla ilerliyordu (istenen durum son sıradaysa
-      // 5 kez tıklamak gerekiyordu) — artık açılır listeden istenen durum
-      // doğrudan, tek seferde seçilebiliyor. "Okul"/"Tatil" seçenekleri
-      // listeden kaldırıldı (yukarıdaki kapalı-hücre kuralıyla tutarlı —
-      // artık sadece otomatik olarak belirleniyorlar, elle seçilemiyor).
-      const secenekler = DEVAMSIZLIK_SIRASI.filter(d => d !== "okulda" && d !== "resmiTatil")
-        .map(d => `<option value="${d}" ${d === durum ? "selected" : ""}>${DEVAMSIZLIK_ETIKET[d].kisa}</option>`).join("");
-      // Native <select> oku (▾), varsayılan select{padding:6px 8px} kuralıyla
-      // (app.css) birleşince bu kadar dar bir hücrede (36px) seçili etiketin
-      // kendisine yer bırakmıyor, sadece ok görünüyordu (kullanıcı bulgusu) —
-      // appearance:none + sıfıra yakın padding ile seçili kısa etiket (✓,
-      // YOK vb.) artık ekranda da okunuyor, yazdırmada zaten
-      // .print-only-inline kullanılıyor (bu select no-print).
-      return `<td class="small" style="text-align:center;padding:1px;${renk}" title="${escHtml(baslik)}">
-        <select class="no-print" style="width:100%;border:none;background:transparent;text-align:center;font-size:11px;padding:1px 0;-webkit-appearance:none;-moz-appearance:none;appearance:none;${otomatikMi ? 'font-style:italic;' : ''}${renk}" onchange="stajTakipDevamsizlikDurumSec('${st.id}','${tarih}',this.value)">${secenekler}</select>
-        <span class="print-only-inline">${etiket.kisa}</span>
-      </td>`;
-    }).join("");
-    return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(st.isletme || "")}">${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${gunler}<td class="small" style="text-align:center;">${tamYok} tam<br>${yarimYok} yarım</td><td class="small" style="text-align:center;">${esikAsildi ? `<span class="pill warn" title="Dönem eşiği aşıldı">${donemToplam.esdeger}</span>` : donemToplam.esdeger}</td></tr>`;
-  }).join("") : `<tr><td colspan="${colCount}" class="small">Önce Öğrenciler sekmesinden öğrenci ekleyin.</td></tr>`;
+  // Bir öğrenci listesinden (zaten süzülmüş/İşletme'ye göre sıralanmış)
+  // tam bir devamsızlık tablosu kartı üretir — tek seçili grup görünümüyle
+  // (aşağıdaki "gruplanmış" görünüm) AYNI fonksiyonu paylaşır, kopya kod
+  // yerine (bkz. Dönem Not Fişi'ndeki notFisiKarti ile aynı desen).
+  const devamsizlikKarti = (liste, baslikEk, ekSinif) => {
+    const rows = liste.length ? liste.map(st => {
+      const ogretmenAdi = st.sorumluOgretmenId ? ((teacherById(st.sorumluOgretmenId) || {}).name || "—") : "—";
+      const { tamYok, yarimYok } = stajTakipDevamsizlikOzet(st, yil, ay);
+      const donemToplam = stajTakipDevamsizlikDonemToplam(st);
+      const esikAsildi = S.stajDevamsizlikEsigi && donemToplam.esdeger >= S.stajDevamsizlikEsigi;
+      const gunler = Array.from({ length: gunSayisi }, (_, i) => i + 1).map(g => {
+        const haftaSonu = haftaSonuMu(yil, ay, g);
+        const tarih = stajTakipTarihAnahtari(yil, ay, g);
+        const manuelDurum = (st.devamsizlik || {})[tarih];
+        const otomatikMi = !manuelDurum;
+        const durum = haftaSonu ? "resmiTatil" : (manuelDurum || stajTakipOtomatikDurum(st, yil, ay, g));
+        // Kullanıcı isteği (2026 Aralık): öğrencinin zaten işletmede OLMADIĞI
+        // günler (hafta sonu, resmi tatil, okul günü) tamamen KAPALI —
+        // hiçbir metin, hiçbir tıklanabilir seçenek basılmıyor; ekranda da
+        // yazdırmada da sadece GERÇEKTEN işletmede olması gereken günler
+        // (Var/Yok/Sabah Yok/Öğleden Sonra Yok) görünür/düzenlenebilir
+        // kalıyor — amaç hem ekranı hem çıktıyı sadeleştirip hızlı iş
+        // yapılabilmesini sağlamak (kullanıcı bulgusu: "her şey birbirine
+        // karışıyor"). Bu da demek oluyor ki bir gün artık BU ekrandan elle
+        // "Okul"/"Tatil" olarak işaretlenemiyor — yanlış otomatik tespit
+        // varsa düzeltme yeri Akademik Takvim (tatil haftaları) ya da
+        // öğrencinin Gün Grubu alanı (Öğrenciler sekmesi).
+        if (durum === "okulda" || durum === "resmiTatil") {
+          const baslik = haftaSonu ? "Hafta Sonu" : (durum === "okulda" ? "Okulda (işletme günü değil)" : "Resmi Tatil");
+          return `<td style="background:var(--panel-2);" title="${baslik}"></td>`;
+        }
+        const etiket = DEVAMSIZLIK_ETIKET[durum] || DEVAMSIZLIK_ETIKET[""];
+        // "Var" artık kelime yerine onay tiki (✓) ile gösteriliyor — kullanıcı
+        // isteği: işletmede olduğu her gün için "Var Var Var" yazısı çıktıda
+        // göz kirliliği yapıyordu, kısa/belirgin bir onay işareti istendi.
+        const renk = durum === "tamYok" || durum === "sabahYok" || durum === "ogledenSonraYok" ? "color:var(--warn);font-weight:600;" : "color:var(--teal-ink);font-weight:700;";
+        const baslik = otomatikMi && durum ? etiket.ad + " (otomatik — gün grubuna/takvime göre, elle değiştirilebilir)" : etiket.ad;
+        // Önceden tıklandıkça sırayla ilerliyordu (istenen durum son sıradaysa
+        // 5 kez tıklamak gerekiyordu) — artık açılır listeden istenen durum
+        // doğrudan, tek seferde seçilebiliyor. "Okul"/"Tatil" seçenekleri
+        // listeden kaldırıldı (yukarıdaki kapalı-hücre kuralıyla tutarlı —
+        // artık sadece otomatik olarak belirleniyorlar, elle seçilemiyor).
+        const secenekler = DEVAMSIZLIK_SIRASI.filter(d => d !== "okulda" && d !== "resmiTatil")
+          .map(d => `<option value="${d}" ${d === durum ? "selected" : ""}>${DEVAMSIZLIK_ETIKET[d].kisa}</option>`).join("");
+        // Native <select> oku (▾), varsayılan select{padding:6px 8px} kuralıyla
+        // (app.css) birleşince bu kadar dar bir hücrede (36px) seçili etiketin
+        // kendisine yer bırakmıyor, sadece ok görünüyordu (kullanıcı bulgusu) —
+        // appearance:none + sıfıra yakın padding ile seçili kısa etiket (✓,
+        // YOK vb.) artık ekranda da okunuyor, yazdırmada zaten
+        // .print-only-inline kullanılıyor (bu select no-print).
+        return `<td class="small" style="text-align:center;padding:1px;${renk}" title="${escHtml(baslik)}">
+          <select class="no-print" style="width:100%;border:none;background:transparent;text-align:center;font-size:11px;padding:1px 0;-webkit-appearance:none;-moz-appearance:none;appearance:none;${otomatikMi ? 'font-style:italic;' : ''}${renk}" onchange="stajTakipDevamsizlikDurumSec('${st.id}','${tarih}',this.value)">${secenekler}</select>
+          <span class="print-only-inline">${etiket.kisa}</span>
+        </td>`;
+      }).join("");
+      return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(st.isletme || "")}">${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${gunler}<td class="small" style="text-align:center;">${tamYok} tam<br>${yarimYok} yarım</td><td class="small" style="text-align:center;">${esikAsildi ? `<span class="pill warn" title="Dönem eşiği aşıldı">${donemToplam.esdeger}</span>` : donemToplam.esdeger}</td></tr>`;
+    }).join("") : `<tr><td colspan="${colCount}" class="small">Önce Öğrenciler sekmesinden öğrenci ekleyin.</td></tr>`;
+    // DİKKAT: bu kart KASITLI OLARAK .print-no-break AL MIYOR — Devamsızlık
+    // tablosu bir sınıfta onlarca öğrenci/satır içerebilir, tek sayfadan
+    // uzun olabilir. app.css'teki genel kural (table{page-break-inside:
+    // auto} + tr{page-break-inside:avoid}) zaten satır bütünlüğünü koruyarak
+    // tabloların sayfa sınırında doğal akmasını sağlıyor — kartın TAMAMINI
+    // bölünmez kılmaya çalışmak (Not Fişi'ndeki KISA kartların aksine)
+    // "neredeyse boş sayfa" hatasını geri getirir (bkz. app.css'teki aynı
+    // uyarı, daha önce Norm Kadro/Devamsızlık için zaten yaşanmış).
+    return `
+    <div class="card${ekSinif}" style="overflow-x:auto;">
+      ${belgeYazdirmaBasligi("Staj Devamsızlık Çizelgesi — " + ayAdlari[ay - 1] + " " + yil + baslikEk)}
+      <table class="staj-devam-tablo">${devamColgroup}<thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${headerGunler}<th>Toplam</th><th title="Tüm dönem, tam gün eşdeğeri">Dönem Toplam</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      <p class="small" style="margin-top:8px;">✓: Tam Gün Var (işletmede) · YOK: Tam Gün Yok (devamsızlık) · S.Yok: Sabah Yok (devamsızlık) · ÖS.Yok: Öğleden Sonra Yok (devamsızlık) · Boş/gri hücre: Okulda ya da Resmi Tatil/Hafta Sonu (işletme günü değil, otomatik belirlenir)</p>
+    </div>`;
+  };
+  // Kullanıcı isteği (2026 Aralık): Sınıf/Program süzgeçlerinden biri elle
+  // seçiliyse (tek bir grup isteniyor demektir) TEK kart basılır. İkisi de
+  // "Tümü" bırakılmışsa — yani kullanıcı "Yazdır"a tek seferde basıp HER
+  // sınıfı/programı görmek istiyorsa — tek, karışık bir tabloya basmak
+  // yerine MESEM önce, sonra her AMP sınıfı kendi ayrı sayfasında/kartında
+  // (print-page-break ile) OTOMATİK bölünür — "aynı anda tabloda
+  // yazdırılmasınlar" isteği. Her kart kendi içinde zaten İşletme'ye göre
+  // sıralı (yukarıdaki genel sıralama korunuyor, filter sırayı bozmaz).
+  const tekGrupSecili = stajTakipDevamSinifFiltre !== "ALL" || stajTakipDevamProgramFiltre !== "ALL";
+  let gruplarHtml;
+  if (tekGrupSecili) {
+    gruplarHtml = devamsizlikKarti(liste, baslikAciklama, "");
+  } else {
+    const mesemListe = liste.filter(st => st.program === "MESEM");
+    const ampListe = liste.filter(st => st.program !== "MESEM");
+    const ampSiniflari = [...new Set(ampListe.map(st => st.sinif || "—"))].sort((a, b) => a.localeCompare(b, "tr"));
+    const kartlar = [];
+    if (mesemListe.length) kartlar.push({ liste: mesemListe, baslik: " — MESEM Öğrencileri" });
+    ampSiniflari.forEach(sinif => kartlar.push({ liste: ampListe.filter(st => (st.sinif || "—") === sinif), baslik: ` — ${escHtml(sinif)} sınıfı` }));
+    gruplarHtml = kartlar.length
+      ? kartlar.map((k, i) => devamsizlikKarti(k.liste, k.baslik, i > 0 ? " print-page-break" : "")).join("")
+      : devamsizlikKarti([], "", "");
+  }
   return `
   <div class="card no-print">
     <h2>Devamsızlık</h2>
-    <p class="small">Her gün <b>otomatik olarak doldurulur</b> — staj/işletme günlerinde ✓, okul günlerinde (Koordinatörlük'teki gün grubuna göre) ve hafta sonu/akademik takvimdeki tatil haftalarında (ör. ara tatil) hücre tamamen boş/kapalı kalır; hiçbir şeye tıklamanıza gerek yoktur. Öğrenci gelmediyse SADECE o günü açılır listeden <b>Tam Gün Yok / Sabah Yok / Öğleden Sonra Yok</b> olarak değiştirin — bu devamsızlık olarak kaydedilir ve Toplam/Dönem Toplam'a yansır (italik yazı = otomatik dolan, düz yazı = sizin elle değiştirdiğiniz). Liste İşletme'ye göre sıralanır (aynı işletmedeki öğrenciler alt alta); Sınıf/Program/Öğretmen süzgeçleriyle her sınıfın ya da AMP/MESEM'in çizelgesini ayrı ayrı çıktı alabilirsiniz.</p>
+    <p class="small">Her gün <b>otomatik olarak doldurulur</b> — staj/işletme günlerinde ✓, okul günlerinde (Koordinatörlük'teki gün grubuna göre) ve hafta sonu/akademik takvimdeki tatil haftalarında (ör. ara tatil) hücre tamamen boş/kapalı kalır; hiçbir şeye tıklamanıza gerek yoktur. Öğrenci gelmediyse SADECE o günü açılır listeden <b>Tam Gün Yok / Sabah Yok / Öğleden Sonra Yok</b> olarak değiştirin — bu devamsızlık olarak kaydedilir ve Toplam/Dönem Toplam'a yansır (italik yazı = otomatik dolan, düz yazı = sizin elle değiştirdiğiniz). Liste İşletme'ye göre sıralanır (aynı işletmedeki öğrenciler alt alta). Sınıf/Program süzgeçleri "Tümü" bırakılırsa, yazdırırken MESEM ve her sınıf OTOMATİK olarak ayrı sayfalarda çıkar, karışmaz — tek bir grubu görmek isterseniz süzgeçlerden seçin.</p>
     <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;">
       <div><label class="small">Ay</label><select onchange="setStajTakipDevamDonem(${yil}, this.value)">${aySecenekleri}</select></div>
       <div><label class="small">Yıl</label><input type="number" value="${yil}" style="width:90px" onchange="setStajTakipDevamDonem(this.value, ${ay})"></div>
@@ -1560,12 +1604,7 @@ function viewStajTakipDevamsizlik() {
     ${belgeAracCubugu("Devamsızlık - " + ayAdlari[ay - 1] + " " + yil, true)}
   </div>
   <div class="print-area">
-    ${belgeYazdirmaBasligi("Staj Devamsızlık Çizelgesi — " + ayAdlari[ay - 1] + " " + yil + baslikAciklama)}
-    <div class="card" style="overflow-x:auto;">
-      <table class="staj-devam-tablo">${devamColgroup}<thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${headerGunler}<th>Toplam</th><th title="Tüm dönem, tam gün eşdeğeri">Dönem Toplam</th></tr></thead>
-      <tbody>${rows}</tbody></table>
-      <p class="small" style="margin-top:8px;">✓: Tam Gün Var (işletmede) · YOK: Tam Gün Yok (devamsızlık) · S.Yok: Sabah Yok (devamsızlık) · ÖS.Yok: Öğleden Sonra Yok (devamsızlık) · Boş/gri hücre: Okulda ya da Resmi Tatil/Hafta Sonu (işletme günü değil, otomatik belirlenir)</p>
-    </div>
+    ${gruplarHtml}
   </div>`;
 }
 
