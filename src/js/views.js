@@ -1634,6 +1634,7 @@ function viewStajTakipNotFisi() {
     // kartın önüne zorla sayfa sonu (.print-page-break) konuyor.
     return `
     <div class="card${i > 0 ? ' print-page-break' : ''} print-no-break" style="overflow-x:auto;margin-bottom:14px;">
+      ${belgeYazdirmaBasligi("Dönem Not Fişi — " + donem + ". Dönem")}
       <p style="text-align:center;font-weight:700;margin:0 0 6px 0;">İŞLETMELERDE MESLEK EĞİTİMİ GÖREN ÖĞRENCİLERE AİT DÖNEM NOT FİŞİ</p>
       <table style="margin-bottom:10px;"><tr><td><b>Okul/Kurumun Adı</b></td><td>${escHtml(k.okulAdi)} / ${escHtml(k.alanAdi)}</td><td><b>Öğretim Yılı</b></td><td>${escHtml(ogretimYili)}</td><td><b>Dönemi</b></td><td>${donem}. Dönem</td></tr>
       <tr><td><b>İşletmenin Adı</b></td><td colspan="5">${escHtml(isletmeAdi)}</td></tr></table>
@@ -1674,7 +1675,6 @@ function viewStajTakipNotFisi() {
     ${belgeAracCubugu("Dönem Not Fişi - " + donem + ". Dönem", true)}
   </div>
   <div class="print-area">
-    ${belgeYazdirmaBasligi("Dönem Not Fişi — " + donem + ". Dönem")}
     ${gruplar}
   </div>`;
 }
