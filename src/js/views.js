@@ -1583,7 +1583,7 @@ function viewStajTakipNotFisi() {
   const k = S.kurumBilgileri;
   const ogretimYili = S.akademikTakvim ? S.akademikTakvim.ogretimYili : "";
   const isletmeAdlari = [...new Set(S.stajdakiOgrenciler.map(st => st.isletme).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
-  if (activeStajNotFisiIsletme !== "ALL" && !isletmeAdlari.includes(activeStajNotFisiIsletme)) activeStajNotFisiIsletme = "ALL";
+  if (activeStajNotFisiIsletme !== "ALL" && activeStajNotFisiIsletme !== "BLANK" && !isletmeAdlari.includes(activeStajNotFisiIsletme)) activeStajNotFisiIsletme = "ALL";
   const gosterilecekIsletmeler = activeStajNotFisiIsletme === "ALL" ? isletmeAdlari : [activeStajNotFisiIsletme];
   // Bu 6 alan (Temrin/İş-Hizmet/Proje/Deney işletme, Telafi/Beceri okul
   // tarafından) kağıt çıktıda İŞLETMEYE/OKULA GÖNDERİLİP ELLE DOLDURULACAK
@@ -1610,36 +1610,15 @@ function viewStajTakipNotFisi() {
       </td>
       <td class="print-only-cell" style="text-align:center;${yok ? "font-weight:700;" : ""}">${yok ? "X" : escHtml(nf[field] || '')}</td>`;
   };
-  const gruplar = gosterilecekIsletmeler.length ? gosterilecekIsletmeler.map((isletmeAdi, i) => {
-    const ogrenciler = S.stajdakiOgrenciler.filter(st => st.isletme === isletmeAdi);
-    const rows = ogrenciler.map(st => {
-      const ort = stajNotFisiOrtalama(st.notFisi && st.notFisi[donem]);
-      const ortGosterim = ort === null ? "" : ort.toFixed(1);
-      const ortYazi = ort === null ? "" : sayiYaziIleTr(Math.round(ort));
-      return `<tr>
-        <td>${escHtml(st.okulNo || '')}</td><td>${escHtml(st.ad)}</td><td>${escHtml(st.dal || '')}</td>
-        ${alanInput(st, "temrin1", "Temrin 1")}
-        ${alanInput(st, "temrin2", "Temrin 2")}
-        ${alanInput(st, "isHizmet1", "İş-Hizmet 1")}
-        ${alanInput(st, "isHizmet2", "İş-Hizmet 2")}
-        ${alanInput(st, "proje", "Proje")}
-        ${alanInput(st, "deney", "Deney")}
-        ${yokAlanInput(st, "telafiPuani", "telafiYok", "Telafi Eğitim Puanı (*)")}
-        ${yokAlanInput(st, "beceriYarismasiPuani", "beceriYok", "Beceri Yarışması Puanı (*)")}
-        <td style="text-align:center;font-weight:600;">${ortGosterim}</td><td class="small">${ortYazi}</td>
-      </tr>`;
-    }).join("") || `<tr><td colspan="13" class="small">Bu işletmede öğrenci yok.</td></tr>`;
-    // Kullanıcı isteği: her işletmenin Dönem Not Fişi KENDİ sayfasında,
-    // karışık/iç içe değil ayrı ayrı çıksın — bir önceki işletmenin kartı
-    // sayfanın neresinde bitmiş olursa olsun (ör. 2 öğrencilik kısa bir
-    // işletme bile tek başına bir sayfa kaplar), ilk işletme hariç her
-    // kartın önüne zorla sayfa sonu (.print-page-break) konuyor.
-    return `
-    <div class="card${i > 0 ? ' print-page-break' : ''} print-no-break" style="overflow-x:auto;margin-bottom:14px;">
+  // Ortak kart gövdesi (başlık + meta tablo + not tablosu + imza sirküsü) —
+  // gerçek işletme kartları ile aşağıdaki "Boş (Yazdırılabilir Şablon)"
+  // kartı AYNI yapıyı kullanır, farkları sadece işletme adı ve satırlar.
+  const notFisiKarti = (isletmeAdiGoster, rowsHtml, ekSinif) => `
+    <div class="card${ekSinif} print-no-break" style="overflow-x:auto;margin-bottom:14px;">
       ${belgeYazdirmaBasligi("Dönem Not Fişi — " + donem + ". Dönem")}
       <p style="text-align:center;font-weight:700;margin:0 0 6px 0;">İŞLETMELERDE MESLEK EĞİTİMİ GÖREN ÖĞRENCİLERE AİT DÖNEM NOT FİŞİ</p>
       <table style="margin-bottom:10px;"><tr><td><b>Okul/Kurumun Adı</b></td><td>${escHtml(k.okulAdi)} / ${escHtml(k.alanAdi)}</td><td><b>Öğretim Yılı</b></td><td>${escHtml(ogretimYili)}</td><td><b>Dönemi</b></td><td>${donem}. Dönem</td></tr>
-      <tr><td><b>İşletmenin Adı</b></td><td colspan="5">${escHtml(isletmeAdi)}</td></tr></table>
+      <tr><td><b>İşletmenin Adı</b></td><td colspan="5">${isletmeAdiGoster}</td></tr></table>
       <table style="table-layout:fixed;"><colgroup>
         <col style="width:5%"><col style="width:19%"><col style="width:6%">
         <col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%">
@@ -1657,7 +1636,7 @@ function viewStajTakipNotFisi() {
         </tr>
         <tr><th style="text-align:center;">1. Not</th><th style="text-align:center;">2. Not</th><th style="text-align:center;">1. Not</th><th style="text-align:center;">2. Not</th></tr>
       </thead>
-      <tbody>${rows}</tbody></table>
+      <tbody>${rowsHtml}</tbody></table>
       <table class="small" style="width:100%;border:none;margin-top:26px;"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup><tr>
         <td style="border:none;padding-top:34px;">Usta Öğretici / Eğitici Personel<br><br>İmza</td>
         <td style="border:none;padding-top:34px;">İşletme Yetkilisi<br><br>İmza</td>
@@ -1665,14 +1644,47 @@ function viewStajTakipNotFisi() {
         <td style="border:none;padding-top:34px;">Okul/Kurum Müdürü<br><br>İmza</td>
       </tr></table>
     </div>`;
-  }).join("") : `<div class="card small" style="text-align:center;padding:20px;">Henüz öğrenciye işletme ataması yapılmadı — Öğrenciler sekmesinden atayın.</div>`;
+  // "Boş (Yazdırılabilir Şablon)" seçili: gerçek öğrenci/işletme verisi hiç
+  // okunmaz — elle doldurulmak üzere 6 tamamen boş satırlı, tek kartlık bir
+  // şablon basılır (kullanıcı isteği: bazı işletmeler için önceden kayıtlı
+  // öğrenci yokken bile boş bir Dönem Not Fişi çıktısı elde edebilsin).
+  const gruplar = activeStajNotFisiIsletme === "BLANK"
+    ? notFisiKarti("&nbsp;", Array.from({ length: 6 }).map(() =>
+        `<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>`
+      ).join(""), "")
+    : (gosterilecekIsletmeler.length ? gosterilecekIsletmeler.map((isletmeAdi, i) => {
+        const ogrenciler = S.stajdakiOgrenciler.filter(st => st.isletme === isletmeAdi);
+        const rows = ogrenciler.map(st => {
+          const ort = stajNotFisiOrtalama(st.notFisi && st.notFisi[donem]);
+          const ortGosterim = ort === null ? "" : ort.toFixed(1);
+          const ortYazi = ort === null ? "" : sayiYaziIleTr(Math.round(ort));
+          return `<tr>
+            <td>${escHtml(st.okulNo || '')}</td><td>${escHtml(st.ad)}</td><td>${escHtml(st.dal || '')}</td>
+            ${alanInput(st, "temrin1", "Temrin 1")}
+            ${alanInput(st, "temrin2", "Temrin 2")}
+            ${alanInput(st, "isHizmet1", "İş-Hizmet 1")}
+            ${alanInput(st, "isHizmet2", "İş-Hizmet 2")}
+            ${alanInput(st, "proje", "Proje")}
+            ${alanInput(st, "deney", "Deney")}
+            ${yokAlanInput(st, "telafiPuani", "telafiYok", "Telafi Eğitim Puanı (*)")}
+            ${yokAlanInput(st, "beceriYarismasiPuani", "beceriYok", "Beceri Yarışması Puanı (*)")}
+            <td style="text-align:center;font-weight:600;">${ortGosterim}</td><td class="small">${ortYazi}</td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="13" class="small">Bu işletmede öğrenci yok.</td></tr>`;
+        // Kullanıcı isteği: her işletmenin Dönem Not Fişi KENDİ sayfasında,
+        // karışık/iç içe değil ayrı ayrı çıksın — bir önceki işletmenin kartı
+        // sayfanın neresinde bitmiş olursa olsun (ör. 2 öğrencilik kısa bir
+        // işletme bile tek başına bir sayfa kaplar), ilk işletme hariç her
+        // kartın önüne zorla sayfa sonu (.print-page-break) konuyor.
+        return notFisiKarti(escHtml(isletmeAdi), rows, i > 0 ? ' print-page-break' : '');
+      }).join("") : `<div class="card small" style="text-align:center;padding:20px;">Henüz öğrenciye işletme ataması yapılmadı — Öğrenciler sekmesinden atayın.</div>`);
   return `
   <div class="card no-print">
     <h2>Dönem Not Fişi</h2>
     <p class="small">Her işletme için, Mesleki ve Teknik Eğitim Yönetmeliği Madde 82 uyarınca dönem sonunda işletmeden alınan not fişini buraya işleyin: Temrin/İş-Hizmet'in (her biri 2 ayrı ölçüm) ve Proje/Deney'in işletme, Telafi Eğitim Puanı/Beceri Yarışması Puanı (*)'nın ise okul tarafından doldurulması gerekir — ortalama otomatik hesaplanır (Telafi/Beceri ortalamaya katılmaz). Bu iki puanı bir öğrenciye vermiyorsanız kutunun altındaki "Yok" işaretini kullanın — çıktıda boş kutu yerine "X" basılır.</p>
     <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;">
       <div><label class="small">Dönem</label><select onchange="setStajNotFisiDonem(this.value)"><option value="1" ${donem === "1" ? "selected" : ""}>1. Dönem</option><option value="2" ${donem === "2" ? "selected" : ""}>2. Dönem</option></select></div>
-      <div><label class="small">İşletme</label><select onchange="setStajNotFisiIsletme(this.value)"><option value="ALL" ${activeStajNotFisiIsletme === "ALL" ? "selected" : ""}>Tüm İşletmeler</option>${isletmeAdlari.map(ad => `<option value="${escHtml(ad)}" ${ad === activeStajNotFisiIsletme ? "selected" : ""}>${escHtml(ad)}</option>`).join("")}</select></div>
+      <div><label class="small">İşletme</label><select onchange="setStajNotFisiIsletme(this.value)"><option value="ALL" ${activeStajNotFisiIsletme === "ALL" ? "selected" : ""}>Tüm İşletmeler</option>${isletmeAdlari.map(ad => `<option value="${escHtml(ad)}" ${ad === activeStajNotFisiIsletme ? "selected" : ""}>${escHtml(ad)}</option>`).join("")}<option value="BLANK" ${activeStajNotFisiIsletme === "BLANK" ? "selected" : ""}>Boş (Yazdırılabilir Şablon)</option></select></div>
     </div>
     ${belgeAracCubugu("Dönem Not Fişi - " + donem + ". Dönem", true)}
   </div>
