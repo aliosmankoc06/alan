@@ -1590,8 +1590,10 @@ function viewStajTakipNotFisi() {
   // boş kutular — henüz girilmemişse "—" basmak "bilerek boş bırakıldı/
   // ilgisi yok" izlenimi veriyordu, oysa "buraya yaz" demek gerekiyordu
   // (kullanıcı bulgusu). Hesaplanan Ortalama sütunları (ortGosterim/
-  // ortYazi, aşağıda) bundan FARKLI — onlar elle doldurulmuyor, "—" orada
-  // doğru ("henüz hesaplanamadı" anlamında) kalmaya devam ediyor.
+  // ortYazi, aşağıda) da AYNI sebepten artık "—" basmıyor, boş kalıyor —
+  // notlar girildikçe ortalama kendiliğinden görünecek, baştan sütun
+  // boyunca alt alta dizilen "—" işaretleri kesik çizgi gibi görünüp göz
+  // kirliliği yapıyordu (kullanıcı bulgusu, 2026 Aralık).
   const alanInput = (st, field, label) => {
     const nf = (st.notFisi && st.notFisi[donem]) || {};
     return `<td class="no-print"><input type="number" min="0" max="100" style="width:50px;text-align:center;" value="${escHtml(nf[field] || '')}" title="${label}" onchange="updateStajTakipNotFisiAlan('${st.id}','${donem}','${field}',this.value)"></td><td class="print-only-cell" style="text-align:center;">${escHtml(nf[field] || '')}</td>`;
@@ -1612,8 +1614,8 @@ function viewStajTakipNotFisi() {
     const ogrenciler = S.stajdakiOgrenciler.filter(st => st.isletme === isletmeAdi);
     const rows = ogrenciler.map(st => {
       const ort = stajNotFisiOrtalama(st.notFisi && st.notFisi[donem]);
-      const ortGosterim = ort === null ? "—" : ort.toFixed(1);
-      const ortYazi = ort === null ? "—" : sayiYaziIleTr(Math.round(ort));
+      const ortGosterim = ort === null ? "" : ort.toFixed(1);
+      const ortYazi = ort === null ? "" : sayiYaziIleTr(Math.round(ort));
       return `<tr>
         <td>${escHtml(st.okulNo || '')}</td><td>${escHtml(st.ad)}</td><td>${escHtml(st.dal || '')}</td>
         ${alanInput(st, "temrin1", "Temrin 1")}
