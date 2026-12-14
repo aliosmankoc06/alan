@@ -1655,14 +1655,14 @@ function viewStajTakipNotFisi() {
           <th rowspan="2">Telafi Eğt. P. (*)</th><th rowspan="2">Beceri Yarş. P. (*)</th>
           <th rowspan="2">Ortalama<br>(Rakam)</th><th rowspan="2">Ortalama<br>(Yazı)</th>
         </tr>
-        <tr><th>1</th><th>2</th><th>1</th><th>2</th></tr>
+        <tr><th style="text-align:center;">1. Not</th><th style="text-align:center;">2. Not</th><th style="text-align:center;">1. Not</th><th style="text-align:center;">2. Not</th></tr>
       </thead>
       <tbody>${rows}</tbody></table>
-      <table class="small" style="width:100%;border:none;margin-top:10px;"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup><tr>
-        <td style="border:none;">Usta Öğretici / Eğitici Personel<br><br>İmza</td>
-        <td style="border:none;">İşletme Yetkilisi<br><br>İmza</td>
-        <td style="border:none;">${escHtml(k.alanSefiUnvani || "Koor. Müdür Yardımcısı")}<br><br>İmza</td>
-        <td style="border:none;">Okul/Kurum Müdürü<br><br>İmza</td>
+      <table class="small" style="width:100%;border:none;margin-top:26px;"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup><tr>
+        <td style="border:none;padding-top:34px;">Usta Öğretici / Eğitici Personel<br><br>İmza</td>
+        <td style="border:none;padding-top:34px;">İşletme Yetkilisi<br><br>İmza</td>
+        <td style="border:none;padding-top:34px;">${escHtml(k.alanSefiUnvani || "Koor. Müdür Yardımcısı")}<br><br>İmza</td>
+        <td style="border:none;padding-top:34px;">Okul/Kurum Müdürü<br><br>İmza</td>
       </tr></table>
     </div>`;
   }).join("") : `<div class="card small" style="text-align:center;padding:20px;">Henüz öğrenciye işletme ataması yapılmadı — Öğrenciler sekmesinden atayın.</div>`;
