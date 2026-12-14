@@ -1650,7 +1650,7 @@ function viewStajTakipNotFisi() {
       <thead>
         <tr>
           <th rowspan="2">No</th><th rowspan="2">Adı Soyadı</th><th rowspan="2">Dal</th>
-          <th colspan="2">Temrin</th><th colspan="2">İş-Hizmet</th>
+          <th colspan="2" style="text-align:center;">Temrin</th><th colspan="2" style="text-align:center;">İş-Hizmet</th>
           <th rowspan="2">Proje</th><th rowspan="2">Deney</th>
           <th rowspan="2">Telafi Eğt. P. (*)</th><th rowspan="2">Beceri Yarş. P. (*)</th>
           <th rowspan="2">Ortalama<br>(Rakam)</th><th rowspan="2">Ortalama<br>(Yazı)</th>
