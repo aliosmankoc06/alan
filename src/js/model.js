@@ -506,6 +506,14 @@ function normalizeState(s) {
     og.d2 = og.d2.map(isoTarihDuzelt);
   }
   if (s.akademikTakvim && !Array.isArray(s.akademikTakvim.haftalar)) s.akademikTakvim.haftalar = [];
+  // Kullanıcı isteği (2026 Aralık): haftalık tatil işaretlemesi (haftalar[]
+  // .tatilMi) zaten var, ama bazen TEK BİR GÜN için istisna gerekiyor —
+  // ör. "o gün öğrencileri staja göndermedik, okulda tuttuk" ya da MEB
+  // ara tatili son anda bir gün uzattı/kısalttı — bütün bir haftayı tatil
+  // yapmak doğru değil, sadece o tek tarihi "kapalı" işaretlemek lazım.
+  // Devamsızlık'ta bu tarihler resmiTatil ile AYNI şekilde (kapalı, boş
+  // hücre) davranır — bkz. stajTakipOtomatikDurum, views.js.
+  if (s.akademikTakvim && !Array.isArray(s.akademikTakvim.ozelKapaliGunler)) s.akademikTakvim.ozelKapaliGunler = [];
   if (!Array.isArray(s.yillikPlanlar)) s.yillikPlanlar = [];
   if (!Array.isArray(s.gunlukPlanlar)) s.gunlukPlanlar = [];
   // Kullanıcının kendi YILLIK_PLANLAR.xlsx dosyasından bir kez ayrıştırılıp

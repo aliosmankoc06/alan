@@ -1373,6 +1373,10 @@ const KOORD_GRUP_OKUL_GUNLERI = { psc: [4, 5], cpc: [1, 2], mesem: [3] };
 // ekstra iş çıkarma" — bu yüzden her hafta/öğrenci için elle işaretlemeye
 // gerek kalmadan ekranda ve yazdırmada doğru durum kendiliğinden görünür.
 function stajTakipOtomatikDurum(st, yil, ay, gun) {
+  // Özel Kapalı Günler (Ayarlar > Akademik Takvim) en yüksek öncelikli —
+  // haftalık tatil/gün grubu kuralından BAĞIMSIZ, kullanıcının "bu tek
+  // günü kapat" demesiyle eklenen bir istisna (bkz. ozelKapaliGunMu).
+  if (ozelKapaliGunMu(yil, ay, gun)) return "resmiTatil";
   const t = S.akademikTakvim;
   if (t && Array.isArray(t.haftalar)) {
     const tarihD = new Date(yil, ay - 1, gun);
@@ -10692,7 +10696,8 @@ function haftalariOlustur(baslangicStr, sayi) {
 const ONEMLI_GUNLER_D1_ETIKETLERI = ["1.Yarıyıl Başlangıcı", "Cumhuriyet Bayramı", "Atatürk'ü Anma Günü ve Atatürk Haftası", "Ara Tatil", "Yılbaşı Tatili", "Yarıyıl Tatili"];
 const ONEMLI_GUNLER_D2_ETIKETLERI = ["2.Yarıyıl Başlangıcı", "Ara Tatil", "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı", "Atatürk'ü Anma Gençlik ve Spor Bayramı", "Ramazan Bayramı", "Eğitim-Öğretim yılının sonu"];
 function ensureAkademikTakvim() {
-  if (!S.akademikTakvim) S.akademikTakvim = { ogretimYili: "", haftalar: [], sinavTarihleri: { d1s1: "", d1s2: "", d2s1: "", d2s2: "", d1pt: "", d2pt: "" }, onemliGunler: { d1: ["", "", "", "", "", ""], d2: ["", "", "", "", "", ""] } };
+  if (!S.akademikTakvim) S.akademikTakvim = { ogretimYili: "", haftalar: [], sinavTarihleri: { d1s1: "", d1s2: "", d2s1: "", d2s2: "", d1pt: "", d2pt: "" }, onemliGunler: { d1: ["", "", "", "", "", ""], d2: ["", "", "", "", "", ""] }, ozelKapaliGunler: [] };
+  if (!Array.isArray(S.akademikTakvim.ozelKapaliGunler)) S.akademikTakvim.ozelKapaliGunler = [];
   if (!S.akademikTakvim.sinavTarihleri) S.akademikTakvim.sinavTarihleri = { d1s1: "", d1s2: "", d2s1: "", d2s2: "", d1pt: "", d2pt: "" };
   if (!Array.isArray(S.akademikTakvim.haftalar)) S.akademikTakvim.haftalar = [];
   if (!S.akademikTakvim.onemliGunler) S.akademikTakvim.onemliGunler = { d1: ["", "", "", "", "", ""], d2: ["", "", "", "", "", ""] };
@@ -10770,6 +10775,40 @@ function updateTakvimHaftaTatil(idx, field, value) {
   save();
   renderMain();
 }
+// Haftalık tatil (yukarıdaki tablo) bütün bir haftayı kapsar — bazen SADECE
+// tek bir gün için istisna gerekiyor (kullanıcı isteği, 2026 Aralık: "o
+// gün öğrencileri staja göndermedik, okulda tuttuk, o günü kapatacağım"
+// ya da MEB bir ara tatili son anda tek gün uzattı/kısalttı). Bu liste
+// Devamsızlık'ta (stajTakipOtomatikDurum) haftalık tatil kuralından
+// BAĞIMSIZ, en yüksek öncelikli bir "o tarih kapalı" işareti olarak
+// kullanılıyor — eşleşen gün resmi tatil ile AYNI şekilde (kapalı, boş
+// hücre) davranır.
+function addOzelKapaliGun() {
+  const t = ensureAkademikTakvim();
+  t.ozelKapaliGunler.push({ tarih: "", aciklama: "" });
+  save();
+  renderMain();
+}
+function updateOzelKapaliGun(idx, field, value) {
+  const t = ensureAkademikTakvim();
+  if (!t.ozelKapaliGunler[idx]) return;
+  t.ozelKapaliGunler[idx][field] = field === "tarih" ? value.trim() : value;
+  save();
+  renderMain();
+}
+function deleteOzelKapaliGun(idx) {
+  const t = ensureAkademikTakvim();
+  t.ozelKapaliGunler.splice(idx, 1);
+  save();
+  renderMain();
+}
+// stajTakipOtomatikDurum (Devamsızlık, bkz. yukarı) için: verilen tarih
+// Özel Kapalı Günler listesinde mi?
+function ozelKapaliGunMu(yil, ay, gun) {
+  const liste = (S.akademikTakvim && S.akademikTakvim.ozelKapaliGunler) || [];
+  const anahtar = String(gun).padStart(2, "0") + "." + String(ay).padStart(2, "0") + "." + yil;
+  return liste.some(k => k.tarih === anahtar);
+}
 function renderAkademikTakvimKarti() {
   const t = S.akademikTakvim;
   const st = (t && t.sinavTarihleri) || { d1s1: "", d1s2: "", d2s1: "", d2s2: "", d1pt: "", d2pt: "" };
@@ -10820,7 +10859,25 @@ function renderAkademikTakvimKarti() {
       <table><thead><tr><th style="width:50px;">No</th><th>Tarih Aralığı</th><th>Tatil mi?</th><th>Tatil / Not Adı</th></tr></thead>
       <tbody>${haftaRows || `<tr><td colspan="4" class="small">Yukarıdan Öğretim Yılı'nı yazın — 40 haftalık takvim otomatik oluşsun.</td></tr>`}</tbody></table>
     </div>
+    <h3 style="margin-top:16px;">Özel Kapalı Günler</h3>
+    <p class="small">Yukarıdaki tablo HAFTALIK tatil içindir. Burada ise TEK BİR güne özel bir kapatma ekleyebilirsiniz — ör. "o gün öğrencileri staja göndermedik, okulda tuttuk" ya da MEB bir ara tatili son anda tek gün uzattı/kısalttı. Eklediğiniz tarih, Devamsızlık çizelgesinde resmi tatil ile aynı şekilde (kapalı, boş hücre) görünür — tüm öğrenciler için geçerlidir.</p>
+    ${renderOzelKapaliGunlerTablosu()}
   </div>`;
+}
+function renderOzelKapaliGunlerTablosu() {
+  const liste = (S.akademikTakvim && S.akademikTakvim.ozelKapaliGunler) || [];
+  const rows = liste.map((k, i) => `
+    <tr>
+      <td><input type="text" placeholder="gg.aa.yyyy" value="${escHtml(k.tarih)}" style="width:120px" onchange="updateOzelKapaliGun(${i},'tarih',this.value)"></td>
+      <td><input type="text" placeholder="örn. Öğrenciler okulda tutuldu" value="${escHtml(k.aciklama)}" style="width:100%" onchange="updateOzelKapaliGun(${i},'aciklama',this.value)"></td>
+      <td class="no-print"><button class="btn danger" style="padding:2px 6px;font-size:10px;" onclick="deleteOzelKapaliGun(${i})">Sil</button></td>
+    </tr>`).join("");
+  return `
+    <div style="overflow-x:auto;">
+      <table><thead><tr><th style="width:130px;">Tarih</th><th>Açıklama</th><th class="no-print" style="width:50px;"></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="3" class="small">Henüz özel kapalı gün eklenmedi.</td></tr>`}</tbody></table>
+    </div>
+    <div class="row no-print" style="margin-top:8px;"><button class="btn" onclick="addOzelKapaliGun()">+ Kapalı Gün Ekle</button></div>`;
 }
 function viewAyarlar() {
   const k = S.kurumBilgileri;
