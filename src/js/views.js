@@ -1117,6 +1117,14 @@ function setStajTakipGunGrubu(id, grup) {
   if (st) st.gunGrubu = grup;
   save(); renderMain();
 }
+// AMP (okul-temelli, Anadolu Meslek Programı) / MESEM (işletme-temelli,
+// Mesleki Eğitim Merkezi) ayrımı — Dönem Not Fişi'nde ikisi AYRI çıktı
+// almak için süzülebiliyor (bkz. viewStajTakipNotFisi).
+function setStajTakipProgram(id, program) {
+  const st = S.stajdakiOgrenciler.find(x => x.id === id);
+  if (st && (program === "AMP" || program === "MESEM")) st.program = program;
+  save(); renderMain();
+}
 function deleteStajTakipOgrenci(id) {
   if (!confirm("Bu öğrenci \"Stajda Olan Öğrenciler\" listesinden silinsin mi? (Devamsızlık kayıtları da silinir. Staj Yerleştirme'deki kaydı etkilenmez.)")) return;
   S.stajdakiOgrenciler = S.stajdakiOgrenciler.filter(x => x.id !== id);
@@ -1157,7 +1165,7 @@ function addStajTakipOgrenci() {
   const dal = document.getElementById("sdo-new-dal").value.trim();
   const isletme = document.getElementById("sdo-new-isletme").value;
   if (!ad) { alert("Öğrenci adı girin."); return; }
-  S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif, okulNo, ad, dal, isletme, sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {} });
+  S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif, okulNo, ad, dal, isletme, sorumluOgretmenId: "", gunGrubu: "", program: "AMP", devamsizlik: {}, notFisi: {} });
   save(); renderMain();
 }
 // Staj Yerleştirme'de (gelecek/planlama listesi) otomatik ya da elle
@@ -1177,7 +1185,7 @@ function stajYerlestirmedenAktarUygula() {
   let eklenen = 0;
   S.students.filter(s => s.isletme).forEach(s => {
     if (mevcutAnahtarlar.has(stajTakipEslesmeAnahtari(s))) return;
-    S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif: s.sinif || "", okulNo: s.okulNo || "", ad: s.ad, dal: s.dal || "", isletme: s.isletme || "", sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {} });
+    S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif: s.sinif || "", okulNo: s.okulNo || "", ad: s.ad, dal: s.dal || "", isletme: s.isletme || "", sorumluOgretmenId: "", gunGrubu: "", program: "AMP", devamsizlik: {}, notFisi: {} });
     mevcutAnahtarlar.add(stajTakipEslesmeAnahtari(s));
     eklenen++;
   });
@@ -1212,7 +1220,7 @@ function stajTakipListedenTopluEkleUygula() {
   let eklenen = 0;
   ogrencilerForSinif(sinif).forEach(o => {
     if (mevcut.has(o.okulNo)) return;
-    S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif, okulNo: o.okulNo, ad: (o.ad + " " + o.soyad).trim(), dal, isletme: "", sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {} });
+    S.stajdakiOgrenciler.push({ id: uid("sdo"), sinif, okulNo: o.okulNo, ad: (o.ad + " " + o.soyad).trim(), dal, isletme: "", sorumluOgretmenId: "", gunGrubu: "", program: "AMP", devamsizlik: {}, notFisi: {} });
     eklenen++;
   });
   save(); closeModal(); renderMain();
@@ -1243,10 +1251,12 @@ function viewStajTakipOgrenciler() {
         <td class="print-only-cell">${escHtml(st.gunGrubu ? GROUP_LABELS[st.gunGrubu] : (islGruplari.length === 1 ? GROUP_LABELS[islGruplari[0]] : '—'))}</td>
         <td class="no-print"><select onchange="setStajTakipSorumluOgretmen('${st.id}', this.value)">${stajTakipOgretmenOptions(st.sorumluOgretmenId)}</select></td>
         <td class="print-only-cell">${escHtml(st.sorumluOgretmenId ? ((teacherById(st.sorumluOgretmenId) || {}).name || '—') : '—')}</td>
+        <td class="no-print"><select onchange="setStajTakipProgram('${st.id}', this.value)" title="Dönem Not Fişi'nde AMP/MESEM ayrı çıktı almak için"><option value="AMP" ${st.program !== "MESEM" ? "selected" : ""}>AMP</option><option value="MESEM" ${st.program === "MESEM" ? "selected" : ""}>MESEM</option></select></td>
+        <td class="print-only-cell">${escHtml(st.program === "MESEM" ? "MESEM" : "AMP")}</td>
         <td class="no-print"><div class="row" style="margin:0;"><button class="btn" onclick="editStajTakipOgrenci('${st.id}')">Düzenle</button><button class="btn danger" onclick="deleteStajTakipOgrenci('${st.id}')">Sil</button></div></td>
       </tr>`;
     }).join("");
-    return `<div class="card" style="overflow-x:auto;"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th>Dal</th><th>İşletme</th><th>Gün Grubu</th><th>Sorumlu Öğretmen</th><th class="no-print"></th></tr>${rows}</table></div>`;
+    return `<div class="card" style="overflow-x:auto;"><h2 style="margin-top:0;">${escHtml(sinif)}</h2><table><tr><th>Okul No</th><th>Ad Soyad</th><th>Dal</th><th>İşletme</th><th>Gün Grubu</th><th>Sorumlu Öğretmen</th><th>Program</th><th class="no-print"></th></tr>${rows}</table></div>`;
   }).join("") : `<div class="card"><p class="small">Henüz öğrenci eklenmedi.</p></div>`;
 
   return `
@@ -1528,8 +1538,16 @@ function viewStajTakipDevamsizlik() {
    doldurur, (*) işaretli) — ortalaması otomatik hesaplanır. */
 let activeStajNotFisiDonem = "1";
 let activeStajNotFisiIsletme = "ALL";
+// Program: AMP/MESEM öğrencileri aynı işletmede karışık olabiliyor, ayrı
+// çıktı almak için süzülebiliyor. Öğretmen: sorumlu öğretmen imzalatıp
+// getirdiği için müdür yardımcıları dosyaları öğretmen bazında ayırıyor —
+// o öğretmenin öğrencileri tek çıktıda, diğerleri hariç (kullanıcı isteği).
+let activeStajNotFisiProgram = "ALL";
+let activeStajNotFisiOgretmen = "ALL";
 function setStajNotFisiDonem(d) { activeStajNotFisiDonem = d; renderMain(); }
 function setStajNotFisiIsletme(v) { activeStajNotFisiIsletme = v; renderMain(); }
+function setStajNotFisiProgram(v) { activeStajNotFisiProgram = v; renderMain(); }
+function setStajNotFisiOgretmen(v) { activeStajNotFisiOgretmen = v; renderMain(); }
 function stajNotFisiBosAlan() {
   return { temrin1: "", temrin2: "", isHizmet1: "", isHizmet2: "", proje: "", deney: "", telafiPuani: "", telafiYok: false, beceriYarismasiPuani: "", beceriYok: false };
 }
@@ -1583,7 +1601,7 @@ function viewStajTakipNotFisi() {
   const k = S.kurumBilgileri;
   const ogretimYili = S.akademikTakvim ? S.akademikTakvim.ogretimYili : "";
   const isletmeAdlari = [...new Set(S.stajdakiOgrenciler.map(st => st.isletme).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"));
-  if (activeStajNotFisiIsletme !== "ALL" && activeStajNotFisiIsletme !== "BLANK" && !isletmeAdlari.includes(activeStajNotFisiIsletme)) activeStajNotFisiIsletme = "ALL";
+  if (activeStajNotFisiIsletme !== "ALL" && activeStajNotFisiIsletme !== "BLANK" && activeStajNotFisiIsletme !== "BLANK_NOALAN" && !isletmeAdlari.includes(activeStajNotFisiIsletme)) activeStajNotFisiIsletme = "ALL";
   const gosterilecekIsletmeler = activeStajNotFisiIsletme === "ALL" ? isletmeAdlari : [activeStajNotFisiIsletme];
   // Bu 6 alan (Temrin/İş-Hizmet/Proje/Deney işletme, Telafi/Beceri okul
   // tarafından) kağıt çıktıda İŞLETMEYE/OKULA GÖNDERİLİP ELLE DOLDURULACAK
@@ -1611,13 +1629,14 @@ function viewStajTakipNotFisi() {
       <td class="print-only-cell" style="text-align:center;${yok ? "font-weight:700;" : ""}">${yok ? "X" : escHtml(nf[field] || '')}</td>`;
   };
   // Ortak kart gövdesi (başlık + meta tablo + not tablosu + imza sirküsü) —
-  // gerçek işletme kartları ile aşağıdaki "Boş (Yazdırılabilir Şablon)"
-  // kartı AYNI yapıyı kullanır, farkları sadece işletme adı ve satırlar.
-  const notFisiKarti = (isletmeAdiGoster, rowsHtml, ekSinif) => `
+  // gerçek işletme kartları ile aşağıdaki iki "Boş" şablon AYNI yapıyı
+  // kullanır, farkları işletme adı/satırlar ve (alanGoster=false ise) Alan
+  // bilgisinin hiç basılmaması.
+  const notFisiKarti = (isletmeAdiGoster, rowsHtml, ekSinif, alanGoster) => `
     <div class="card${ekSinif} print-no-break" style="overflow-x:auto;margin-bottom:14px;">
-      ${belgeYazdirmaBasligi("Dönem Not Fişi — " + donem + ". Dönem")}
+      ${belgeYazdirmaBasligi("Dönem Not Fişi — " + donem + ". Dönem", alanGoster)}
       <p style="text-align:center;font-weight:700;margin:0 0 6px 0;">İŞLETMELERDE MESLEK EĞİTİMİ GÖREN ÖĞRENCİLERE AİT DÖNEM NOT FİŞİ</p>
-      <table style="margin-bottom:10px;"><tr><td><b>Okul/Kurumun Adı</b></td><td>${escHtml(k.okulAdi)} / ${escHtml(k.alanAdi)}</td><td><b>Öğretim Yılı</b></td><td>${escHtml(ogretimYili)}</td><td><b>Dönemi</b></td><td>${donem}. Dönem</td></tr>
+      <table style="margin-bottom:10px;"><tr><td><b>Okul/Kurumun Adı</b></td><td>${alanGoster === false ? escHtml(k.okulAdi) : escHtml(k.okulAdi) + " / " + escHtml(k.alanAdi)}</td><td><b>Öğretim Yılı</b></td><td>${escHtml(ogretimYili)}</td><td><b>Dönemi</b></td><td>${donem}. Dönem</td></tr>
       <tr><td><b>İşletmenin Adı</b></td><td colspan="5">${isletmeAdiGoster}</td></tr></table>
       <table style="table-layout:fixed;"><colgroup>
         <col style="width:5%"><col style="width:19%"><col style="width:6%">
@@ -1640,20 +1659,34 @@ function viewStajTakipNotFisi() {
       <table class="small" style="width:100%;border:none;margin-top:26px;"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup><tr>
         <td style="border:none;padding-top:34px;">Usta Öğretici / Eğitici Personel<br><br>İmza</td>
         <td style="border:none;padding-top:34px;">İşletme Yetkilisi<br><br>İmza</td>
-        <td style="border:none;padding-top:34px;">${escHtml(k.alanSefiUnvani || "Koor. Müdür Yardımcısı")}<br><br>İmza</td>
+        <td style="border:none;padding-top:34px;">${alanGoster === false ? "İlgili Alan Şefi" : escHtml(k.alanSefiUnvani || "Koor. Müdür Yardımcısı")}<br><br>İmza</td>
         <td style="border:none;padding-top:34px;">Okul/Kurum Müdürü<br><br>İmza</td>
       </tr></table>
     </div>`;
-  // "Boş (Yazdırılabilir Şablon)" seçili: gerçek öğrenci/işletme verisi hiç
-  // okunmaz — elle doldurulmak üzere 6 tamamen boş satırlı, tek kartlık bir
-  // şablon basılır (kullanıcı isteği: bazı işletmeler için önceden kayıtlı
-  // öğrenci yokken bile boş bir Dönem Not Fişi çıktısı elde edebilsin).
-  const gruplar = activeStajNotFisiIsletme === "BLANK"
-    ? notFisiKarti("&nbsp;", Array.from({ length: 6 }).map(() =>
-        `<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>`
-      ).join(""), "")
+  // "Boş" şablonlar seçili: gerçek öğrenci/işletme verisi hiç okunmaz —
+  // elle doldurulmak üzere 6 tamamen boş satırlı, tek kartlık bir şablon
+  // basılır (kullanıcı isteği: bazı işletmeler için önceden kayıtlı öğrenci
+  // yokken bile boş bir Dönem Not Fişi çıktısı elde edebilsin). İki ayrı
+  // seçenek var: kendi Alan'ımızın başlığıyla ("BLANK") ya da — bazı
+  // işletmeler hem bizim Alan'ımızdan hem BAŞKA alanlardan öğrenci alıyor,
+  // bu yüzden yanlış/eksik alan bilgisi basılmasın diye — Alan hiç
+  // belirtilmeden ("BLANK_NOALAN", kullanıcı isteği 2026 Aralık).
+  const bosSatirlarHtml = Array.from({ length: 6 }).map(() =>
+    `<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>`
+  ).join("");
+  // Program (AMP/MESEM) ve sorumlu Öğretmen süzgeçleri — işletme bazında
+  // gruplamadan ÖNCE tüm öğrenci listesine uygulanır, her işletme kartı
+  // sonra sadece kendi işletmesindeki (zaten süzülmüş) öğrencileri gösterir.
+  // Kullanıcı isteği: aynı işletmede AMP/MESEM karışık olabiliyor (ayrı
+  // çıktı istendi) ve öğretmenler kendi öğrencisini imzalatıp getirdiği
+  // için müdür yardımcıları dosyaları öğretmen bazında ayırabiliyor.
+  let notFisiBaseOgrenciler = S.stajdakiOgrenciler;
+  if (activeStajNotFisiProgram !== "ALL") notFisiBaseOgrenciler = notFisiBaseOgrenciler.filter(st => (st.program === "MESEM" ? "MESEM" : "AMP") === activeStajNotFisiProgram);
+  if (activeStajNotFisiOgretmen !== "ALL") notFisiBaseOgrenciler = notFisiBaseOgrenciler.filter(st => st.sorumluOgretmenId === activeStajNotFisiOgretmen);
+  const gruplar = activeStajNotFisiIsletme === "BLANK" ? notFisiKarti("&nbsp;", bosSatirlarHtml, "", true)
+    : activeStajNotFisiIsletme === "BLANK_NOALAN" ? notFisiKarti("&nbsp;", bosSatirlarHtml, "", false)
     : (gosterilecekIsletmeler.length ? gosterilecekIsletmeler.map((isletmeAdi, i) => {
-        const ogrenciler = S.stajdakiOgrenciler.filter(st => st.isletme === isletmeAdi);
+        const ogrenciler = notFisiBaseOgrenciler.filter(st => st.isletme === isletmeAdi);
         const rows = ogrenciler.map(st => {
           const ort = stajNotFisiOrtalama(st.notFisi && st.notFisi[donem]);
           const ortGosterim = ort === null ? "" : ort.toFixed(1);
@@ -1670,21 +1703,23 @@ function viewStajTakipNotFisi() {
             ${yokAlanInput(st, "beceriYarismasiPuani", "beceriYok", "Beceri Yarışması Puanı (*)")}
             <td style="text-align:center;font-weight:600;">${ortGosterim}</td><td class="small">${ortYazi}</td>
           </tr>`;
-        }).join("") || `<tr><td colspan="13" class="small">Bu işletmede öğrenci yok.</td></tr>`;
+        }).join("") || `<tr><td colspan="13" class="small">${activeStajNotFisiProgram !== "ALL" || activeStajNotFisiOgretmen !== "ALL" ? "Bu işletmede, seçilen süzgeçlere uyan öğrenci yok." : "Bu işletmede öğrenci yok."}</td></tr>`;
         // Kullanıcı isteği: her işletmenin Dönem Not Fişi KENDİ sayfasında,
         // karışık/iç içe değil ayrı ayrı çıksın — bir önceki işletmenin kartı
         // sayfanın neresinde bitmiş olursa olsun (ör. 2 öğrencilik kısa bir
         // işletme bile tek başına bir sayfa kaplar), ilk işletme hariç her
         // kartın önüne zorla sayfa sonu (.print-page-break) konuyor.
-        return notFisiKarti(escHtml(isletmeAdi), rows, i > 0 ? ' print-page-break' : '');
+        return notFisiKarti(escHtml(isletmeAdi), rows, i > 0 ? ' print-page-break' : '', true);
       }).join("") : `<div class="card small" style="text-align:center;padding:20px;">Henüz öğrenciye işletme ataması yapılmadı — Öğrenciler sekmesinden atayın.</div>`);
   return `
   <div class="card no-print">
     <h2>Dönem Not Fişi</h2>
-    <p class="small">Her işletme için, Mesleki ve Teknik Eğitim Yönetmeliği Madde 82 uyarınca dönem sonunda işletmeden alınan not fişini buraya işleyin: Temrin/İş-Hizmet'in (her biri 2 ayrı ölçüm) ve Proje/Deney'in işletme, Telafi Eğitim Puanı/Beceri Yarışması Puanı (*)'nın ise okul tarafından doldurulması gerekir — ortalama otomatik hesaplanır (Telafi/Beceri ortalamaya katılmaz). Bu iki puanı bir öğrenciye vermiyorsanız kutunun altındaki "Yok" işaretini kullanın — çıktıda boş kutu yerine "X" basılır.</p>
+    <p class="small">Her işletme için, Mesleki ve Teknik Eğitim Yönetmeliği Madde 82 uyarınca dönem sonunda işletmeden alınan not fişini buraya işleyin: Temrin/İş-Hizmet'in (her biri 2 ayrı ölçüm) ve Proje/Deney'in işletme, Telafi Eğitim Puanı/Beceri Yarışması Puanı (*)'nın ise okul tarafından doldurulması gerekir — ortalama otomatik hesaplanır (Telafi/Beceri ortalamaya katılmaz). Bu iki puanı bir öğrenciye vermiyorsanız kutunun altındaki "Yok" işaretini kullanın — çıktıda boş kutu yerine "X" basılır. Program ve Öğretmen süzgeçleriyle AMP/MESEM öğrencilerini ya da tek bir öğretmenin öğrencilerini ayrı ayrı çıktı alabilirsiniz (Program, Öğrenciler sekmesinden atanır).</p>
     <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;">
       <div><label class="small">Dönem</label><select onchange="setStajNotFisiDonem(this.value)"><option value="1" ${donem === "1" ? "selected" : ""}>1. Dönem</option><option value="2" ${donem === "2" ? "selected" : ""}>2. Dönem</option></select></div>
-      <div><label class="small">İşletme</label><select onchange="setStajNotFisiIsletme(this.value)"><option value="ALL" ${activeStajNotFisiIsletme === "ALL" ? "selected" : ""}>Tüm İşletmeler</option>${isletmeAdlari.map(ad => `<option value="${escHtml(ad)}" ${ad === activeStajNotFisiIsletme ? "selected" : ""}>${escHtml(ad)}</option>`).join("")}<option value="BLANK" ${activeStajNotFisiIsletme === "BLANK" ? "selected" : ""}>Boş (Yazdırılabilir Şablon)</option></select></div>
+      <div><label class="small">İşletme</label><select onchange="setStajNotFisiIsletme(this.value)"><option value="ALL" ${activeStajNotFisiIsletme === "ALL" ? "selected" : ""}>Tüm İşletmeler</option>${isletmeAdlari.map(ad => `<option value="${escHtml(ad)}" ${ad === activeStajNotFisiIsletme ? "selected" : ""}>${escHtml(ad)}</option>`).join("")}<option value="BLANK" ${activeStajNotFisiIsletme === "BLANK" ? "selected" : ""}>Boş (Yazdırılabilir Şablon)</option><option value="BLANK_NOALAN" ${activeStajNotFisiIsletme === "BLANK_NOALAN" ? "selected" : ""}>Boş (Alan Belirtilmeden)</option></select></div>
+      <div><label class="small">Program</label><select onchange="setStajNotFisiProgram(this.value)"><option value="ALL" ${activeStajNotFisiProgram === "ALL" ? "selected" : ""}>Tümü (AMP + MESEM)</option><option value="AMP" ${activeStajNotFisiProgram === "AMP" ? "selected" : ""}>Sadece AMP</option><option value="MESEM" ${activeStajNotFisiProgram === "MESEM" ? "selected" : ""}>Sadece MESEM</option></select></div>
+      <div><label class="small">Öğretmen</label><select onchange="setStajNotFisiOgretmen(this.value)"><option value="ALL" ${activeStajNotFisiOgretmen === "ALL" ? "selected" : ""}>Tüm Öğretmenler</option>${S.teachers.map(t => `<option value="${t.id}" ${t.id === activeStajNotFisiOgretmen ? "selected" : ""}>${escHtml(t.name)}</option>`).join("")}</select></div>
     </div>
     ${belgeAracCubugu("Dönem Not Fişi - " + donem + ". Dönem", true)}
   </div>
@@ -2713,14 +2748,18 @@ function sekmeDropdown(groupId, secenekler, aktifDeger, onSelectExprSablonu) {
     <div id="tabdd-${groupId}" class="tab-dropdown-menu">${items || '<div class="tab-dropdown-item small">Seçenek yok</div>'}</div>
   </div>`;
 }
-function belgeYazdirmaBasligi(altBaslik) {
+function belgeYazdirmaBasligi(altBaslik, alanGoster) {
   // Kullanıcı isteği: yazdırmada ne tarih/saat ne de gereksiz tekrar olsun —
   // sadece okul/alan adı ve belgenin kendi başlığı, ortalanmış ve tutarlı.
+  // alanGoster varsayılan true — sadece karma-alan işletmeler için (Dönem
+  // Not Fişi "Boş, Alan Belirtilmeden" şablonu) false geçilip Alan satırı
+  // bilerek basılmıyor (belge o işletmedeki HERHANGİ bir alanın öğrencisi
+  // için kullanılabilsin diye, kullanıcı isteği 2026 Aralık).
   const k = S.kurumBilgileri;
   return `<div class="print-doc-header print-only">
     ${k.logo ? `<img src="${k.logo}" class="logo">` : ""}
     <div class="okul">${escHtml(k.okulAdi)}</div>
-    ${k.alanAdi ? `<div class="alan">${escHtml(k.alanAdi)}</div>` : ""}
+    ${k.alanAdi && alanGoster !== false ? `<div class="alan">${escHtml(k.alanAdi)}</div>` : ""}
     ${altBaslik ? `<div class="baslik">${escHtml(altBaslik)}</div>` : ""}
   </div>`;
 }

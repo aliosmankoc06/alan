@@ -387,6 +387,20 @@ function normalizeState(s) {
     // Pzt-Salı-Çar hem Çar-Per-Cum öğrencisi alıyor) bu alan hangi grubu
     // TAKİP ETTİĞİNİ netleştirir (bkz. stajTakipOtomatikDurum, views.js).
     if (typeof st.gunGrubu !== "string") st.gunGrubu = "";
+    // Aynı işletmede hem okul-temelli (AMP — Anadolu Meslek Programı)
+    // hem de işletme-temelli (MESEM — Mesleki Eğitim Merkezi) öğrenci
+    // olabiliyor; ikisinin Dönem Not Fişi çıktısı AYRI alınmak isteniyor
+    // (kullanıcı isteği, 2026 Aralık). Bağımsız, elle değiştirilebilir bir
+    // alan — ama ilk migrasyonda kör "AMP" varsayımı yerine, zaten var olan
+    // Gün Grubu bilgisinden (GROUP_LABELS'taki "mesem" grubu, bkz. yukarı —
+    // işletme tek gruba aitse otomatik, değilse öğrencinin kendi seçimi)
+    // akıllıca tahmin ediliyor; sonradan elle düzeltilebilir.
+    if (st.program !== "AMP" && st.program !== "MESEM") {
+      const isl = s.isletmeler.find(i => i.name === st.isletme);
+      const islGruplari = (isl && isl.groups) || [];
+      const efektifGrup = st.gunGrubu || (islGruplari.length === 1 ? islGruplari[0] : "");
+      st.program = efektifGrup === "mesem" ? "MESEM" : "AMP";
+    }
     if (!st.devamsizlik || typeof st.devamsizlik !== "object") st.devamsizlik = {};
     if (!st.notFisi || typeof st.notFisi !== "object") st.notFisi = {};
     ["1", "2"].forEach(d => {
@@ -1638,7 +1652,7 @@ function normalizeState(s) {
       if (st.okulNo && mevcutOkulNolar.has(st.okulNo)) return;
       s.stajdakiOgrenciler.push({
         id: uid("sdo"), sinif: st.sinif || "", okulNo: st.okulNo || "", ad: st.ad || "",
-        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {}
+        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", program: "AMP", devamsizlik: {}, notFisi: {}
       });
       if (st.okulNo) mevcutOkulNolar.add(st.okulNo);
     });
@@ -1660,7 +1674,7 @@ function normalizeState(s) {
       if (st.okulNo && stajdakiOkulNolar.has(st.okulNo)) return false;
       s.stajdakiOgrenciler.push({
         id: uid("sdo"), sinif: st.sinif || "", okulNo: st.okulNo || "", ad: st.ad || "",
-        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", devamsizlik: {}, notFisi: {}
+        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", program: "AMP", devamsizlik: {}, notFisi: {}
       });
       if (st.okulNo) stajdakiOkulNolar.add(st.okulNo);
       return false;
