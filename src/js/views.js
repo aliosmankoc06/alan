@@ -1686,9 +1686,19 @@ function viewStajTakipNotFisi() {
   // — işletme içinde ayrıca Dal'a göre alt-gruplanıyor, ilk karşılaşılan
   // sırayla (rastgele/alfabetik değil). Tek dallı bir işletmede tek kart
   // çıkar, davranış öncekiyle birebir aynı kalır.
+  // Kullanıcı isteği: Öğretmen (ya da Program) süzgeci seçiliyken "hangi
+  // öğretmenin hangi işletmeye gittiğini" kullanıcı bilmek zorunda kalmasın
+  // — İşletme "Tüm İşletmeler" bırakıldığında sistem, süzgece hiç uyan
+  // öğrencisi olmayan işletmeleri (düzinelerce ilgisiz boş sayfa yerine)
+  // OTOMATİK atlasın, sadece süzgece uyan işletmeler basılsın. Kullanıcı
+  // BİR işletmeyi elle seçtiyse (İşletme "Tüm İşletmeler" değilse) bu
+  // atlama uygulanmaz — o zaman seçimi netleştiren "öğrenci yok" mesajı
+  // daha faydalı.
+  const filtreAktif = activeStajNotFisiProgram !== "ALL" || activeStajNotFisiOgretmen !== "ALL";
+  const otomatikAtla = filtreAktif && activeStajNotFisiIsletme === "ALL";
   const kartGruplari = gosterilecekIsletmeler.flatMap(isletmeAdi => {
     const ogrenciler = notFisiBaseOgrenciler.filter(st => st.isletme === isletmeAdi);
-    if (!ogrenciler.length) return [{ isletmeAdi, dal: null, ogrenciler: [] }];
+    if (!ogrenciler.length) return otomatikAtla ? [] : [{ isletmeAdi, dal: null, ogrenciler: [] }];
     const dalSirasi = [];
     const dalMap = {};
     ogrenciler.forEach(st => {
@@ -1730,11 +1740,11 @@ function viewStajTakipNotFisi() {
         // (.print-page-break) konuyor.
         const dalEtiket = grup.dal ? (DAL_LABELS[grup.dal] || grup.dal) : null;
         return notFisiKarti(escHtml(grup.isletmeAdi), rows, i > 0 ? ' print-page-break' : '', true, dalEtiket);
-      }).join("") : `<div class="card small" style="text-align:center;padding:20px;">Henüz öğrenciye işletme ataması yapılmadı — Öğrenciler sekmesinden atayın.</div>`);
+      }).join("") : `<div class="card small" style="text-align:center;padding:20px;">${filtreAktif ? "Seçilen Program/Öğretmen süzgecine uyan, işletmesi atanmış öğrenci bulunamadı." : "Henüz öğrenciye işletme ataması yapılmadı — Öğrenciler sekmesinden atayın."}</div>`);
   return `
   <div class="card no-print">
     <h2>Dönem Not Fişi</h2>
-    <p class="small">Her işletme için, Mesleki ve Teknik Eğitim Yönetmeliği Madde 82 uyarınca dönem sonunda işletmeden alınan not fişini buraya işleyin: Temrin/İş-Hizmet'in (her biri 2 ayrı ölçüm) ve Proje/Deney'in işletme, Telafi Eğitim Puanı/Beceri Yarışması Puanı (*)'nın ise okul tarafından doldurulması gerekir — ortalama otomatik hesaplanır (Telafi/Beceri ortalamaya katılmaz). Bu iki puanı bir öğrenciye vermiyorsanız kutunun altındaki "Yok" işaretini kullanın — çıktıda boş kutu yerine "X" basılır. Program ve Öğretmen süzgeçleriyle AMP/MESEM öğrencilerini ya da tek bir öğretmenin öğrencilerini ayrı ayrı çıktı alabilirsiniz (Program, Öğrenciler sekmesinden atanır).</p>
+    <p class="small">Her işletme için, Mesleki ve Teknik Eğitim Yönetmeliği Madde 82 uyarınca dönem sonunda işletmeden alınan not fişini buraya işleyin: Temrin/İş-Hizmet'in (her biri 2 ayrı ölçüm) ve Proje/Deney'in işletme, Telafi Eğitim Puanı/Beceri Yarışması Puanı (*)'nın ise okul tarafından doldurulması gerekir — ortalama otomatik hesaplanır (Telafi/Beceri ortalamaya katılmaz). Bu iki puanı bir öğrenciye vermiyorsanız kutunun altındaki "Yok" işaretini kullanın — çıktıda boş kutu yerine "X" basılır. Program ve Öğretmen süzgeçleriyle AMP/MESEM öğrencilerini ya da tek bir öğretmenin öğrencilerini ayrı ayrı çıktı alabilirsiniz (Program, Öğrenciler sekmesinden atanır) — İşletme "Tüm İşletmeler" bırakılırsa, seçtiğiniz öğretmenin/programın öğrencisi olmayan işletmeler otomatik atlanır, hangi öğretmenin hangi işletmeye gittiğini siz seçmek zorunda kalmazsınız.</p>
     <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;">
       <div><label class="small">Dönem</label><select onchange="setStajNotFisiDonem(this.value)"><option value="1" ${donem === "1" ? "selected" : ""}>1. Dönem</option><option value="2" ${donem === "2" ? "selected" : ""}>2. Dönem</option></select></div>
       <div><label class="small">İşletme</label><select onchange="setStajNotFisiIsletme(this.value)"><option value="ALL" ${activeStajNotFisiIsletme === "ALL" ? "selected" : ""}>Tüm İşletmeler</option>${isletmeAdlari.map(ad => `<option value="${escHtml(ad)}" ${ad === activeStajNotFisiIsletme ? "selected" : ""}>${escHtml(ad)}</option>`).join("")}<option value="BLANK" ${activeStajNotFisiIsletme === "BLANK" ? "selected" : ""}>Boş (Yazdırılabilir Şablon)</option><option value="BLANK_NOALAN" ${activeStajNotFisiIsletme === "BLANK_NOALAN" ? "selected" : ""}>Boş (Alan Belirtilmeden)</option></select></div>
