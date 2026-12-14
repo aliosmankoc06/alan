@@ -1530,19 +1530,53 @@ let activeStajNotFisiDonem = "1";
 let activeStajNotFisiIsletme = "ALL";
 function setStajNotFisiDonem(d) { activeStajNotFisiDonem = d; renderMain(); }
 function setStajNotFisiIsletme(v) { activeStajNotFisiIsletme = v; renderMain(); }
+function stajNotFisiBosAlan() {
+  return { temrin1: "", temrin2: "", isHizmet1: "", isHizmet2: "", proje: "", deney: "", telafiPuani: "", telafiYok: false, beceriYarismasiPuani: "", beceriYok: false };
+}
 function updateStajTakipNotFisiAlan(ogrenciId, donem, alan, value) {
   const st = S.stajdakiOgrenciler.find(x => x.id === ogrenciId);
   if (!st) return;
   if (!st.notFisi) st.notFisi = {};
-  if (!st.notFisi[donem]) st.notFisi[donem] = { temrin: "", isHizmet: "", proje: "", deney: "", telafiPuani: "", beceriYarismasiPuani: "" };
+  if (!st.notFisi[donem]) st.notFisi[donem] = stajNotFisiBosAlan();
   st.notFisi[donem][alan] = value.trim();
   save(); renderMain();
 }
+// (2026 Aralık, kullanıcı isteği) Telafi Eğitim Puanı ve Beceri Yarışması
+// Puanı bazı öğrencilere hiç verilmiyor olabilir — boş kutu bırakmak
+// "unutuldu" izlenimi veriyordu. Bu işaret çıktıda boş kutu yerine "X"
+// bastırıyor; alttaki stajNotFisiOrtalama zaten bu iki alanı hiç
+// hesaba katmadığı için (bkz. aşağıda) işaretli olsun olmasın ortalamayı
+// etkilemiyor.
+function toggleStajTakipNotFisiYok(ogrenciId, donem, yokAlan) {
+  const st = S.stajdakiOgrenciler.find(x => x.id === ogrenciId);
+  if (!st) return;
+  if (!st.notFisi) st.notFisi = {};
+  if (!st.notFisi[donem]) st.notFisi[donem] = stajNotFisiBosAlan();
+  st.notFisi[donem][yokAlan] = !st.notFisi[donem][yokAlan];
+  save(); renderMain();
+}
+// Resmi "Dönem Not Fişi" dört kategori üzerinden ortalama alır: Temrin,
+// İş-Hizmet, Proje, Deney (bkz. Kalfalık/Ustalık-Beceri Sınavı'ndaki
+// snDonemOrt ile AYNI yöntem, aynı resmi formül). Temrin ve İş-Hizmet'in
+// her biri kendi İKİ ölçümünün ortalaması, sonra dört kategori eşit
+// ağırlıkla ortalanıyor — düz 8 değeri birlikte ortalamak (eski hata)
+// Temrin+İş-Hizmet'e fiilen 2 kat ağırlık verirdi. Telafi Eğitim Puanı
+// ve Beceri Yarışması Puanı kasıtlı olarak bu hesaba HİÇ KATILMIYOR
+// (okul tarafından her öğrenciye verilmeyebilen, ayrı/opsiyonel puanlar).
 function stajNotFisiOrtalama(notFisiDonem) {
-  const alanlar = ["temrin", "isHizmet", "proje", "deney", "telafiPuani", "beceriYarismasiPuani"];
-  const degerler = alanlar.map(a => parseFloat((notFisiDonem || {})[a])).filter(v => !isNaN(v));
-  if (!degerler.length) return null;
-  return degerler.reduce((a, b) => a + b, 0) / degerler.length;
+  const nf = notFisiDonem || {};
+  const sayi = v => { const n = parseFloat(v); return v === "" || v === null || v === undefined || isNaN(n) ? null : n; };
+  const ortalamaDegeri = vals => {
+    const nums = vals.filter(v => v !== null);
+    return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+  };
+  const temrin = ortalamaDegeri([sayi(nf.temrin1), sayi(nf.temrin2)]);
+  const isHizmet = ortalamaDegeri([sayi(nf.isHizmet1), sayi(nf.isHizmet2)]);
+  const proje = sayi(nf.proje);
+  const deney = sayi(nf.deney);
+  const kategoriler = [temrin, isHizmet, proje, deney].filter(v => v !== null);
+  if (!kategoriler.length) return null;
+  return kategoriler.reduce((a, b) => a + b, 0) / kategoriler.length;
 }
 function viewStajTakipNotFisi() {
   const donem = activeStajNotFisiDonem;
@@ -1560,7 +1594,19 @@ function viewStajTakipNotFisi() {
   // doğru ("henüz hesaplanamadı" anlamında) kalmaya devam ediyor.
   const alanInput = (st, field, label) => {
     const nf = (st.notFisi && st.notFisi[donem]) || {};
-    return `<td class="no-print"><input type="number" min="0" max="100" style="width:55px;text-align:center;" value="${escHtml(nf[field] || '')}" title="${label}" onchange="updateStajTakipNotFisiAlan('${st.id}','${donem}','${field}',this.value)"></td><td class="print-only-cell" style="text-align:center;">${escHtml(nf[field] || '')}</td>`;
+    return `<td class="no-print"><input type="number" min="0" max="100" style="width:50px;text-align:center;" value="${escHtml(nf[field] || '')}" title="${label}" onchange="updateStajTakipNotFisiAlan('${st.id}','${donem}','${field}',this.value)"></td><td class="print-only-cell" style="text-align:center;">${escHtml(nf[field] || '')}</td>`;
+  };
+  // Telafi Eğitim Puanı/Beceri Yarışması Puanı: bazı öğrencilere hiç
+  // verilmiyor — "Yok" işaretlenirse çıktıda boş kutu yerine kalın "X"
+  // basılır (ortalamayı zaten etkilemiyor, bkz. stajNotFisiOrtalama).
+  const yokAlanInput = (st, field, yokField, label) => {
+    const nf = (st.notFisi && st.notFisi[donem]) || {};
+    const yok = !!nf[yokField];
+    return `<td class="no-print" style="text-align:center;">
+        <input type="number" min="0" max="100" style="width:50px;text-align:center;" ${yok ? "disabled" : ""} value="${escHtml(nf[field] || '')}" title="${label}" onchange="updateStajTakipNotFisiAlan('${st.id}','${donem}','${field}',this.value)">
+        <label class="small" style="display:block;margin-top:2px;white-space:nowrap;cursor:pointer;"><input type="checkbox" ${yok ? "checked" : ""} onchange="toggleStajTakipNotFisiYok('${st.id}','${donem}','${yokField}')"> Yok</label>
+      </td>
+      <td class="print-only-cell" style="text-align:center;${yok ? "font-weight:700;" : ""}">${yok ? "X" : escHtml(nf[field] || '')}</td>`;
   };
   const gruplar = gosterilecekIsletmeler.length ? gosterilecekIsletmeler.map((isletmeAdi, i) => {
     const ogrenciler = S.stajdakiOgrenciler.filter(st => st.isletme === isletmeAdi);
@@ -1570,15 +1616,17 @@ function viewStajTakipNotFisi() {
       const ortYazi = ort === null ? "—" : sayiYaziIleTr(Math.round(ort));
       return `<tr>
         <td>${escHtml(st.okulNo || '')}</td><td>${escHtml(st.ad)}</td><td>${escHtml(st.dal || '')}</td>
-        ${alanInput(st, "temrin", "Temrin")}
-        ${alanInput(st, "isHizmet", "İş-Hizmet")}
+        ${alanInput(st, "temrin1", "Temrin 1")}
+        ${alanInput(st, "temrin2", "Temrin 2")}
+        ${alanInput(st, "isHizmet1", "İş-Hizmet 1")}
+        ${alanInput(st, "isHizmet2", "İş-Hizmet 2")}
         ${alanInput(st, "proje", "Proje")}
         ${alanInput(st, "deney", "Deney")}
-        ${alanInput(st, "telafiPuani", "Telafi Eğitim Puanı (*)")}
-        ${alanInput(st, "beceriYarismasiPuani", "Beceri Yarışması Puanı (*)")}
+        ${yokAlanInput(st, "telafiPuani", "telafiYok", "Telafi Eğitim Puanı (*)")}
+        ${yokAlanInput(st, "beceriYarismasiPuani", "beceriYok", "Beceri Yarışması Puanı (*)")}
         <td style="text-align:center;font-weight:600;">${ortGosterim}</td><td class="small">${ortYazi}</td>
       </tr>`;
-    }).join("") || `<tr><td colspan="11" class="small">Bu işletmede öğrenci yok.</td></tr>`;
+    }).join("") || `<tr><td colspan="13" class="small">Bu işletmede öğrenci yok.</td></tr>`;
     // Kullanıcı isteği: her işletmenin Dönem Not Fişi KENDİ sayfasında,
     // karışık/iç içe değil ayrı ayrı çıksın — bir önceki işletmenin kartı
     // sayfanın neresinde bitmiş olursa olsun (ör. 2 öğrencilik kısa bir
@@ -1589,7 +1637,23 @@ function viewStajTakipNotFisi() {
       <p style="text-align:center;font-weight:700;margin:0 0 6px 0;">İŞLETMELERDE MESLEK EĞİTİMİ GÖREN ÖĞRENCİLERE AİT DÖNEM NOT FİŞİ</p>
       <table style="margin-bottom:10px;"><tr><td><b>Okul/Kurumun Adı</b></td><td>${escHtml(k.okulAdi)} / ${escHtml(k.alanAdi)}</td><td><b>Öğretim Yılı</b></td><td>${escHtml(ogretimYili)}</td><td><b>Dönemi</b></td><td>${donem}. Dönem</td></tr>
       <tr><td><b>İşletmenin Adı</b></td><td colspan="5">${escHtml(isletmeAdi)}</td></tr></table>
-      <table><thead><tr><th>No</th><th>Adı Soyadı</th><th>Dal</th><th>Temrin</th><th>İş-Hizmet</th><th>Proje</th><th>Deney</th><th>Telafi Eğt. P. (*)</th><th>Beceri Yarş. P. (*)</th><th>Ortalama<br>(Rakam)</th><th>Ortalama<br>(Yazı)</th></tr></thead>
+      <table style="table-layout:fixed;"><colgroup>
+        <col style="width:5%"><col style="width:19%"><col style="width:6%">
+        <col style="width:6%"><col style="width:6%"><col style="width:6%"><col style="width:6%">
+        <col style="width:6%"><col style="width:6%">
+        <col style="width:9%"><col style="width:9%">
+        <col style="width:8%"><col style="width:8%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th rowspan="2">No</th><th rowspan="2">Adı Soyadı</th><th rowspan="2">Dal</th>
+          <th colspan="2">Temrin</th><th colspan="2">İş-Hizmet</th>
+          <th rowspan="2">Proje</th><th rowspan="2">Deney</th>
+          <th rowspan="2">Telafi Eğt. P. (*)</th><th rowspan="2">Beceri Yarş. P. (*)</th>
+          <th rowspan="2">Ortalama<br>(Rakam)</th><th rowspan="2">Ortalama<br>(Yazı)</th>
+        </tr>
+        <tr><th>1</th><th>2</th><th>1</th><th>2</th></tr>
+      </thead>
       <tbody>${rows}</tbody></table>
       <table class="small" style="width:100%;border:none;margin-top:10px;"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup><tr>
         <td style="border:none;">Usta Öğretici / Eğitici Personel<br><br>İmza</td>
@@ -1602,7 +1666,7 @@ function viewStajTakipNotFisi() {
   return `
   <div class="card no-print">
     <h2>Dönem Not Fişi</h2>
-    <p class="small">Her işletme için, Mesleki ve Teknik Eğitim Yönetmeliği Madde 82 uyarınca dönem sonunda işletmeden alınan not fişini buraya işleyin: Temrin/İş-Hizmet/Proje/Deney işletme tarafından, Telafi Eğitim Puanı/Beceri Yarışması Puanı (*) ise okul tarafından doldurulur — ortalama otomatik hesaplanır.</p>
+    <p class="small">Her işletme için, Mesleki ve Teknik Eğitim Yönetmeliği Madde 82 uyarınca dönem sonunda işletmeden alınan not fişini buraya işleyin: Temrin/İş-Hizmet'in (her biri 2 ayrı ölçüm) ve Proje/Deney'in işletme, Telafi Eğitim Puanı/Beceri Yarışması Puanı (*)'nın ise okul tarafından doldurulması gerekir — ortalama otomatik hesaplanır (Telafi/Beceri ortalamaya katılmaz). Bu iki puanı bir öğrenciye vermiyorsanız kutunun altındaki "Yok" işaretini kullanın — çıktıda boş kutu yerine "X" basılır.</p>
     <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;">
       <div><label class="small">Dönem</label><select onchange="setStajNotFisiDonem(this.value)"><option value="1" ${donem === "1" ? "selected" : ""}>1. Dönem</option><option value="2" ${donem === "2" ? "selected" : ""}>2. Dönem</option></select></div>
       <div><label class="small">İşletme</label><select onchange="setStajNotFisiIsletme(this.value)"><option value="ALL" ${activeStajNotFisiIsletme === "ALL" ? "selected" : ""}>Tüm İşletmeler</option>${isletmeAdlari.map(ad => `<option value="${escHtml(ad)}" ${ad === activeStajNotFisiIsletme ? "selected" : ""}>${escHtml(ad)}</option>`).join("")}</select></div>

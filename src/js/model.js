@@ -391,9 +391,20 @@ function normalizeState(s) {
     if (!st.notFisi || typeof st.notFisi !== "object") st.notFisi = {};
     ["1", "2"].forEach(d => {
       if (!st.notFisi[d] || typeof st.notFisi[d] !== "object") st.notFisi[d] = {};
-      ["temrin", "isHizmet", "proje", "deney", "telafiPuani", "beceriYarismasiPuani"].forEach(f => {
-        if (typeof st.notFisi[d][f] !== "string") st.notFisi[d][f] = "";
+      const nf = st.notFisi[d];
+      // (2026 Aralık, kullanıcı isteği: resmi Dönem Not Fişi'nde Temrin ve
+      // İş-Hizmet her biri İKİ ayrı ölçüm — eski tek alanlı "temrin"/
+      // "isHizmet" kayıtları (varsa, gerçek girilmiş not kaybolmasın diye)
+      // birinci ölçüme (temrin1/isHizmet1) taşınıyor, ikincisi boş kalıyor.
+      if (typeof nf.temrin === "string" && nf.temrin !== "" && typeof nf.temrin1 !== "string") nf.temrin1 = nf.temrin;
+      if (typeof nf.isHizmet === "string" && nf.isHizmet !== "" && typeof nf.isHizmet1 !== "string") nf.isHizmet1 = nf.isHizmet;
+      delete nf.temrin;
+      delete nf.isHizmet;
+      ["temrin1", "temrin2", "isHizmet1", "isHizmet2", "proje", "deney", "telafiPuani", "beceriYarismasiPuani"].forEach(f => {
+        if (typeof nf[f] !== "string") nf[f] = "";
       });
+      if (typeof nf.telafiYok !== "boolean") nf.telafiYok = false;
+      if (typeof nf.beceriYok !== "boolean") nf.beceriYok = false;
     });
   });
   // Dal Yerleştirme: 10. sınıfa geçerken dal seçimi yapacak 9. sınıf
