@@ -10957,7 +10957,8 @@ function viewAyarlar() {
   ${renderDalTanimlariKarti()}
   ${renderOdaTanimlariKarti()}
   ${renderImzaSirkuleriKarti()}
-  ${renderSavedProgramsCard()}`;
+  ${renderSavedProgramsCard()}
+  ${renderBackupCard()}`;
 }
 const DAL_SUBE_HARFLERI = ["A", "B", "C", "D", "E", "F"];
 function dalChipHtml(d) {
