@@ -221,11 +221,12 @@ function setModule(id) {
   multiSelectMode = false;
   renderTabbar();
   renderMain();
+  window.scrollTo(0, 0);
 }
-function setTab(id) { activeTab = id; selectedTeacherCells.clear(); multiSelectMode = false; renderTabbar(); renderMain(); }
-function setDalYerlestirmeTab(id) { activeDalYerlestirmeTab = id; renderTabbar(); renderMain(); }
-function setStajTab(id) { activeStajTab = id; renderTabbar(); renderMain(); }
-function setStajTakipTab(id) { activeStajTakipTab = id; renderTabbar(); renderMain(); }
+function setTab(id) { activeTab = id; selectedTeacherCells.clear(); multiSelectMode = false; renderTabbar(); renderMain(); window.scrollTo(0, 0); }
+function setDalYerlestirmeTab(id) { activeDalYerlestirmeTab = id; renderTabbar(); renderMain(); window.scrollTo(0, 0); }
+function setStajTab(id) { activeStajTab = id; renderTabbar(); renderMain(); window.scrollTo(0, 0); }
+function setStajTakipTab(id) { activeStajTakipTab = id; renderTabbar(); renderMain(); window.scrollTo(0, 0); }
 
 // Birçok ekranda (Devamsızlık, Performans, Kalfalık/Ustalık vb.) tablo
 // ekrandan taşıyor — önceden kullanıcı bunu ancak fare/trackpad ile elle
@@ -256,10 +257,19 @@ function yatayKaydirmaButonlariniGuncelle() {
 // "return" olursa olsun) her zaman yatay kaydırma butonlarını güncelleyen
 // tek giriş noktası — gerçek içerik doldurma mantığı renderMainIcerik()'te.
 function renderMain() {
+  // Kullanıcı isteği (2026 Aralık): Devamsızlık'ta "Kontrol Edildi" gibi
+  // yerinde (in-place) bir durum değişikliğinde renderMain() tekrar
+  // çağrılınca sayfa başa sıçrıyordu ("zaman kaybı oluyor, seri bir
+  // şekilde işaretlensin"). İçerik yeniden basılsa da kaydırma konumu
+  // artık korunuyor — gerçek bir SEKME/MODÜL değişikliği (bkz. setModule,
+  // setTab, setDalYerlestirmeTab, setStajTab, setStajTakipTab) bu
+  // çağrıdan SONRA kendi window.scrollTo(0,0)'ını açıkça yapar.
+  const scrollY = window.scrollY;
   renderArsivBanner();
   if (!arsivGoruntulemeId) tumSiniflaraOtomatikOgretmenSayisiUygula();
   renderMainIcerik();
   yatayKaydirmaButonlariniGuncelle();
+  window.scrollTo(0, scrollY);
 }
 function renderMainIcerik() {
   const el = document.getElementById("main");
@@ -1409,12 +1419,12 @@ function stajTakipOtomatikDurum(st, yil, ay, gun) {
    → tekrar boş. Hafta sonu günleri ayrıca otomatik gösterilir, tıklanamaz. */
 const DEVAMSIZLIK_SIRASI = ["", "tamYok", "sabahYok", "ogledenSonraYok", "okulda", "resmiTatil"];
 const DEVAMSIZLIK_ETIKET = {
-  "": { kisa: "✓", ad: "Tam Gün Var (işletmede)" },
-  tamYok: { kisa: "YOK", ad: "Tam Gün Yok" },
-  sabahYok: { kisa: "S.Yok", ad: "Sabah Yok" },
-  ogledenSonraYok: { kisa: "ÖS.Yok", ad: "Öğleden Sonra Yok" },
-  okulda: { kisa: "Okul", ad: "Okulda (işletme günü değil)" },
-  resmiTatil: { kisa: "Tatil", ad: "Resmi Tatil" }
+  "": { kisa: "✓", yazdir: "✓", ad: "Tam Gün Var (işletmede)" },
+  tamYok: { kisa: "YOK", yazdir: "Y", ad: "Tam Gün Yok" },
+  sabahYok: { kisa: "S.Yok", yazdir: "S", ad: "Sabah Yok" },
+  ogledenSonraYok: { kisa: "ÖS.Yok", yazdir: "Ö", ad: "Öğleden Sonra Yok" },
+  okulda: { kisa: "Okul", yazdir: "Okul", ad: "Okulda (işletme günü değil)" },
+  resmiTatil: { kisa: "Tatil", yazdir: "Tatil", ad: "Resmi Tatil" }
 };
 // Önceden hücreye her tıklamada DEVAMSIZLIK_SIRASI boyunca sırayla
 // ilerliyordu — istenen durum son sıradaysa 5 kez tıklamak gerekiyordu.
@@ -1442,13 +1452,32 @@ function stajTakipDevamKontrolAnahtari(yil, ay) { return yil + "-" + String(ay).
 function stajTakipDevamKontrolEdildiMi(st, yil, ay) {
   return !!(st.devamKontrol && st.devamKontrol[stajTakipDevamKontrolAnahtari(yil, ay)]);
 }
-function toggleStajTakipDevamKontrol(ogrenciId, yil, ay) {
+// Kullanıcı isteği (2026 Aralık): "Kontrol Edildi" artık hangi öğretmenin
+// kontrol ettiğini de göstersin — "başkası da benim yerime attı diyebilir"
+// riskine karşı. Elle öğretmen SEÇİLMEZ (kullanıcı bunu istemedi) — buton
+// tıklandığında öğrencinin ZATEN kayıtlı sorumlu öğretmeni otomatik
+// okunup adı+tarih damgalanır.
+function stajTakipDevamKontrolBilgisi(st, yil, ay) {
+  const kayit = st.devamKontrol && st.devamKontrol[stajTakipDevamKontrolAnahtari(yil, ay)];
+  if (!kayit) return null;
+  if (kayit === true) return { ogretmenAd: "", tarihMetni: "" };
+  const tarihMetni = kayit.tarih ? new Date(kayit.tarih).toLocaleDateString("tr-TR") : "";
+  return { ogretmenAd: kayit.ogretmenAd || "", tarihMetni };
+}
+function stajTakipDevamKontrolOnayla(ogrenciId, yil, ay) {
   const st = S.stajdakiOgrenciler.find(x => x.id === ogrenciId);
   if (!st) return;
+  if (!st.sorumluOgretmenId) { alert("Bu öğrencinin sorumlu öğretmeni atanmamış.\nÖnce Staj Yerleştirme sekmesinden bu öğrenciye bir sorumlu öğretmen seçin."); return; }
+  const ogretmen = teacherById(st.sorumluOgretmenId);
+  if (!ogretmen) { alert("Bu öğrencinin sorumlu öğretmeni sistemde bulunamadı."); return; }
   if (!st.devamKontrol || typeof st.devamKontrol !== "object") st.devamKontrol = {};
-  const anahtar = stajTakipDevamKontrolAnahtari(yil, ay);
-  if (st.devamKontrol[anahtar]) delete st.devamKontrol[anahtar];
-  else st.devamKontrol[anahtar] = true;
+  st.devamKontrol[stajTakipDevamKontrolAnahtari(yil, ay)] = { ogretmenId: ogretmen.id, ogretmenAd: ogretmen.name, tarih: new Date().toISOString() };
+  save(); renderMain();
+}
+function stajTakipDevamKontrolGeriAl(ogrenciId, yil, ay) {
+  const st = S.stajdakiOgrenciler.find(x => x.id === ogrenciId);
+  if (!st || !st.devamKontrol) return;
+  delete st.devamKontrol[stajTakipDevamKontrolAnahtari(yil, ay)];
   save(); renderMain();
 }
 function stajTakipDevamsizlikOzet(st, yil, ay) {
@@ -1574,7 +1603,7 @@ function viewStajTakipDevamsizlik() {
         // .print-only-inline kullanılıyor (bu select no-print).
         return `<td class="small" style="text-align:center;padding:1px;${renk}" title="${escHtml(baslik)}">
           <select class="no-print" style="width:100%;border:none;background:transparent;text-align:center;font-size:11px;padding:1px 0;-webkit-appearance:none;-moz-appearance:none;appearance:none;${otomatikMi ? 'font-style:italic;' : ''}${renk}" onchange="stajTakipDevamsizlikDurumSec('${st.id}','${tarih}',this.value)">${secenekler}</select>
-          <span class="print-only-inline">${etiket.kisa}</span>
+          <span class="print-only-inline">${etiket.yazdir}</span>
         </td>`;
       }).join("");
       // Kullanıcı isteği (2026 Aralık): devamsızlık verisinden BAĞIMSIZ,
@@ -1584,11 +1613,20 @@ function viewStajTakipDevamsizlik() {
       // alınabilir). Herhangi bir gün elle değiştirilirse (bkz.
       // stajTakipDevamsizlikDurumSec) bu işaret otomatik kalkar — kontrol
       // edilmiş veri artık değişmiş olabilir, yeniden gözden geçirilmeli.
-      const kontrolEdildi = stajTakipDevamKontrolEdildiMi(st, yil, ay);
-      const kontrolHucresi = `<td class="small" style="text-align:center;">
-        <button class="btn no-print" style="padding:2px 6px;font-size:10px;white-space:nowrap;${kontrolEdildi ? "" : "background:var(--pending-bg);color:var(--pending-ink);border-color:var(--pending-ink);"}" onclick="toggleStajTakipDevamKontrol('${st.id}',${yil},${ay})" title="${kontrolEdildi ? "Tekrar ‘kontrol bekliyor’ yap" : "Bu ayı kontrol ettim olarak işaretle"}">${kontrolEdildi ? "✓ Kontrol Edildi" : "Kontrol Bekliyor"}</button>
-        <span class="print-only-cell">${kontrolEdildi ? "✓" : ""}</span>
-      </td>`;
+      // (2026 Aralık — ikinci güncelleme) Artık öğretmen SEÇİLMİYOR: buton
+      // öğrencinin kayıtlı sorumlu öğretmenini otomatik okuyup adı+tarihi
+      // damgalıyor — "başkası benim yerime attı" riskine karşı.
+      const kontrolBilgi = stajTakipDevamKontrolBilgisi(st, yil, ay);
+      const kontrolHucresi = kontrolBilgi
+        ? `<td class="small" style="text-align:center;">
+            <div class="no-print" style="line-height:1.3;">✓ ${escHtml(kontrolBilgi.ogretmenAd || "Kontrol Edildi")}${kontrolBilgi.tarihMetni ? `<br><span style="color:var(--ink-soft);font-size:9.5px;">${kontrolBilgi.tarihMetni}</span>` : ""}</div>
+            <button class="btn no-print" style="padding:2px 6px;font-size:10px;white-space:nowrap;margin-top:2px;" onclick="stajTakipDevamKontrolGeriAl('${st.id}',${yil},${ay})" title="Kontrolü geri al">Geri Al</button>
+            <span class="print-only-cell">✓ ${escHtml(kontrolBilgi.ogretmenAd || "")}</span>
+          </td>`
+        : `<td class="small" style="text-align:center;background:var(--pending-bg);">
+            <button class="btn no-print" style="padding:2px 6px;font-size:10px;white-space:nowrap;color:var(--pending-ink);border-color:var(--pending-ink);" onclick="stajTakipDevamKontrolOnayla('${st.id}',${yil},${ay})" title="Bu öğrencinin sorumlu öğretmeni adına, bu ayı kontrol ettim olarak işaretle">Kontrol Edildi</button>
+            <span class="print-only-cell" style="color:var(--pending-ink);">Bekliyor</span>
+          </td>`;
       return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(st.isletme || "")}">${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${gunler}<td class="small" style="text-align:center;">${tamYok} tam<br>${yarimYok} yarım</td><td class="small" style="text-align:center;">${esikAsildi ? `<span class="pill warn" title="Dönem eşiği aşıldı">${donemToplam.esdeger}</span>` : donemToplam.esdeger}</td>${kontrolHucresi}</tr>`;
     }).join("") : `<tr><td colspan="${colCount}" class="small">Önce Öğrenciler sekmesinden öğrenci ekleyin.</td></tr>`;
     // DİKKAT: bu kart KASITLI OLARAK .print-no-break AL MIYOR — Devamsızlık
@@ -1604,7 +1642,7 @@ function viewStajTakipDevamsizlik() {
       ${belgeYazdirmaBasligi("Staj Devamsızlık Çizelgesi — " + ayAdlari[ay - 1] + " " + yil + baslikEk)}
       <table class="staj-devam-tablo">${devamColgroup}<thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${headerGunler}<th>Toplam</th><th title="Tüm dönem, tam gün eşdeğeri">Dönem Toplam</th><th>Kontrol</th></tr></thead>
       <tbody>${rows}</tbody></table>
-      <p class="small" style="margin-top:8px;">✓: Tam Gün Var (işletmede) · YOK: Tam Gün Yok (devamsızlık) · S.Yok: Sabah Yok (devamsızlık) · ÖS.Yok: Öğleden Sonra Yok (devamsızlık) · Boş/gri hücre: Okulda ya da Resmi Tatil/Hafta Sonu (işletme günü değil, otomatik belirlenir)</p>
+      <p class="small" style="margin-top:8px;">✓: Tam Gün Var (işletmede) · Y: Tam Gün Yok (devamsızlık) · S: Sabah Yok (devamsızlık) · Ö: Öğleden Sonra Yok (devamsızlık) · Boş/gri hücre: Okulda ya da Resmi Tatil/Hafta Sonu (işletme günü değil, otomatik belirlenir)</p>
     </div>`;
   };
   // Kullanıcı isteği (2026 Aralık): Sınıf/Program süzgeçlerinden biri elle

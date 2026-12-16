@@ -404,7 +404,11 @@ function normalizeState(s) {
     if (!st.devamsizlik || typeof st.devamsizlik !== "object") st.devamsizlik = {};
     // Devamsızlık verisinden BAĞIMSIZ, salt "sorumlu öğretmen bu ayı
     // gözden geçirdi mi" işareti (kullanıcı isteği, 2026 Aralık — bkz.
-    // toggleStajTakipDevamKontrol, views.js). {"YYYY-MM": true} şeklinde.
+    // stajTakipDevamKontrolOnayla, views.js). {"YYYY-MM": {ogretmenId,
+    // ogretmenAd, tarih}} şeklinde — "hangi öğretmen kontrol etti"
+    // sorusuna cevap versin diye (2026 Aralık, ikinci güncelleme). Eski
+    // kayıtlardaki ham `true` değeri de (stajTakipDevamKontrolBilgisi,
+    // views.js) geriye dönük uyumlu okunur, migrasyon gerekmez.
     if (!st.devamKontrol || typeof st.devamKontrol !== "object") st.devamKontrol = {};
     if (!st.notFisi || typeof st.notFisi !== "object") st.notFisi = {};
     ["1", "2"].forEach(d => {
