@@ -402,6 +402,10 @@ function normalizeState(s) {
       st.program = efektifGrup === "mesem" ? "MESEM" : "AMP";
     }
     if (!st.devamsizlik || typeof st.devamsizlik !== "object") st.devamsizlik = {};
+    // Devamsızlık verisinden BAĞIMSIZ, salt "sorumlu öğretmen bu ayı
+    // gözden geçirdi mi" işareti (kullanıcı isteği, 2026 Aralık — bkz.
+    // toggleStajTakipDevamKontrol, views.js). {"YYYY-MM": true} şeklinde.
+    if (!st.devamKontrol || typeof st.devamKontrol !== "object") st.devamKontrol = {};
     if (!st.notFisi || typeof st.notFisi !== "object") st.notFisi = {};
     ["1", "2"].forEach(d => {
       if (!st.notFisi[d] || typeof st.notFisi[d] !== "object") st.notFisi[d] = {};
@@ -1660,7 +1664,7 @@ function normalizeState(s) {
       if (st.okulNo && mevcutOkulNolar.has(st.okulNo)) return;
       s.stajdakiOgrenciler.push({
         id: uid("sdo"), sinif: st.sinif || "", okulNo: st.okulNo || "", ad: st.ad || "",
-        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", program: "AMP", devamsizlik: {}, notFisi: {}
+        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", program: "AMP", devamsizlik: {}, devamKontrol: {}, notFisi: {}
       });
       if (st.okulNo) mevcutOkulNolar.add(st.okulNo);
     });
@@ -1682,7 +1686,7 @@ function normalizeState(s) {
       if (st.okulNo && stajdakiOkulNolar.has(st.okulNo)) return false;
       s.stajdakiOgrenciler.push({
         id: uid("sdo"), sinif: st.sinif || "", okulNo: st.okulNo || "", ad: st.ad || "",
-        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", program: "AMP", devamsizlik: {}, notFisi: {}
+        dal: st.dal || "", isletme: st.isletme || "", sorumluOgretmenId: "", gunGrubu: "", program: "AMP", devamsizlik: {}, devamKontrol: {}, notFisi: {}
       });
       if (st.okulNo) stajdakiOkulNolar.add(st.okulNo);
       return false;
