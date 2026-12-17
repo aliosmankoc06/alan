@@ -507,6 +507,214 @@ function renderBackupCard() {
     </div>
   </div>`;
 }
+/* ---- Öğretmen Bilgisayarlarından İçe Aktar ----
+   Atölye Envanter Takip ve Devamsızlık Takip, öğretmenler odasındaki ortak
+   bilgisayara kurulan, GİRİŞ GEREKTİRMEYEN, bağımsız (bu sisteme hiç bağlı
+   olmayan) programlar — bkz. /home/user/atolye-envanter-takip ve
+   /home/user/devamsizlik-takip. Öğretmenler oraya veri girdikçe, o veriyi
+   BU (buluta bağlı) sisteme taşımanın yolu: öğretmen o programda "Yedek
+   Al" yapar, o .json dosyasını buraya getirir, Alan Şefi burada "İçe
+   Aktar" düğmesine basar. applyImportedPayload'daki TAM yedek yüklemenin
+   aksine bu fonksiyonlar S'nin TAMAMININ üzerine yazmaz — sadece ilgili
+   alanları (makineler/bakım kartları/durum tespit formları ya da
+   öğrenciler/işletmeler/devamsızlık) var olan veriyle BİRLEŞTİRİR, geri
+   kalan her şeyi (Ders Programı, Yıllık Plan, Sınav vb.) olduğu gibi
+   bırakır. Eşleştirme id ÜZERİNDEN yapılamaz (iki program birbirinden
+   habersiz, id'leri bağımsız/rastgele üretiyor) — bunun yerine doğal
+   anahtar (makine: ad+lab+marka+model+seriNo — notlar kasıtlı olarak
+   anahtara DAHİL EDİLMEZ, çünkü notlar kullanıcı tarafından sonradan
+   düzenlenebilen/doldurulabilen bir alan (aşağıdaki "zaten var mı"
+   eşleştirmesinden sonraki eksik-alan-doldurma listesine bakın) — anahtara
+   dahil edilseydi, alan sisteminde notlar'ı düzenlenmiş bir makine artık
+   eşleşmeyip YANLIŞLIKLA YENİDEN eklenirdi. Bunun yerine aynı atölyede
+   birden fazla BİREBİR AYNI (ad+lab+marka+model+seriNo) gerçek makine
+   olabildiği durumlar (ör. 3 adet "ÜNİVERSAL TORNA TEZGAHI" / MAS 165 S,
+   sadece notlar'daki "Dijital göstergeli (1)/(2)/(3)" ile ayrılıyor)
+   aşağıda sırayla (karşılaşma sırasına göre) eşleştirilerek çözülür —
+   bkz. ictakipAtolyeEnvanterBirlestir içindeki mevcutGruplar/tuketilenSayac;
+   öğrenci: okulNo+ad; işletme/oda/öğretmen: ad)
+   kullanılır. Aynı dosya yanlışlıkla iki kez yüklenirse veri ikiye
+   katlanmasın diye her ekleme adımı önce "zaten var mı" kontrolü yapar. */
+function makineDogalAnahtari(m) {
+  return [m.ad, m.lab, m.marka, m.model, m.seriNo].map(v => (v || "").trim().toLowerCase()).join("|");
+}
+function ictakipAtolyeEnvanterBirlestir(disState) {
+  let yeniMakine = 0, guncellenenMakine = 0, yeniLog = 0, yeniBakimKarti = 0, yeniDurumTespit = 0, yeniOda = 0, yeniOgretmen = 0;
+
+  (disState.rooms || []).forEach(r => {
+    if (r.name && !S.rooms.some(x => x.name === r.name)) { S.rooms.push({ id: uid("r"), name: r.name }); yeniOda++; }
+  });
+  (disState.teachers || []).forEach(t => {
+    if (t.name && !S.teachers.some(x => x.name === t.name)) { S.teachers.push({ id: uid("t"), name: t.name }); yeniOgretmen++; }
+  });
+
+  const makineIdEslestirme = {}; // kaynak (standalone) makine id -> bu sistemdeki id
+  const disMakineler = (disState.envanter && disState.envanter.makineler) || [];
+  // İçe aktarım BAŞLAMADAN ÖNCEKİ mevcut makineleri anahtara göre grupla; bu
+  // sayede bu turda YENİ eklenen bir makine, aynı anahtarlı bir sonraki
+  // kaynak makineyle YANLIŞLIKLA eşleşmez (birebir aynı 2-3 makine olan
+  // durumlarda karşılaşma sırasına göre 1'e 1 eşleştirme sağlanır).
+  const mevcutGruplar = {};
+  S.envanter.makineler.forEach(m => {
+    const k = makineDogalAnahtari(m);
+    (mevcutGruplar[k] = mevcutGruplar[k] || []).push(m);
+  });
+  const tuketilenSayac = {};
+  disMakineler.forEach(dm => {
+    const anahtar = makineDogalAnahtari(dm);
+    const grup = mevcutGruplar[anahtar] || [];
+    const sayac = tuketilenSayac[anahtar] || 0;
+    let hedef = sayac < grup.length ? grup[sayac] : null;
+    tuketilenSayac[anahtar] = sayac + 1;
+    if (!hedef) {
+      hedef = Object.assign({}, dm, { id: uid("mk") });
+      S.envanter.makineler.push(hedef);
+      makineIdEslestirme[dm.id] = hedef.id;
+      yeniMakine++;
+      return;
+    }
+    makineIdEslestirme[dm.id] = hedef.id;
+    let degisti = false;
+    ["marka", "model", "seriNo", "durum", "satinAlmaTarihi", "tedarikci", "garantiSuresi", "motorGucu", "calismaGerilimi", "agirlik", "sorumluPersonel", "notlar"].forEach(f => {
+      if (dm[f] && !hedef[f]) { hedef[f] = dm[f]; degisti = true; }
+    });
+    if (dm.talimat) {
+      Object.keys(dm.talimat).forEach(f => {
+        if (dm.talimat[f] && !hedef.talimat[f]) { hedef.talimat[f] = dm.talimat[f]; degisti = true; }
+      });
+    }
+    ["arizaKayitlari", "onarimKayitlari", "bakimKayitlari", "yedekParcalar"].forEach(key => {
+      (dm[key] || []).forEach(kayit => {
+        const icerikAnahtari = JSON.stringify(Object.assign({}, kayit, { id: undefined }));
+        const varMi = (hedef[key] || []).some(x => JSON.stringify(Object.assign({}, x, { id: undefined })) === icerikAnahtari);
+        if (!varMi) { hedef[key].push(Object.assign({}, kayit, { id: uid("log") })); degisti = true; yeniLog++; }
+      });
+    });
+    if (degisti) guncellenenMakine++;
+  });
+
+  (disState.bakimKartlari || []).forEach(k => {
+    const yeniMakineId = makineIdEslestirme[k.makineId];
+    if (!yeniMakineId) return;
+    const zatenVarMi = S.bakimKartlari.some(x => x.makineId === yeniMakineId && x.tur === k.tur && x.ay === k.ay && x.olusturmaTarihi === k.olusturmaTarihi);
+    if (!zatenVarMi) {
+      S.bakimKartlari.push(Object.assign({}, k, { id: uid("bk"), makineId: yeniMakineId }));
+      yeniBakimKarti++;
+    }
+  });
+
+  (disState.durumTespitFormlari || []).forEach(f => {
+    const zatenVarMi = S.durumTespitFormlari.some(x => x.atolye === f.atolye && x.tarih === f.tarih);
+    if (!zatenVarMi) {
+      S.durumTespitFormlari.push(Object.assign({}, f, {
+        id: uid("dtf"),
+        satirlar: (f.satirlar || []).map(s => Object.assign({}, s, { id: uid("dtr") }))
+      }));
+      yeniDurumTespit++;
+    }
+  });
+
+  return "İçe aktarma tamamlandı:\n"
+    + "- " + yeniMakine + " yeni makine eklendi\n"
+    + "- " + guncellenenMakine + " makinenin eksik bilgisi tamamlandı (" + yeniLog + " yeni arıza/onarım/bakım/parça kaydı dahil)\n"
+    + "- " + yeniBakimKarti + " yeni bakım kartı eklendi\n"
+    + "- " + yeniDurumTespit + " yeni durum tespit formu eklendi"
+    + (yeniOda || yeniOgretmen ? "\n- " + yeniOda + " yeni oda, " + yeniOgretmen + " yeni öğretmen eklendi" : "");
+}
+function ogrenciDogalAnahtari(o) { return (o.okulNo || "").trim() + "|" + (o.ad || "").trim().toLowerCase(); }
+function ictakipDevamsizlikBirlestir(disState) {
+  let yeniIsletme = 0, yeniOgretmen = 0, yeniOgrenci = 0, guncellenenOgrenci = 0;
+
+  (disState.teachers || []).forEach(t => {
+    if (t.name && !S.teachers.some(x => x.name === t.name)) { S.teachers.push({ id: uid("t"), name: t.name }); yeniOgretmen++; }
+  });
+  (disState.isletmeler || []).forEach(isl => {
+    if (isl.name && !S.isletmeler.some(x => x.name === isl.name)) {
+      S.isletmeler.push(Object.assign({}, isl, { id: uid("isletme") }));
+      yeniIsletme++;
+    }
+  });
+
+  (disState.stajdakiOgrenciler || []).forEach(o => {
+    const anahtar = ogrenciDogalAnahtari(o);
+    let hedef = S.stajdakiOgrenciler.find(x => ogrenciDogalAnahtari(x) === anahtar);
+    if (!hedef) {
+      hedef = Object.assign({}, o, { id: uid("sdo") });
+      S.stajdakiOgrenciler.push(hedef);
+      yeniOgrenci++;
+      return;
+    }
+    // Devamsızlık/Kontrol Edildi/Not Fişi günlük-dönemlik girişlerde
+    // KAYNAK (öğretmenin standalone programda girdiği) taraf kazanır —
+    // orada hiç girilmemiş bir tarih buradaki mevcut veriyi SİLMEZ, ama
+    // orada girilmiş bir tarih buradakini (varsa) günceller; tek veri
+    // giriş noktası öğretmenler odasındaki bilgisayar olduğu sürece bu
+    // güvenlidir.
+    Object.assign(hedef.devamsizlik, o.devamsizlik || {});
+    Object.assign(hedef.devamKontrol, o.devamKontrol || {});
+    ["1", "2"].forEach(d => {
+      if (o.notFisi && o.notFisi[d]) Object.assign(hedef.notFisi[d], o.notFisi[d]);
+    });
+    guncellenenOgrenci++;
+  });
+
+  return "İçe aktarma tamamlandı:\n"
+    + "- " + yeniOgrenci + " yeni öğrenci eklendi\n"
+    + "- " + guncellenenOgrenci + " öğrencinin devamsızlık/not bilgisi güncellendi\n"
+    + "- " + yeniIsletme + " yeni işletme eklendi\n"
+    + "- " + yeniOgretmen + " yeni öğretmen eklendi";
+}
+function applyCompanionImport(raw, tip) {
+  let payload;
+  try { payload = JSON.parse(raw); } catch (e) { alert("Bu dosya okunamadı — geçerli bir yedek dosyası olduğundan emin olun."); return; }
+  const disState = payload.state || payload;
+  if (!disState || typeof disState !== "object") { alert("Bu dosya okunamadı — geçerli bir yedek dosyası olduğundan emin olun."); return; }
+  const programAdi = tip === "atolye" ? "Atölye Envanter Takip" : "Devamsızlık Takip";
+  if (!confirm(programAdi + " yedeğindeki bilgiler sisteme eklenecek/birleştirilecek (var olan farklı verileriniz silinmez, sadece eksik olanlar eklenir). Devam edilsin mi?")) return;
+  try {
+    const ozet = tip === "atolye" ? ictakipAtolyeEnvanterBirlestir(disState) : ictakipDevamsizlikBirlestir(disState);
+    save();
+    renderMain();
+    alert(ozet);
+  } catch (e) {
+    alert("İçe aktarma sırasında bir hata oluştu: " + (e && e.message ? e.message : "bilinmeyen hata"));
+  }
+}
+function triggerCompanionImport(tip) {
+  if (window.desktop && window.desktop.isElectron) {
+    window.desktop.openBackupDialog().then(filePath => {
+      if (!filePath) return;
+      window.desktop.readFile(filePath).then(raw => applyCompanionImport(raw, tip));
+    });
+    return;
+  }
+  document.getElementById(tip === "atolye" ? "companion-import-atolye-input" : "companion-import-devamsizlik-input").click();
+}
+function handleCompanionImportFile(input, tip) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    applyCompanionImport(e.target.result, tip);
+    input.value = "";
+  };
+  reader.readAsText(file);
+}
+function renderCompanionImportCard() {
+  const fileInputHtml = (window.desktop && window.desktop.isElectron) ? "" :
+    `<input type="file" id="companion-import-atolye-input" accept=".json" style="display:none" onchange="handleCompanionImportFile(this,'atolye')">
+     <input type="file" id="companion-import-devamsizlik-input" accept=".json" style="display:none" onchange="handleCompanionImportFile(this,'devamsizlik')">`;
+  return `
+  <div class="card">
+    <h2>Öğretmen Bilgisayarlarından İçe Aktar</h2>
+    <p class="small">Atölye Envanter Takip ve Devamsızlık Takip (öğretmenler odasındaki ortak bilgisayara kurulan, girişsiz, bağımsız programlar) kullanılıyorsa: önce o programda "Verilerimi İndir (Yedek Al)" yapın, sonra o .json dosyasını buradan yükleyin. Bu, şu anki verilerinizin ÜZERİNE YAZMAZ — sadece yeni/eksik makine, bakım kartı, durum tespit formu, öğrenci, işletme vb. bilgileri sisteme ekler/birleştirir. Aynı dosyayı tekrar yüklerseniz veriler ikiye katlanmaz.</p>
+    <div class="row" style="max-width:640px;flex-wrap:wrap;">
+      <button class="btn primary" onclick="triggerCompanionImport('atolye')">Atölye Envanter Takip'ten İçe Aktar</button>
+      <button class="btn primary" onclick="triggerCompanionImport('devamsizlik')">Devamsızlık Takip'ten İçe Aktar</button>
+      ${fileInputHtml}
+    </div>
+  </div>`;
+}
 function renderSavedProgramsCard() {
   const versions = loadVersions();
   const rows = versions.slice().reverse().map(v => {
@@ -10996,7 +11204,8 @@ function viewAyarlar() {
   ${renderOdaTanimlariKarti()}
   ${renderImzaSirkuleriKarti()}
   ${renderSavedProgramsCard()}
-  ${renderBackupCard()}`;
+  ${renderBackupCard()}
+  ${renderCompanionImportCard()}`;
 }
 const DAL_SUBE_HARFLERI = ["A", "B", "C", "D", "E", "F"];
 function dalChipHtml(d) {
