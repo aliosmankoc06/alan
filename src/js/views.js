@@ -1557,6 +1557,42 @@ let stajTakipDevamOgretmenFiltre = "ALL";
 // mantık (Program süzgeci).
 let stajTakipDevamSinifFiltre = "ALL";
 let stajTakipDevamProgramFiltre = "ALL";
+// Kullanıcı isteği (2026 Aralık): bazı işletmeler (ör. TKİ) devamsızlık
+// bilgisini okula hiç bildirmiyor; öğretmen her ay bu öğrencilerin
+// günlerini teker teker "bilinmiyor" yapmak zorunda kalmasın diye, seçili
+// işletmenin seçili aydaki TÜM işletme günlerini tek butonla "Bilinmiyor"
+// durumuna getiren toplu işlem. Sadece gerçekten işletme günü olan (hafta
+// sonu/resmi tatil/okul günü OLMAYAN) günlere dokunur.
+let stajTakipDevamIsletmeTemizleSecimi = "";
+function setStajTakipDevamIsletmeTemizleSecimi(v) {
+  stajTakipDevamIsletmeTemizleSecimi = v || "";
+  renderMain();
+}
+function stajTakipIsletmeDevamsizlikBilinmiyorYap() {
+  const isletmeAdi = stajTakipDevamIsletmeTemizleSecimi;
+  if (!isletmeAdi) { alert("Önce bir işletme seçin."); return; }
+  const yil = stajTakipDevamYil, ay = stajTakipDevamAy;
+  const ogrenciler = S.stajdakiOgrenciler.filter(st => st.isletme === isletmeAdi);
+  if (!ogrenciler.length) { alert(isletmeAdi + " işletmesinde kayıtlı öğrenci yok."); return; }
+  const ayAdlari = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  if (!confirm(isletmeAdi + " işletmesindeki " + ogrenciler.length + " öğrencinin " + ayAdlari[ay - 1] + " " + yil + " ayındaki işletme günleri "
+    + "\"Bilinmiyor\" (veri gelmedi) olarak işaretlenecek — o günlerin mevcut işaretleri (varsa) üzerine yazılacak. "
+    + "Gerektiğinde yine açılır listeden elle düzeltebilirsiniz. Devam edilsin mi?")) return;
+  const gunSayisi = ayGunSayisi(yil, ay);
+  let etkilenenGun = 0;
+  ogrenciler.forEach(st => {
+    if (!st.devamsizlik || typeof st.devamsizlik !== "object") st.devamsizlik = {};
+    for (let g = 1; g <= gunSayisi; g++) {
+      if (haftaSonuMu(yil, ay, g)) continue;
+      const otomatik = stajTakipOtomatikDurum(st, yil, ay, g);
+      if (otomatik === "resmiTatil" || otomatik === "okulda") continue;
+      st.devamsizlik[stajTakipTarihAnahtari(yil, ay, g)] = "bilinmiyor";
+      etkilenenGun++;
+    }
+  });
+  save(); renderMain();
+  alert(ogrenciler.length + " öğrencinin toplam " + etkilenenGun + " günü \"Bilinmiyor\" olarak işaretlendi.");
+}
 function setStajTakipDevamDonem(yil, ay) {
   stajTakipDevamYil = parseInt(yil, 10) || stajTakipDevamYil;
   stajTakipDevamAy = parseInt(ay, 10) || stajTakipDevamAy;
@@ -1625,12 +1661,22 @@ function stajTakipOtomatikDurum(st, yil, ay, gun) {
 /* Hücreye her tıklamada sırayla ilerler: boş (Tam Gün Var) → Tam Gün Yok →
    Sabah Yok → Öğleden Sonra Yok → Okulda (işletme günü değil) → Resmi Tatil
    → tekrar boş. Hafta sonu günleri ayrıca otomatik gösterilir, tıklanamaz. */
-const DEVAMSIZLIK_SIRASI = ["", "tamYok", "sabahYok", "ogledenSonraYok", "okulda", "resmiTatil"];
+const DEVAMSIZLIK_SIRASI = ["", "tamYok", "sabahYok", "ogledenSonraYok", "bilinmiyor", "okulda", "resmiTatil"];
 const DEVAMSIZLIK_ETIKET = {
   "": { kisa: "✓", yazdir: "✓", ad: "Tam Gün Var (işletmede)" },
   tamYok: { kisa: "YOK", yazdir: "Y", ad: "Tam Gün Yok" },
   sabahYok: { kisa: "S.Yok", yazdir: "S", ad: "Sabah Yok" },
   ogledenSonraYok: { kisa: "ÖS.Yok", yazdir: "Ö", ad: "Öğleden Sonra Yok" },
+  // Kullanıcı isteği (2026 Aralık): bazı işletmeler (ör. TKİ/İl/İlçe Milli
+  // Eğitim'e bağlı kamu kurumları) günlük devamsızlık bilgisini OKULA HİÇ
+  // BİLDİRMİYOR — öğretmen her gün için gerçek bilgisi olmadan "Var"
+  // görünmesin diye BOŞ bırakabilsin istendi. Basit silme (delete
+  // st.devamsizlik[tarih]) işe yaramaz çünkü otomatik varsayılan zaten "Var"
+  // (bkz. stajTakipOtomatikDurum'un boş dönen hali) — bu yüzden AYRI bir
+  // durum değeri olarak tutuluyor. "okulda"/"resmiTatil" gibi kapalı/elle
+  // değiştirilemez DEĞİL — açılır listeden istenen an gerçek bir duruma
+  // (Var/Yok vb.) çevrilebilir ("gerekirse yeniden elden gireriz").
+  bilinmiyor: { kisa: "—", yazdir: "—", ad: "Bilinmiyor (işletmeden veri gelmiyor, gerektiğinde elle girilir)" },
   okulda: { kisa: "Okul", yazdir: "Okul", ad: "Okulda (işletme günü değil)" },
   resmiTatil: { kisa: "Tatil", yazdir: "Tatil", ad: "Resmi Tatil" }
 };
@@ -1794,7 +1840,9 @@ function viewStajTakipDevamsizlik() {
         // "Var" artık kelime yerine onay tiki (✓) ile gösteriliyor — kullanıcı
         // isteği: işletmede olduğu her gün için "Var Var Var" yazısı çıktıda
         // göz kirliliği yapıyordu, kısa/belirgin bir onay işareti istendi.
-        const renk = durum === "tamYok" || durum === "sabahYok" || durum === "ogledenSonraYok" ? "color:var(--warn);font-weight:600;" : "color:var(--teal-ink);font-weight:700;";
+        const renk = durum === "tamYok" || durum === "sabahYok" || durum === "ogledenSonraYok" ? "color:var(--warn);font-weight:600;"
+          : durum === "bilinmiyor" ? "color:var(--ink-soft);font-weight:400;"
+          : "color:var(--teal-ink);font-weight:700;";
         const baslik = otomatikMi && durum ? etiket.ad + " (otomatik — gün grubuna/takvime göre, elle değiştirilebilir)" : etiket.ad;
         // Önceden tıklandıkça sırayla ilerliyordu (istenen durum son sıradaysa
         // 5 kez tıklamak gerekiyordu) — artık açılır listeden istenen durum
@@ -1850,7 +1898,7 @@ function viewStajTakipDevamsizlik() {
       ${belgeYazdirmaBasligi("Staj Devamsızlık Çizelgesi — " + ayAdlari[ay - 1] + " " + yil + baslikEk)}
       <table class="staj-devam-tablo">${devamColgroup}<thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${headerGunler}<th>Toplam</th><th title="Tüm dönem, tam gün eşdeğeri">Dönem Toplam</th><th>Kontrol</th></tr></thead>
       <tbody>${rows}</tbody></table>
-      <p class="small" style="margin-top:8px;">✓: Tam Gün Var (işletmede) · Y: Tam Gün Yok (devamsızlık) · S: Sabah Yok (devamsızlık) · Ö: Öğleden Sonra Yok (devamsızlık) · Boş/gri hücre: Okulda ya da Resmi Tatil/Hafta Sonu (işletme günü değil, otomatik belirlenir)</p>
+      <p class="small" style="margin-top:8px;">✓: Tam Gün Var (işletmede) · Y: Tam Gün Yok (devamsızlık) · S: Sabah Yok (devamsızlık) · Ö: Öğleden Sonra Yok (devamsızlık) · —: Bilinmiyor (işletmeden veri gelmiyor, gerektiğinde elle girilir) · Boş/gri hücre: Okulda ya da Resmi Tatil/Hafta Sonu (işletme günü değil, otomatik belirlenir)</p>
     </div>`;
   };
   // Kullanıcı isteği (2026 Aralık): Sınıf/Program süzgeçlerinden biri elle
@@ -1887,6 +1935,16 @@ function viewStajTakipDevamsizlik() {
       <div><label class="small">Program</label><select onchange="setStajTakipDevamProgramFiltre(this.value)"><option value="ALL" ${stajTakipDevamProgramFiltre === "ALL" ? "selected" : ""}>Tümü (AMP + MESEM)</option><option value="AMP" ${stajTakipDevamProgramFiltre === "AMP" ? "selected" : ""}>Sadece AMP</option><option value="MESEM" ${stajTakipDevamProgramFiltre === "MESEM" ? "selected" : ""}>Sadece MESEM</option></select></div>
       <div><label class="small">Sorumlu Öğretmen</label><select onchange="setStajTakipDevamOgretmenFiltre(this.value)"><option value="ALL" ${stajTakipDevamOgretmenFiltre === "ALL" ? "selected" : ""}>Tüm Öğretmenler</option>${ogretmenSecenekleri}</select></div>
       <div><label class="small" title="Dönem toplamında (yarım gün = 0.5) bu sayıya ulaşan/geçen öğrenci kırmızı işaretlenir ve Ana Sayfa'da uyarı verir. Boş bırakılırsa uyarı kapalı kalır.">Devamsızlık Uyarı Eşiği (tam gün)</label><input type="number" min="0" step="0.5" placeholder="kapalı" value="${S.stajDevamsizlikEsigi || ''}" style="width:110px" onchange="setStajDevamsizlikEsigi(this.value)"></div>
+    </div>
+    <div class="row no-print" style="flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);">
+      <div>
+        <label class="small" title="Devamsızlık bilgisini okula hiç bildirmeyen işletmeler için (ör. TKİ) — o işletmedeki öğrencilerin seçili aydaki işletme günlerini tek seferde 'Bilinmiyor' yapar.">İşletmeden Veri Gelmiyorsa</label>
+        <select onchange="setStajTakipDevamIsletmeTemizleSecimi(this.value)">
+          <option value="">— işletme seç —</option>
+          ${S.isletmeler.map(i => `<option value="${escHtml(i.name)}" ${i.name === stajTakipDevamIsletmeTemizleSecimi ? "selected" : ""}>${escHtml(i.name)}</option>`).join("")}
+        </select>
+      </div>
+      <div><button class="btn" onclick="stajTakipIsletmeDevamsizlikBilinmiyorYap()" title="Seçili işletmedeki öğrencilerin bu ayki işletme günlerini 'Bilinmiyor' yapar">Bu Ayı "Bilinmiyor" Yap</button></div>
     </div>
     ${belgeAracCubugu("Devamsızlık - " + ayAdlari[ay - 1] + " " + yil, true)}
   </div>
