@@ -1568,6 +1568,51 @@ function setStajTakipDevamIsletmeTemizleSecimi(v) {
   stajTakipDevamIsletmeTemizleSecimi = v || "";
   renderMain();
 }
+// Kullanıcı isteği (2026 Aralık): günlük ızgaradaki "Dönem Toplam" sütunu
+// kaldırıldı (kafa karıştırıyordu — ay bazlı Toplam ile aynı satırda
+// karışıyordu); bunun yerine SADECE aylık toplamları (ay ay, yan yana)
+// gösteren ayrı bir görünüm eklendi.
+let stajTakipDevamAltGorunum = "gunluk";
+function setStajTakipDevamAltGorunum(v) { stajTakipDevamAltGorunum = v === "aylik" ? "aylik" : "gunluk"; renderMain(); }
+// Bir öğrenci listesinde (zaten süzülmüş) fiilen devamsızlık kaydı geçen
+// TÜM ayları ("YYYY-AA") toplar — sadece halihazırda veri olan aylar
+// sütun olarak gösterilsin diye (okulun ilk gününden beri boş sütunlar
+// basılmasın). Seçili ay/yıl, veri olmasa bile her zaman dahil edilir.
+function stajTakipTumAylarListesi(liste) {
+  const ayAnahtarlari = new Set();
+  liste.forEach(st => Object.keys(st.devamsizlik || {}).forEach(tarih => { if (/^\d{4}-\d{2}/.test(tarih)) ayAnahtarlari.add(tarih.slice(0, 7)); }));
+  ayAnahtarlari.add(stajTakipDevamYil + "-" + String(stajTakipDevamAy).padStart(2, "0"));
+  return [...ayAnahtarlari].sort();
+}
+function renderStajTakipDevamAylikToplamlar(liste, baslikEk, ekSinif) {
+  const ayAdlari = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  const aylar = stajTakipTumAylarListesi(liste);
+  const ayBasliklari = aylar.map(a => { const [y, m] = a.split("-").map(Number); return `<th style="min-width:60px;">${ayAdlari[m - 1]}<br>${y}</th>`; }).join("");
+  const ayGenislik = (43 / Math.max(aylar.length, 1)).toFixed(3);
+  const aylikColgroup = `<colgroup><col style="width:8%"><col style="width:14%"><col style="width:14%"><col style="width:11%">${
+    aylar.map(() => `<col style="width:${ayGenislik}%">`).join("")
+  }<col style="width:10%"></colgroup>`;
+  const rows = liste.length ? liste.map(st => {
+    const ogretmenAdi = st.sorumluOgretmenId ? ((teacherById(st.sorumluOgretmenId) || {}).name || "—") : "—";
+    const ayHucreleri = aylar.map(a => {
+      const [y, m] = a.split("-").map(Number);
+      const { tamYok, yarimYok } = stajTakipDevamsizlikOzet(st, y, m);
+      const esdeger = tamYok + yarimYok * 0.5;
+      if (!esdeger) return `<td class="small" style="text-align:center;color:var(--ink-soft);">—</td>`;
+      return `<td class="small" style="text-align:center;" title="${tamYok} tam gün, ${yarimYok} yarım gün">${esdeger}</td>`;
+    }).join("");
+    const donemToplam = stajTakipDevamsizlikDonemToplam(st);
+    const esikAsildi = S.stajDevamsizlikEsigi && donemToplam.esdeger >= S.stajDevamsizlikEsigi;
+    return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(st.isletme || "")}">${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${ayHucreleri}<td class="small" style="text-align:center;">${esikAsildi ? `<span class="pill warn" title="Devamsızlık uyarı eşiği aşıldı">${donemToplam.esdeger}</span>` : donemToplam.esdeger}</td></tr>`;
+  }).join("") : `<tr><td colspan="${5 + aylar.length}" class="small">Önce Öğrenciler sekmesinden öğrenci ekleyin.</td></tr>`;
+  return `
+  <div class="card${ekSinif || ""}" style="overflow-x:auto;">
+    ${belgeYazdirmaBasligi("Staj Devamsızlık — Aylık Toplamlar" + (baslikEk || ""))}
+    <table class="staj-devam-tablo">${aylikColgroup}<thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${ayBasliklari}<th title="Tüm dönem, tam gün eşdeğeri">Dönem Toplam</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <p class="small" style="margin-top:8px;">Her ay sütunu o ayın tam gün eşdeğeri devamsızlığını gösterir (yarım gün = 0.5) — fareyle üzerine gelince tam/yarım gün dağılımı görünür. "—": o ay için hiç devamsızlık kaydı yok. Dönem Toplam, kayıtlı TÜM ayların toplamıdır.</p>
+  </div>`;
+}
 function stajTakipIsletmeDevamsizlikBilinmiyorYap() {
   const isletmeAdi = stajTakipDevamIsletmeTemizleSecimi;
   if (!isletmeAdi) { alert("Önce bir işletme seçin."); return; }
@@ -1792,19 +1837,20 @@ function viewStajTakipDevamsizlik() {
   const baslikAciklama = baslikParcalari.length ? ` — ${baslikParcalari.join(", ")}` : "";
   const headerGunler = Array.from({ length: gunSayisi }, (_, i) => i + 1)
     .map(g => `<th style="${haftaSonuMu(yil, ay, g) ? "background:var(--panel-2);color:var(--ink-soft);" : ""}min-width:36px;">${g}</th>`).join("");
-  const colCount = 7 + gunSayisi;
-  // Sınıf+Ad Soyad+İşletme+Sorumlu Öğretmen+gün sayısı kadar gün+Toplam+Dönem
-  // Toplam+Kontrol = değişken sayıda (28-31 gün) sütun. colgroup olmadan
-  // yazdırmada tarayıcı her sütunü içeriğine göre genişletip tabloyu sayfa
-  // genişliğinin (ör. A4 yatay) 2-3 katına çıkarıyordu — son günler ve en
-  // kritik sütunlar (Toplam/Dönem Toplam, devamsızlık eşiği uyarısını
-  // taşıyor) sayfa kenarından kırpılıp tamamen kayboluyordu (denetimde
-  // bulundu, gerçek PDF'te doğrulandı). Gün sayısı aya göre değiştiği için
-  // colgroup JS'te dinamik üretiliyor.
-  const gunGenislik = (41 / gunSayisi).toFixed(3);
+  const colCount = 6 + gunSayisi;
+  // Sınıf+Ad Soyad+İşletme+Sorumlu Öğretmen+gün sayısı kadar gün+Toplam+
+  // Kontrol = değişken sayıda (28-31 gün) sütun. colgroup olmadan yazdırmada
+  // tarayıcı her sütunü içeriğine göre genişletip tabloyu sayfa genişliğinin
+  // (ör. A4 yatay) 2-3 katına çıkarıyordu — son günler ve en kritik sütunlar
+  // sayfa kenarından kırpılıp tamamen kayboluyordu (denetimde bulundu,
+  // gerçek PDF'te doğrulandı). Gün sayısı aya göre değiştiği için colgroup
+  // JS'te dinamik üretiliyor. (2026 Aralık: "Dönem Toplam" sütunu kullanıcı
+  // isteğiyle bu günlük ızgaradan kaldırıldı — bkz. aşağıdaki "Aylık
+  // Toplamlar" görünümü; boşalan 8% gün sütunlarına eklendi.)
+  const gunGenislik = (49 / gunSayisi).toFixed(3);
   const devamColgroup = `<colgroup><col style="width:5%"><col style="width:11%"><col style="width:11%"><col style="width:9%">${
     Array.from({ length: gunSayisi }, () => `<col style="width:${gunGenislik}%">`).join("")
-  }<col style="width:7%"><col style="width:8%"><col style="width:8%"></colgroup>`;
+  }<col style="width:7%"><col style="width:8%"></colgroup>`;
   // Bir öğrenci listesinden (zaten süzülmüş/İşletme'ye göre sıralanmış)
   // tam bir devamsızlık tablosu kartı üretir — tek seçili grup görünümüyle
   // (aşağıdaki "gruplanmış" görünüm) AYNI fonksiyonu paylaşır, kopya kod
@@ -1815,6 +1861,10 @@ function viewStajTakipDevamsizlik() {
       const { tamYok, yarimYok } = stajTakipDevamsizlikOzet(st, yil, ay);
       const donemToplam = stajTakipDevamsizlikDonemToplam(st);
       const esikAsildi = S.stajDevamsizlikEsigi && donemToplam.esdeger >= S.stajDevamsizlikEsigi;
+      // Kullanıcı isteği (2026 Aralık): "Dönem Toplam" artık bu günlük
+      // ızgarada ayrı bir sütun değil (bkz. "Aylık Toplamlar" görünümü) —
+      // eşik aşıldı uyarısı kaybolmasın diye aynı ay'ın Toplam hücresine
+      // bir rozet olarak taşındı.
       const gunler = Array.from({ length: gunSayisi }, (_, i) => i + 1).map(g => {
         const haftaSonu = haftaSonuMu(yil, ay, g);
         const tarih = stajTakipTarihAnahtari(yil, ay, g);
@@ -1883,7 +1933,10 @@ function viewStajTakipDevamsizlik() {
             <button class="btn no-print" style="padding:2px 6px;font-size:10px;white-space:nowrap;color:var(--pending-ink);border-color:var(--pending-ink);" onclick="stajTakipDevamKontrolOnayla('${st.id}',${yil},${ay})" title="Bu öğrencinin sorumlu öğretmeni adına, bu ayı kontrol ettim olarak işaretle">Kontrol Edildi</button>
             <span class="print-only-cell" style="color:var(--pending-ink);">Bekliyor</span>
           </td>`;
-      return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(st.isletme || "")}">${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${gunler}<td class="small" style="text-align:center;">${tamYok} tam<br>${yarimYok} yarım</td><td class="small" style="text-align:center;">${esikAsildi ? `<span class="pill warn" title="Dönem eşiği aşıldı">${donemToplam.esdeger}</span>` : donemToplam.esdeger}</td>${kontrolHucresi}</tr>`;
+      const toplamHucresi = esikAsildi
+        ? `<span class="pill warn" title="Dönem eşiği aşıldı — tüm dönem toplamı: ${donemToplam.esdeger} (ayrıntı için Aylık Toplamlar görünümüne bakın)">${tamYok} tam / ${yarimYok} yarım ⚠</span>`
+        : `${tamYok} tam<br>${yarimYok} yarım`;
+      return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(st.isletme || "")}">${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${gunler}<td class="small" style="text-align:center;">${toplamHucresi}</td>${kontrolHucresi}</tr>`;
     }).join("") : `<tr><td colspan="${colCount}" class="small">Önce Öğrenciler sekmesinden öğrenci ekleyin.</td></tr>`;
     // DİKKAT: bu kart KASITLI OLARAK .print-no-break AL MIYOR — Devamsızlık
     // tablosu bir sınıfta onlarca öğrenci/satır içerebilir, tek sayfadan
@@ -1896,7 +1949,7 @@ function viewStajTakipDevamsizlik() {
     return `
     <div class="card${ekSinif}" style="overflow-x:auto;">
       ${belgeYazdirmaBasligi("Staj Devamsızlık Çizelgesi — " + ayAdlari[ay - 1] + " " + yil + baslikEk)}
-      <table class="staj-devam-tablo">${devamColgroup}<thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${headerGunler}<th>Toplam</th><th title="Tüm dönem, tam gün eşdeğeri">Dönem Toplam</th><th>Kontrol</th></tr></thead>
+      <table class="staj-devam-tablo">${devamColgroup}<thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${headerGunler}<th title="Bu ayın toplamı — tüm dönem toplamı için Aylık Toplamlar görünümüne bakın">Toplam</th><th>Kontrol</th></tr></thead>
       <tbody>${rows}</tbody></table>
       <p class="small" style="margin-top:8px;">✓: Tam Gün Var (işletmede) · Y: Tam Gün Yok (devamsızlık) · S: Sabah Yok (devamsızlık) · Ö: Öğleden Sonra Yok (devamsızlık) · —: Bilinmiyor (işletmeden veri gelmiyor, gerektiğinde elle girilir) · Boş/gri hücre: Okulda ya da Resmi Tatil/Hafta Sonu (işletme günü değil, otomatik belirlenir)</p>
     </div>`;
@@ -1910,9 +1963,10 @@ function viewStajTakipDevamsizlik() {
   // yazdırılmasınlar" isteği. Her kart kendi içinde zaten İşletme'ye göre
   // sıralı (yukarıdaki genel sıralama korunuyor, filter sırayı bozmaz).
   const tekGrupSecili = stajTakipDevamSinifFiltre !== "ALL" || stajTakipDevamProgramFiltre !== "ALL";
+  const kartFonksiyonu = stajTakipDevamAltGorunum === "aylik" ? renderStajTakipDevamAylikToplamlar : devamsizlikKarti;
   let gruplarHtml;
   if (tekGrupSecili) {
-    gruplarHtml = devamsizlikKarti(liste, baslikAciklama, "");
+    gruplarHtml = kartFonksiyonu(liste, baslikAciklama, "");
   } else {
     const mesemListe = liste.filter(st => st.program === "MESEM");
     const ampListe = liste.filter(st => st.program !== "MESEM");
@@ -1921,13 +1975,17 @@ function viewStajTakipDevamsizlik() {
     if (mesemListe.length) kartlar.push({ liste: mesemListe, baslik: " — MESEM Öğrencileri" });
     ampSiniflari.forEach(sinif => kartlar.push({ liste: ampListe.filter(st => (st.sinif || "—") === sinif), baslik: ` — ${escHtml(sinif)} sınıfı` }));
     gruplarHtml = kartlar.length
-      ? kartlar.map((k, i) => devamsizlikKarti(k.liste, k.baslik, i > 0 ? " print-page-break" : "")).join("")
-      : devamsizlikKarti([], "", "");
+      ? kartlar.map((k, i) => kartFonksiyonu(k.liste, k.baslik, i > 0 ? " print-page-break" : "")).join("")
+      : kartFonksiyonu([], "", "");
   }
   return `
   <div class="card no-print">
     <h2>Devamsızlık</h2>
-    <p class="small">Her gün <b>otomatik olarak doldurulur</b> — staj/işletme günlerinde ✓, okul günlerinde (Koordinatörlük'teki gün grubuna göre) ve hafta sonu/akademik takvimdeki tatil haftalarında (ör. ara tatil) hücre tamamen boş/kapalı kalır; hiçbir şeye tıklamanıza gerek yoktur. Öğrenci gelmediyse SADECE o günü açılır listeden <b>Tam Gün Yok / Sabah Yok / Öğleden Sonra Yok</b> olarak değiştirin — bu devamsızlık olarak kaydedilir ve Toplam/Dönem Toplam'a yansır (italik yazı = otomatik dolan, düz yazı = sizin elle değiştirdiğiniz). Liste İşletme'ye göre sıralanır (aynı işletmedeki öğrenciler alt alta). Sınıf/Program süzgeçleri "Tümü" bırakılırsa, yazdırırken MESEM ve her sınıf OTOMATİK olarak ayrı sayfalarda çıkar, karışmaz — tek bir grubu görmek isterseniz süzgeçlerden seçin. En sağdaki <b>Kontrol</b> sütunu, devamsızlık verisinden bağımsız — sorumlu öğretmenin "bu ayı gözden geçirdim" demesi için: kontrol edilmemiş öğrenciler SARI, dikkat çeksin diye; tıklayınca kontrol edildi işaretlenir ve sarı kaybolur. Bir gün elle değiştirilirse o öğrencinin kontrolü otomatik olarak yeniden "bekliyor" durumuna döner.</p>
+    <p class="small">Her gün <b>otomatik olarak doldurulur</b> — staj/işletme günlerinde ✓, okul günlerinde (Koordinatörlük'teki gün grubuna göre) ve hafta sonu/akademik takvimdeki tatil haftalarında (ör. ara tatil) hücre tamamen boş/kapalı kalır; hiçbir şeye tıklamanıza gerek yoktur. Öğrenci gelmediyse SADECE o günü açılır listeden <b>Tam Gün Yok / Sabah Yok / Öğleden Sonra Yok</b> olarak değiştirin — bu devamsızlık olarak kaydedilir ve Toplam'a yansır (italik yazı = otomatik dolan, düz yazı = sizin elle değiştirdiğiniz). Dönem (tüm ayların) toplamını ay ay görmek için aşağıdan <b>Aylık Toplamlar</b> görünümüne geçin. Liste İşletme'ye göre sıralanır (aynı işletmedeki öğrenciler alt alta). Sınıf/Program süzgeçleri "Tümü" bırakılırsa, yazdırırken MESEM ve her sınıf OTOMATİK olarak ayrı sayfalarda çıkar, karışmaz — tek bir grubu görmek isterseniz süzgeçlerden seçin. En sağdaki <b>Kontrol</b> sütunu, devamsızlık verisinden bağımsız — sorumlu öğretmenin "bu ayı gözden geçirdim" demesi için: kontrol edilmemiş öğrenciler SARI, dikkat çeksin diye; tıklayınca kontrol edildi işaretlenir ve sarı kaybolur. Bir gün elle değiştirilirse o öğrencinin kontrolü otomatik olarak yeniden "bekliyor" durumuna döner.</p>
+    <div class="row no-print" style="gap:0;margin-bottom:10px;">
+      <button class="btn ${stajTakipDevamAltGorunum === "gunluk" ? "primary" : ""}" style="border-radius:6px 0 0 6px;" onclick="setStajTakipDevamAltGorunum('gunluk')">Günlük Çizelge</button>
+      <button class="btn ${stajTakipDevamAltGorunum === "aylik" ? "primary" : ""}" style="border-radius:0 6px 6px 0;" onclick="setStajTakipDevamAltGorunum('aylik')">Aylık Toplamlar</button>
+    </div>
     <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;">
       <div><label class="small">Ay</label><select onchange="setStajTakipDevamDonem(${yil}, this.value)">${aySecenekleri}</select></div>
       <div><label class="small">Yıl</label><input type="number" value="${yil}" style="width:90px" onchange="setStajTakipDevamDonem(this.value, ${ay})"></div>
