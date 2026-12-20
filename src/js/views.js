@@ -285,13 +285,20 @@ function renderMain() {
   // SONRA aynı sıradaki yeni kapsayıcılara geri uygulanıyor — grup/sınıf
   // sırası değişmediği sürece (ör. tek bir "Kontrol Edildi" tıklaması)
   // doğru kapsayıcıyla eşleşir.
-  const yatayKonumlar = yatayKaydirmaKapsayicilari().map(el => el.scrollLeft);
+  // Bu kaydırma-konumu-koruma GÜVENLİ (best-effort) olmalı — burada
+  // oluşabilecek herhangi bir hata, altındaki asıl render'ı (ve dolayısıyla
+  // kullanıcının az önceki işlemini — ör. Kontrol Edildi — ekrana
+  // yansıtmayı) ASLA engellememeli. try/catch olmadan BİR KEZ bu adım
+  // hata verip renderMainIcerik() hiç çalışmamış, buton "hiçbir şey
+  // yapmıyormuş" gibi görünmüştü (kullanıcı bulgusu).
+  let yatayKonumlar = [];
+  try { yatayKonumlar = yatayKaydirmaKapsayicilari().map(el => el.scrollLeft); } catch (e) { console.error("yatayKaydirmaKapsayicilari (önce):", e); }
   renderArsivBanner();
   if (!arsivGoruntulemeId) tumSiniflaraOtomatikOgretmenSayisiUygula();
   renderMainIcerik();
   yatayKaydirmaButonlariniGuncelle();
   window.scrollTo(0, scrollY);
-  yatayKaydirmaKapsayicilari().forEach((el, i) => { if (yatayKonumlar[i]) el.scrollLeft = yatayKonumlar[i]; });
+  try { yatayKaydirmaKapsayicilari().forEach((el, i) => { if (yatayKonumlar[i]) el.scrollLeft = yatayKonumlar[i]; }); } catch (e) { console.error("yatayKaydirmaKapsayicilari (sonra):", e); }
 }
 function renderMainIcerik() {
   const el = document.getElementById("main");
