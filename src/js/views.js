@@ -236,6 +236,18 @@ function setStajTakipTab(id) { activeStajTakipTab = id; renderTabbar(); renderMa
 // ve overflow-x:auto/scroll olan HER kapsayıcıyı otomatik bulup hemen
 // üstüne iki buton ekler — tek tek her ekranı elle düzenlemeye gerek
 // kalmadan, var olan ve ileride eklenecek her geniş tablo için çalışır.
+// Yatay kaydırılabilir (overflow-x:auto/scroll) HER kapsayıcıyı DOM
+// sırasına göre toplar — hem buton ekleme hem de aşağıdaki kaydırma
+// konumu koruma (renderMain) AYNI listeyi, aynı sırayla kullanır.
+function yatayKaydirmaKapsayicilari() {
+  const main = document.getElementById("main");
+  if (!main) return [];
+  return Array.from(main.querySelectorAll("div")).filter(el => {
+    if (el.classList.contains("yatay-kaydir-bar")) return false;
+    const stil = getComputedStyle(el);
+    return stil.overflowX === "auto" || stil.overflowX === "scroll";
+  });
+}
 function yatayKaydirmaButonlariniGuncelle() {
   const main = document.getElementById("main");
   if (!main) return;
@@ -265,11 +277,21 @@ function renderMain() {
   // setTab, setDalYerlestirmeTab, setStajTab, setStajTakipTab) bu
   // çağrıdan SONRA kendi window.scrollTo(0,0)'ını açıkça yapar.
   const scrollY = window.scrollY;
+  // (2026 Aralık, ikinci bulgu) Dikey kaydırma konumu korunsa da geniş
+  // tabloların (Devamsızlık vb.) KENDİ yatay kaydırma konumu hep başa
+  // dönüyordu — innerHTML tamamen yeniden basıldığı için içerideki
+  // overflow-x:auto kapsayıcılar sıfırdan oluşuyor. Render'dan ÖNCE her
+  // kapsayıcının scrollLeft'i DOM sırasına göre kaydedilip, render'dan
+  // SONRA aynı sıradaki yeni kapsayıcılara geri uygulanıyor — grup/sınıf
+  // sırası değişmediği sürece (ör. tek bir "Kontrol Edildi" tıklaması)
+  // doğru kapsayıcıyla eşleşir.
+  const yatayKonumlar = yatayKaydirmaKapsayicilari().map(el => el.scrollLeft);
   renderArsivBanner();
   if (!arsivGoruntulemeId) tumSiniflaraOtomatikOgretmenSayisiUygula();
   renderMainIcerik();
   yatayKaydirmaButonlariniGuncelle();
   window.scrollTo(0, scrollY);
+  yatayKaydirmaKapsayicilari().forEach((el, i) => { if (yatayKonumlar[i]) el.scrollLeft = yatayKonumlar[i]; });
 }
 function renderMainIcerik() {
   const el = document.getElementById("main");
