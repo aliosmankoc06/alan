@@ -1609,6 +1609,21 @@ function setStajTakipDevamAltGorunum(v) { stajTakipDevamAltGorunum = v === "ayli
 // basılmasın). Seçili ay/yıl, veri olmasa bile her zaman dahil edilir.
 function stajTakipTumAylarListesi(liste) {
   const ayAnahtarlari = new Set();
+  // Kullanıcı isteği (2026 Aralık): sadece devamsızlık GİRİLMİŞ aylar değil,
+  // öğretim yılının TÜM ayları (Eylül'den itibaren) baştan sütun olarak
+  // görünsün — devamsızlık o ay girildikçe otomatik olarak ilgili sütuna
+  // işlensin, önceden hangi aylarda veri olduğuna bakılmasın. Akademik
+  // Takvim'deki GERÇEK haftalar (S.akademikTakvim.haftalar[].pazartesi —
+  // bu alan zaten her haftanın kendi "Tarih Aralığı" metninden türetiliyor,
+  // bkz. normalizeState) taranıp her haftanın ayı eklenir; tatil haftaları
+  // da dahildir (o ayda ders günü olmasa da sütun yine de görünsün diye).
+  const haftalar = (S.akademikTakvim && Array.isArray(S.akademikTakvim.haftalar)) ? S.akademikTakvim.haftalar : [];
+  haftalar.forEach(h => {
+    if (!h.pazartesi) return;
+    const d = parseTrTarih(h.pazartesi);
+    if (!d || isNaN(d)) return;
+    ayAnahtarlari.add(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"));
+  });
   liste.forEach(st => Object.keys(st.devamsizlik || {}).forEach(tarih => { if (/^\d{4}-\d{2}/.test(tarih)) ayAnahtarlari.add(tarih.slice(0, 7)); }));
   ayAnahtarlari.add(stajTakipDevamYil + "-" + String(stajTakipDevamAy).padStart(2, "0"));
   return [...ayAnahtarlari].sort();
