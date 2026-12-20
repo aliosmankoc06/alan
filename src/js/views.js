@@ -1599,11 +1599,11 @@ function renderStajTakipDevamAylikToplamlar(liste, baslikEk, ekSinif) {
       const { tamYok, yarimYok } = stajTakipDevamsizlikOzet(st, y, m);
       const esdeger = tamYok + yarimYok * 0.5;
       if (!esdeger) return `<td class="small" style="text-align:center;color:var(--ink-soft);">—</td>`;
-      return `<td class="small" style="text-align:center;" title="${tamYok} tam gün, ${yarimYok} yarım gün">${esdeger}</td>`;
+      return `<td class="small" style="text-align:center;" title="${tamYok} tam gün, ${yarimYok} yarım gün">${stajGunSayisiMetni(esdeger)}</td>`;
     }).join("");
     const donemToplam = stajTakipDevamsizlikDonemToplam(st);
     const esikAsildi = S.stajDevamsizlikEsigi && donemToplam.esdeger >= S.stajDevamsizlikEsigi;
-    return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(st.isletme || "")}">${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${ayHucreleri}<td class="small" style="text-align:center;">${esikAsildi ? `<span class="pill warn" title="Devamsızlık uyarı eşiği aşıldı">${donemToplam.esdeger}</span>` : donemToplam.esdeger}</td></tr>`;
+    return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(st.isletme || "")}">${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${ayHucreleri}<td class="small" style="text-align:center;">${esikAsildi ? `<span class="pill warn" title="Devamsızlık uyarı eşiği aşıldı">${stajGunSayisiMetni(donemToplam.esdeger)}</span>` : stajGunSayisiMetni(donemToplam.esdeger)}</td></tr>`;
   }).join("") : `<tr><td colspan="${5 + aylar.length}" class="small">Önce Öğrenciler sekmesinden öğrenci ekleyin.</td></tr>`;
   return `
   <div class="card${ekSinif || ""}" style="overflow-x:auto;">
@@ -1801,6 +1801,15 @@ function stajTakipDevamsizlikDonemToplam(st) {
   });
   return { tamYok, yarimYok, esdeger: tamYok + yarimYok * 0.5 };
 }
+// Kullanıcı isteği (2026 Aralık): "X tam / Y yarım" iki satırlık gösterim
+// yerine tek, sade bir "N gün" ifadesi (0.5'lik yarım günler Türkçe
+// virgülle, ör. "2,5 gün") — hem günlük ızgaranın Toplam hücresinde hem
+// Aylık Toplamlar'da kullanılıyor.
+function stajGunSayisiMetni(esdeger) {
+  const n = Math.round(esdeger * 2) / 2;
+  const metin = Number.isInteger(n) ? String(n) : String(n).replace(".", ",");
+  return metin + " gün";
+}
 function setStajDevamsizlikEsigi(value) {
   const n = parseFloat(String(value).replace(",", "."));
   S.stajDevamsizlikEsigi = Number.isFinite(n) && n > 0 ? n : null;
@@ -1933,9 +1942,10 @@ function viewStajTakipDevamsizlik() {
             <button class="btn no-print" style="padding:2px 6px;font-size:10px;white-space:nowrap;color:var(--pending-ink);border-color:var(--pending-ink);" onclick="stajTakipDevamKontrolOnayla('${st.id}',${yil},${ay})" title="Bu öğrencinin sorumlu öğretmeni adına, bu ayı kontrol ettim olarak işaretle">Kontrol Edildi</button>
             <span class="print-only-cell" style="color:var(--pending-ink);">Bekliyor</span>
           </td>`;
+      const buAyEsdeger = tamYok + yarimYok * 0.5;
       const toplamHucresi = esikAsildi
-        ? `<span class="pill warn" title="Dönem eşiği aşıldı — tüm dönem toplamı: ${donemToplam.esdeger} (ayrıntı için Aylık Toplamlar görünümüne bakın)">${tamYok} tam / ${yarimYok} yarım ⚠</span>`
-        : `${tamYok} tam<br>${yarimYok} yarım`;
+        ? `<span class="pill warn" title="Dönem eşiği aşıldı — tüm dönem toplamı: ${stajGunSayisiMetni(donemToplam.esdeger)} (ayrıntı için Aylık Toplamlar görünümüne bakın)">${stajGunSayisiMetni(buAyEsdeger)} ⚠</span>`
+        : stajGunSayisiMetni(buAyEsdeger);
       return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(st.isletme || "")}">${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${gunler}<td class="small" style="text-align:center;">${toplamHucresi}</td>${kontrolHucresi}</tr>`;
     }).join("") : `<tr><td colspan="${colCount}" class="small">Önce Öğrenciler sekmesinden öğrenci ekleyin.</td></tr>`;
     // DİKKAT: bu kart KASITLI OLARAK .print-no-break AL MIYOR — Devamsızlık
