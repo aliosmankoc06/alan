@@ -5570,7 +5570,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
     ]
   },
   {
-    "dersAdi": "CNC Kalıp Üretimi",
+    "dersAdi": "CNC Tezgahlarında Kalıp Üretimi",
     "sinifGrade": 12,
     "sorular": [
       {
