@@ -3164,7 +3164,7 @@ const SORU_HAVUZU_HAZIR_VERI = [
     ]
   },
   {
-    "dersAdi": "Temel Elektrik Bilgisi",
+    "dersAdi": "Temel Elektrik",
     "sinifGrade": 11,
     "sorular": [
       {

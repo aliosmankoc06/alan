@@ -1862,6 +1862,46 @@ function normalizeState(s) {
       });
     }
   }
+  // "Temel Elektrik" (11. sınıf MBO) sorularının dersAdi alanı dosyada
+  // yanlışlıkla "Temel Elektrik Bilgisi" yazılmıştı (gerçek ders adı
+  // S.courses'ta sade "Temel Elektrik") — isim eşleşmediği için ilk
+  // seed migrasyonu bu dersi SESSİZCE atlamıştı (Sınav Havuzu'nda bu
+  // ders için hiç soru görünmüyordu). Dosyadaki ad düzeltildi; bu, zaten
+  // soruHavuzuHazirYuklendi=true olan GERÇEK kullanıcılarda o düzeltmeyi
+  // geriye dönük tek seferlik uygular (üst taraftaki MGA güncellemesiyle
+  // birebir aynı desen — soruMetni ile zaten var mı kontrol edilerek).
+  if (!s.soruHavuzuTemelElektrikAdDuzeltmesi2026) {
+    s.soruHavuzuTemelElektrikAdDuzeltmesi2026 = true;
+    if (typeof SORU_HAVUZU_HAZIR_VERI !== "undefined") {
+      const norm = v => String(v || "").trim().toLocaleLowerCase("tr-TR");
+      SORU_HAVUZU_HAZIR_VERI.forEach(hk => {
+        if (norm(hk.dersAdi) !== norm("Temel Elektrik") || hk.sinifGrade !== 11) return;
+        const dersler = s.courses.filter(c => c.grade === hk.sinifGrade && norm(c.name) === norm(hk.dersAdi));
+        dersler.forEach(course => {
+          const siniflar = s.classes.filter(cl => cl.grade === hk.sinifGrade && (cl.assignments || []).some(a => a.courseId === course.id));
+          siniflar.forEach(cls => {
+            const mevcutMetinler = new Set(s.sinavHavuzu.sorular.filter(q => q.classId === cls.id && q.courseId === course.id).map(q => q.soruMetni));
+            hk.sorular.forEach(hq => {
+              if (mevcutMetinler.has(hq.soruMetni)) return;
+              s.sinavHavuzu.sorular.push({
+                id: uid("sr"),
+                classId: cls.id,
+                courseId: course.id,
+                tur: hq.tur,
+                soruMetni: hq.soruMetni,
+                secenekler: (hq.secenekler || []).map(sc => ({ id: uid("sc"), harf: sc.harf, metin: sc.metin, dogru: !!sc.dogru })),
+                cevapAnahtari: hq.cevapAnahtari || "",
+                puan: hq.puan,
+                konu: hq.konu || "",
+                donem: hq.donem || ""
+              });
+              mevcutMetinler.add(hq.soruMetni);
+            });
+          });
+        });
+      });
+    }
+  }
   s.classes.forEach(cl => {
     cl.assignments.forEach(a => {
       if (!Array.isArray(a.eligibleTeacherIds)) a.eligibleTeacherIds = [];
