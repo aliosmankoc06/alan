@@ -402,6 +402,15 @@ function normalizeState(s) {
       st.program = efektifGrup === "mesem" ? "MESEM" : "AMP";
     }
     if (!st.devamsizlik || typeof st.devamsizlik !== "object") st.devamsizlik = {};
+    // İşletme Geçmişi (2026 Aralık, kullanıcı isteği — bkz. views.js'teki
+    // stajTakipIsletmeSegmentleri/stajTakipIsletmeGecisiUygula): bir öğrenci
+    // yıl içinde işletme değiştirirse (fesih + yeni işletmeye başlama),
+    // başlangıç/bitiş tarihli segment listesi burada tutulur. Boş dizi =
+    // "hiç değiştirmedi", st.isletme (tekil alan) geçerli — geriye dönük
+    // UYUMLULUK için varsayılan boş dizidir, mevcut hiçbir öğrenciyi
+    // etkilemez (views.js'teki segment fonksiyonları isletmeGecmisi boşsa
+    // st.isletme'yi SINIRSIZ tek segment gibi ele alır).
+    if (!Array.isArray(st.isletmeGecmisi)) st.isletmeGecmisi = [];
     // Devamsızlık verisinden BAĞIMSIZ, salt "sorumlu öğretmen bu ayı
     // gözden geçirdi mi" işareti (kullanıcı isteği, 2026 Aralık — bkz.
     // stajTakipDevamKontrolOnayla, views.js). {"YYYY-MM": {ogretmenId,

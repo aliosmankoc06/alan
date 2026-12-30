@@ -1492,7 +1492,7 @@ function viewStajTakipOgrenciler() {
         <td>${st.okulNo || ''}</td>
         <td>${escHtml(st.ad)}</td>
         <td>${st.dal || ''}</td>
-        <td class="no-print"><select onchange="setStajTakipIsletme('${st.id}', this.value)">${studentIsletmeOptions(st.isletme)}</select></td>
+        <td class="no-print"><select onchange="setStajTakipIsletme('${st.id}', this.value)">${studentIsletmeOptions(st.isletme)}</select><div><button class="btn" style="padding:2px 6px;font-size:10px;margin-top:3px;" onclick="stajTakipIsletmeDegistirModal('${st.id}')" title="Öğrenci bir işletmeden fesih alıp başka bir işletmeye başladıysa — aradaki günler otomatik İşletmesiz işaretlenir">İşletme Değiştir (Fesih)</button></div></td>
         <td class="print-only-cell">${escHtml(st.isletme || '—')}</td>
         <td class="no-print"><select onchange="setStajTakipGunGrubu('${st.id}', this.value)" title="Devamsızlık'ta okul günlerinin otomatik 'Okulda' gösterilmesi için — bir işletme birden fazla gün grubu öğrencisi alıyorsa burada netleştirin.">${gunGrubuSecenekleri}</select>${belirsiz ? '<div class="small" style="color:var(--warn);">Gün grubu belirsiz, Devamsızlık otomatik dolmaz</div>' : ''}</td>
         <td class="print-only-cell">${escHtml(st.gunGrubu ? GROUP_LABELS[st.gunGrubu] : (islGruplari.length === 1 ? GROUP_LABELS[islGruplari[0]] : '—'))}</td>
@@ -1661,26 +1661,36 @@ function stajTakipIsletmeDevamsizlikBilinmiyorYap() {
   const isletmeAdi = stajTakipDevamIsletmeTemizleSecimi;
   if (!isletmeAdi) { alert("Önce bir işletme seçin."); return; }
   const yil = stajTakipDevamYil, ay = stajTakipDevamAy;
-  const ogrenciler = S.stajdakiOgrenciler.filter(st => st.isletme === isletmeAdi);
-  if (!ogrenciler.length) { alert(isletmeAdi + " işletmesinde kayıtlı öğrenci yok."); return; }
+  // İşletme Geçmişi (2026 Aralık) ile artık bir öğrencinin bu AYDAKİ
+  // işletmesi st.isletme (güncel/son) ile aynı olmayabilir (ör. öğrenci bu
+  // ay içinde başka bir işletmeye geçmiş olabilir) — bu yüzden "bu ay,
+  // seçili işletmede olan" kontrolü segment bazında yapılır; sadece o
+  // segmentin GÜN ARALIĞI etkilenir (tüm ay değil).
+  const etkilenenler = [];
+  S.stajdakiOgrenciler.forEach(st => {
+    const eslesenler = stajTakipAySegmentleri(st, yil, ay).filter(aySeg => (aySeg.seg.isletme || "") === isletmeAdi);
+    if (eslesenler.length) etkilenenler.push({ st, segmentler: eslesenler });
+  });
+  if (!etkilenenler.length) { alert(isletmeAdi + " işletmesinde bu ay kayıtlı öğrenci yok."); return; }
   const ayAdlari = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-  if (!confirm(isletmeAdi + " işletmesindeki " + ogrenciler.length + " öğrencinin " + ayAdlari[ay - 1] + " " + yil + " ayındaki işletme günleri "
+  if (!confirm(isletmeAdi + " işletmesindeki " + etkilenenler.length + " öğrencinin " + ayAdlari[ay - 1] + " " + yil + " ayındaki (sadece bu işletmede olduğu tarih aralığındaki) işletme günleri "
     + "\"Bilinmiyor\" (veri gelmedi) olarak işaretlenecek — o günlerin mevcut işaretleri (varsa) üzerine yazılacak. "
     + "Gerektiğinde yine açılır listeden elle düzeltebilirsiniz. Devam edilsin mi?")) return;
-  const gunSayisi = ayGunSayisi(yil, ay);
   let etkilenenGun = 0;
-  ogrenciler.forEach(st => {
+  etkilenenler.forEach(({ st, segmentler }) => {
     if (!st.devamsizlik || typeof st.devamsizlik !== "object") st.devamsizlik = {};
-    for (let g = 1; g <= gunSayisi; g++) {
-      if (haftaSonuMu(yil, ay, g)) continue;
-      const otomatik = stajTakipOtomatikDurum(st, yil, ay, g);
-      if (otomatik === "resmiTatil" || otomatik === "okulda") continue;
-      st.devamsizlik[stajTakipTarihAnahtari(yil, ay, g)] = "bilinmiyor";
-      etkilenenGun++;
-    }
+    segmentler.forEach(aySeg => {
+      for (let g = aySeg.gunBas; g <= aySeg.gunBit; g++) {
+        if (haftaSonuMu(yil, ay, g)) continue;
+        const otomatik = stajTakipOtomatikDurum(st, yil, ay, g);
+        if (otomatik === "resmiTatil" || otomatik === "okulda") continue;
+        st.devamsizlik[stajTakipTarihAnahtari(yil, ay, g)] = "bilinmiyor";
+        etkilenenGun++;
+      }
+    });
   });
   save(); renderMain();
-  alert(ogrenciler.length + " öğrencinin toplam " + etkilenenGun + " günü \"Bilinmiyor\" olarak işaretlendi.");
+  alert(etkilenenler.length + " öğrencinin toplam " + etkilenenGun + " günü \"Bilinmiyor\" olarak işaretlendi.");
 }
 function setStajTakipDevamDonem(yil, ay) {
   stajTakipDevamYil = parseInt(yil, 10) || stajTakipDevamYil;
@@ -1747,15 +1757,152 @@ function stajTakipOtomatikDurum(st, yil, ay, gun) {
   }
   return "";
 }
+// --- İşletme Geçmişi (2026 Aralık, kullanıcı isteği) ---
+// Bir öğrenci yıl içinde işletme değiştirebilir (fesih + yeni işletmeye
+// başlama). st.isletmeGecmisi, başlangıç/bitiş tarihli ("GG.AA.YYYY",
+// parseTrTarih ile uyumlu) segment listesidir; bitis:null "hâlâ devam
+// ediyor" demektir. Boş dizi = "hiç değiştirmedi" — bu durumda st.isletme
+// (tekil, türev "güncel işletme" alanı) SINIRSIZ tek bir segment gibi ele
+// alınır, davranış eskisiyle birebir aynı kalır.
+function stajTakipIsletmeSegmentleri(st) {
+  if (Array.isArray(st.isletmeGecmisi) && st.isletmeGecmisi.length) return st.isletmeGecmisi;
+  return [{ id: "_varsayilan", isletme: st.isletme || "", baslangic: null, bitis: null }];
+}
+// Belirli bir (yil,ay) ile KESİŞEN segmentleri, o ayın gün numarasına
+// (1..ayGunSayisi) kırpılmış aralıklarıyla döndürür — bir segment ayın
+// sadece bir kısmını kapsayabilir (ay ortasında başlamış/bitmiş olabilir).
+// Tek segment yoksa (öğrenci hiç değiştirmediyse) TEK bir satır, ayın TÜM
+// günlerini kapsayacak şekilde döner — mevcut davranışla birebir aynı.
+function stajTakipAySegmentleri(st, yil, ay) {
+  const gunSayisi = ayGunSayisi(yil, ay);
+  const ayBas = new Date(yil, ay - 1, 1), aySon = new Date(yil, ay - 1, gunSayisi);
+  const sonuc = [];
+  stajTakipIsletmeSegmentleri(st).forEach(seg => {
+    const segBas = seg.baslangic ? parseTrTarih(seg.baslangic) : null;
+    const segBit = seg.bitis ? parseTrTarih(seg.bitis) : null;
+    if (segBas && segBas > aySon) return;
+    if (segBit && segBit < ayBas) return;
+    const etkinBas = segBas && segBas > ayBas ? segBas : ayBas;
+    const etkinBit = segBit && segBit < aySon ? segBit : aySon;
+    sonuc.push({ seg, gunBas: etkinBas.getDate(), gunBit: etkinBit.getDate() });
+  });
+  if (!sonuc.length) sonuc.push({ seg: { isletme: st.isletme || "", baslangic: null, bitis: null }, gunBas: 1, gunBit: gunSayisi });
+  return sonuc;
+}
+// Fesih tarihinden yeni başlangıç tarihine kadar (ikisi hariç) kalan
+// günlerden sadece GERÇEKTEN işletme/okul günü olanları (hafta sonu/resmi
+// tatil/okul günü HARİÇ) "isletmesiz" devamsızlık durumu olarak işaretler —
+// mevcut bir işaret varsa üzerine yazar (bu aralıkta zaten normal şartlarda
+// hiç veri olmaz, yeni öğrenci/ilk kayıt durumu hariç).
+function stajTakipBosluklariIsletmesizIsaretle(st, basTarihD, bitTarihDHaric) {
+  if (!st.devamsizlik || typeof st.devamsizlik !== "object") st.devamsizlik = {};
+  for (let d = new Date(basTarihD); d < bitTarihDHaric; d.setDate(d.getDate() + 1)) {
+    const yil = d.getFullYear(), ay = d.getMonth() + 1, gun = d.getDate();
+    if (haftaSonuMu(yil, ay, gun)) continue;
+    const otomatik = stajTakipOtomatikDurum(st, yil, ay, gun);
+    if (otomatik === "resmiTatil" || otomatik === "okulda") continue;
+    st.devamsizlik[stajTakipTarihAnahtari(yil, ay, gun)] = "isletmesiz";
+  }
+}
+// Bir öğrencinin işletmesini, fesih tarihi + yeni işletme + yeni başlangıç
+// tarihiyle DEĞİŞTİRİR (basit setStajTakipIsletme'nin aksine, bu bir GEÇİŞ
+// kaydı oluşturur): eski (açık) segment fesih tarihinde kapatılır, aradaki
+// boşluk (varsa) "İşletmesiz" bir segment olarak eklenir ve o aralığın
+// gerçek işletme/okul günleri otomatik "isletmesiz" işaretlenir, sonra yeni
+// işletme için yeni (açık uçlu) bir segment eklenir.
+function stajTakipIsletmeGecisiUygula(ogrenciId, fesihTarihi, yeniIsletme, yeniBaslangic) {
+  const st = S.stajdakiOgrenciler.find(x => x.id === ogrenciId);
+  if (!st) return;
+  if (!fesihTarihi || !yeniIsletme || !yeniBaslangic) { alert("Fesih tarihi, yeni işletme ve yeni başlangıç tarihinin hepsi girilmelidir."); return; }
+  const fesihD = parseTrTarih(fesihTarihi), basD = parseTrTarih(yeniBaslangic);
+  if (!fesihD || !basD) { alert("Tarih formatı okunamadı (GG.AA.YYYY bekleniyor)."); return; }
+  if (basD <= fesihD) { alert("Yeni başlangıç tarihi, fesih tarihinden SONRA olmalı."); return; }
+  if (!Array.isArray(st.isletmeGecmisi) || !st.isletmeGecmisi.length) {
+    st.isletmeGecmisi = [{ id: uid("ig"), isletme: st.isletme || "", baslangic: null, bitis: fesihTarihi }];
+  } else {
+    st.isletmeGecmisi[st.isletmeGecmisi.length - 1].bitis = fesihTarihi;
+  }
+  const bosBaslangicD = new Date(fesihD); bosBaslangicD.setDate(bosBaslangicD.getDate() + 1);
+  if (bosBaslangicD < basD) {
+    const bosBitisD = new Date(basD); bosBitisD.setDate(bosBitisD.getDate() - 1);
+    st.isletmeGecmisi.push({ id: uid("ig"), isletme: "", baslangic: formatTrTarih(bosBaslangicD), bitis: formatTrTarih(bosBitisD) });
+    stajTakipBosluklariIsletmesizIsaretle(st, bosBaslangicD, basD);
+  }
+  st.isletmeGecmisi.push({ id: uid("ig"), isletme: yeniIsletme, baslangic: yeniBaslangic, bitis: null });
+  st.isletme = yeniIsletme;
+  save(); closeModal(); renderMain();
+}
+// Yanlışlıkla girilen SON geçişi geri alır — hem yeni işletme segmentini
+// hem (varsa) araya otomatik eklenen "İşletmesiz" segmentini kaldırır, o
+// aralıkta otomatik yazılmış "isletmesiz" işaretlerini siler, ve bir önceki
+// segmenti yeniden açar (bitis:null). Yalnızca EN SON geçiş için güvenlidir.
+function stajTakipIsletmeGecisiGeriAl(ogrenciId) {
+  const st = S.stajdakiOgrenciler.find(x => x.id === ogrenciId);
+  if (!st || !Array.isArray(st.isletmeGecmisi) || !st.isletmeGecmisi.length) return;
+  if (!confirm("En son işletme geçişi geri alınacak, aradaki otomatik \"İşletmesiz\" işaretleri de silinecek. Devam edilsin mi?")) return;
+  st.isletmeGecmisi.pop();
+  if (st.isletmeGecmisi.length && st.isletmeGecmisi[st.isletmeGecmisi.length - 1].isletme === "") {
+    const bos = st.isletmeGecmisi.pop();
+    const basD = parseTrTarih(bos.baslangic), bitD = parseTrTarih(bos.bitis);
+    if (basD && bitD && st.devamsizlik) {
+      for (let d = new Date(basD); d <= bitD; d.setDate(d.getDate() + 1)) {
+        const tarih = stajTakipTarihAnahtari(d.getFullYear(), d.getMonth() + 1, d.getDate());
+        if (st.devamsizlik[tarih] === "isletmesiz") delete st.devamsizlik[tarih];
+      }
+    }
+  }
+  if (st.isletmeGecmisi.length) {
+    const son = st.isletmeGecmisi[st.isletmeGecmisi.length - 1];
+    son.bitis = null;
+    st.isletme = son.isletme;
+  }
+  save(); closeModal(); renderMain();
+}
+function stajTakipIsletmeDegistirModal(ogrenciId) {
+  const st = S.stajdakiOgrenciler.find(x => x.id === ogrenciId);
+  if (!st) return;
+  const gecmis = stajTakipIsletmeSegmentleri(st).filter(s => s.baslangic || s.bitis);
+  const gecmisHtml = gecmis.length ? `
+    <table style="margin-bottom:10px;"><tr><th>İşletme</th><th>Başlangıç</th><th>Bitiş</th></tr>
+    ${gecmis.map(s => `<tr><td>${escHtml(s.isletme || "İşletmesiz")}</td><td>${escHtml(s.baslangic || "—")}</td><td>${escHtml(s.bitis || "devam ediyor")}</td></tr>`).join("")}
+    </table>
+    <div class="row" style="margin-bottom:10px;"><button class="btn" onclick="stajTakipIsletmeGecisiGeriAl('${st.id}')">Son Geçişi Geri Al</button></div>` : "";
+  const root = document.getElementById("modal-root");
+  root.innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this) closeModal()">
+      <div class="modal" style="width:420px;">
+        <h3>İşletme Değiştir — ${escHtml(st.ad)}</h3>
+        <p class="small">Öğrenci bir işletmeden fesih alıp başka bir işletmeye başladıysa burayı kullanın — aradaki günler otomatik "İşletmesiz" (devamsızlık) olarak işaretlenir, Devamsızlık çizelgesinde her işletme kendi tarih aralığıyla ayrı satırda görünür.</p>
+        ${gecmisHtml}
+        <label class="small">Fesih Tarihi (mevcut işletmeden ayrıldığı SON gün — GG.AA.YYYY)</label>
+        <input type="text" id="ig-fesih" placeholder="örn. 14.12.2026" style="width:100%">
+        <label class="small">Yeni İşletme</label>
+        <select id="ig-yeni-isletme" style="width:100%">${studentIsletmeOptions()}</select>
+        <label class="small">Yeni İşletmeye Başlangıç Tarihi (GG.AA.YYYY)</label>
+        <input type="text" id="ig-yeni-baslangic" placeholder="örn. 28.12.2026" style="width:100%">
+        <div class="row">
+          <button class="btn primary" onclick="stajTakipIsletmeGecisiUygula('${st.id}', document.getElementById('ig-fesih').value.trim(), document.getElementById('ig-yeni-isletme').value, document.getElementById('ig-yeni-baslangic').value.trim())">Uygula</button>
+          <button class="btn" onclick="closeModal()">İptal</button>
+        </div>
+      </div>
+    </div>`;
+}
 /* Hücreye her tıklamada sırayla ilerler: boş (Tam Gün Var) → Tam Gün Yok →
    Sabah Yok → Öğleden Sonra Yok → Okulda (işletme günü değil) → Resmi Tatil
    → tekrar boş. Hafta sonu günleri ayrıca otomatik gösterilir, tıklanamaz. */
-const DEVAMSIZLIK_SIRASI = ["", "tamYok", "sabahYok", "ogledenSonraYok", "bilinmiyor", "okulda", "resmiTatil"];
+const DEVAMSIZLIK_SIRASI = ["", "tamYok", "sabahYok", "ogledenSonraYok", "bilinmiyor", "isletmesiz", "okulda", "resmiTatil"];
 const DEVAMSIZLIK_ETIKET = {
   "": { kisa: "✓", yazdir: "✓", ad: "Tam Gün Var (işletmede)" },
   tamYok: { kisa: "YOK", yazdir: "Y", ad: "Tam Gün Yok" },
   sabahYok: { kisa: "S.Yok", yazdir: "S", ad: "Sabah Yok" },
   ogledenSonraYok: { kisa: "ÖS.Yok", yazdir: "Ö", ad: "Öğleden Sonra Yok" },
+  // Kullanıcı isteği (2026 Aralık): bir öğrenci eski işletmeden fesih alıp
+  // yeni işletmeye başlayana kadar geçen (hiçbir işletmede kayıtlı olmadığı)
+  // günler — İşletme Değiştir ekranından (stajTakipIsletmeGecisiUygula)
+  // OTOMATİK işaretlenir, devamsızlık sayılır (tamYok ile aynı ağırlıkta
+  // toplamlara yansır) ama ayrı bir durum olarak tutulur ki "öğrenci
+  // gelmedi" ile "öğrencinin o gün için işletmesi yoktu" karışmasın.
+  isletmesiz: { kisa: "İşl.Yok", yazdir: "İY", ad: "İşletmesiz (iki işletme arasında — devamsızlık sayılır)" },
   // Kullanıcı isteği (2026 Aralık): bazı işletmeler (ör. TKİ/İl/İlçe Milli
   // Eğitim'e bağlı kamu kurumları) günlük devamsızlık bilgisini OKULA HİÇ
   // BİLDİRMİYOR — öğretmen her gün için gerçek bilgisi olmadan "Var"
@@ -1829,7 +1976,7 @@ function stajTakipDevamsizlikOzet(st, yil, ay) {
   Object.keys(st.devamsizlik || {}).forEach(tarih => {
     if (!tarih.startsWith(prefix)) return;
     const durum = st.devamsizlik[tarih];
-    if (durum === "tamYok") tamYok++;
+    if (durum === "tamYok" || durum === "isletmesiz") tamYok++;
     else if (durum === "sabahYok" || durum === "ogledenSonraYok") yarimYok++;
   });
   return { tamYok, yarimYok };
@@ -1840,7 +1987,7 @@ function stajTakipDevamsizlikOzet(st, yil, ay) {
 function stajTakipDevamsizlikDonemToplam(st) {
   let tamYok = 0, yarimYok = 0;
   Object.values(st.devamsizlik || {}).forEach(durum => {
-    if (durum === "tamYok") tamYok++;
+    if (durum === "tamYok" || durum === "isletmesiz") tamYok++;
     else if (durum === "sabahYok" || durum === "ogledenSonraYok") yarimYok++;
   });
   return { tamYok, yarimYok, esdeger: tamYok + yarimYok * 0.5 };
@@ -1909,7 +2056,17 @@ function viewStajTakipDevamsizlik() {
   // (aşağıdaki "gruplanmış" görünüm) AYNI fonksiyonu paylaşır, kopya kod
   // yerine (bkz. Dönem Not Fişi'ndeki notFisiKarti ile aynı desen).
   const devamsizlikKarti = (liste, baslikEk, ekSinif) => {
-    const rows = liste.length ? liste.map(st => {
+    // Kullanıcı isteği (2026 Aralık, işletme geçmişi): bir öğrenci bu ay
+    // içinde işletme değiştirdiyse (bkz. stajTakipIsletmeGecisiUygula),
+    // TEK satır yerine HER işletme segmenti için AYRI bir satır basılır —
+    // her satır SADECE kendi gün aralığındaki günleri gösterir/düzenlenebilir
+    // kılar, aralığın dışındaki günler (başka bir segmente ait olduğu için)
+    // kapalı/gri basılır. Hiç değiştirmemiş öğrenciler için bu zaten TEK
+    // satır üretir (ayın TÜM günlerini kapsayan tek segment) — davranış
+    // eskisiyle birebir aynı kalır.
+    const satirlar = liste.flatMap(st => stajTakipAySegmentleri(st, yil, ay).map(aySeg => ({ st, aySeg })));
+    satirlar.sort((a, b) => (a.aySeg.seg.isletme || "İşletmesiz").localeCompare(b.aySeg.seg.isletme || "İşletmesiz", "tr") || (a.st.ad || "").localeCompare(b.st.ad || "", "tr"));
+    const rows = satirlar.length ? satirlar.map(({ st, aySeg }) => {
       const ogretmenAdi = st.sorumluOgretmenId ? ((teacherById(st.sorumluOgretmenId) || {}).name || "—") : "—";
       const { tamYok, yarimYok } = stajTakipDevamsizlikOzet(st, yil, ay);
       const donemToplam = stajTakipDevamsizlikDonemToplam(st);
@@ -1919,6 +2076,12 @@ function viewStajTakipDevamsizlik() {
       // eşik aşıldı uyarısı kaybolmasın diye aynı ay'ın Toplam hücresine
       // bir rozet olarak taşındı.
       const gunler = Array.from({ length: gunSayisi }, (_, i) => i + 1).map(g => {
+        // Bu gün, bu satırın işletme segmentinin DIŞINDAysa (öğrenci o gün
+        // başka bir işletmede/aralıkta) — okulda/resmiTatil ile aynı
+        // kapalı/gri hücre, ama ayrı bir başlıkla (karışmasın diye).
+        if (g < aySeg.gunBas || g > aySeg.gunBit) {
+          return `<td style="background:var(--panel-2);" title="Bu gün, bu işletme/aralık dönemine ait değil"></td>`;
+        }
         const haftaSonu = haftaSonuMu(yil, ay, g);
         const tarih = stajTakipTarihAnahtari(yil, ay, g);
         const manuelDurum = (st.devamsizlik || {})[tarih];
@@ -1943,7 +2106,7 @@ function viewStajTakipDevamsizlik() {
         // "Var" artık kelime yerine onay tiki (✓) ile gösteriliyor — kullanıcı
         // isteği: işletmede olduğu her gün için "Var Var Var" yazısı çıktıda
         // göz kirliliği yapıyordu, kısa/belirgin bir onay işareti istendi.
-        const renk = durum === "tamYok" || durum === "sabahYok" || durum === "ogledenSonraYok" ? "color:var(--warn);font-weight:600;"
+        const renk = durum === "tamYok" || durum === "sabahYok" || durum === "ogledenSonraYok" || durum === "isletmesiz" ? "color:var(--warn);font-weight:600;"
           : durum === "bilinmiyor" ? "color:var(--ink-soft);font-weight:400;"
           : "color:var(--teal-ink);font-weight:700;";
         const baslik = otomatikMi && durum ? etiket.ad + " (otomatik — gün grubuna/takvime göre, elle değiştirilebilir)" : etiket.ad;
@@ -1990,7 +2153,8 @@ function viewStajTakipDevamsizlik() {
       const toplamHucresi = esikAsildi
         ? `<span class="pill warn" title="Dönem eşiği aşıldı — tüm dönem toplamı: ${stajGunSayisiMetni(donemToplam.esdeger)} (ayrıntı için Aylık Toplamlar görünümüne bakın)">${stajGunSayisiMetni(buAyEsdeger)} ⚠</span>`
         : stajGunSayisiMetni(buAyEsdeger);
-      return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(st.isletme || "")}">${escHtml(st.isletme || "—")}</td><td>${escHtml(ogretmenAdi)}</td>${gunler}<td class="small" style="text-align:center;">${toplamHucresi}</td>${kontrolHucresi}</tr>`;
+      const isletmeAdi = aySeg.seg.isletme || "İşletmesiz";
+      return `<tr><td>${escHtml(st.sinif || "")}</td><td>${escHtml(st.ad)}</td><td class="staj-devam-isletme" title="${escHtml(isletmeAdi)}">${escHtml(isletmeAdi)}</td><td>${escHtml(ogretmenAdi)}</td>${gunler}<td class="small" style="text-align:center;">${toplamHucresi}</td>${kontrolHucresi}</tr>`;
     }).join("") : `<tr><td colspan="${colCount}" class="small">Önce Öğrenciler sekmesinden öğrenci ekleyin.</td></tr>`;
     // DİKKAT: bu kart KASITLI OLARAK .print-no-break AL MIYOR — Devamsızlık
     // tablosu bir sınıfta onlarca öğrenci/satır içerebilir, tek sayfadan
@@ -2005,7 +2169,7 @@ function viewStajTakipDevamsizlik() {
       ${belgeYazdirmaBasligi("Staj Devamsızlık Çizelgesi — " + ayAdlari[ay - 1] + " " + yil + baslikEk)}
       <table class="staj-devam-tablo">${devamColgroup}<thead><tr><th>Sınıf</th><th>Ad Soyad</th><th>İşletme</th><th>Sorumlu Öğretmen</th>${headerGunler}<th title="Bu ayın toplamı — tüm dönem toplamı için Aylık Toplamlar görünümüne bakın">Toplam</th><th>Kontrol</th></tr></thead>
       <tbody>${rows}</tbody></table>
-      <p class="small" style="margin-top:8px;">✓: Tam Gün Var (işletmede) · Y: Tam Gün Yok (devamsızlık) · S: Sabah Yok (devamsızlık) · Ö: Öğleden Sonra Yok (devamsızlık) · —: Bilinmiyor (işletmeden veri gelmiyor, gerektiğinde elle girilir) · Boş/gri hücre: Okulda ya da Resmi Tatil/Hafta Sonu (işletme günü değil, otomatik belirlenir)</p>
+      <p class="small" style="margin-top:8px;">✓: Tam Gün Var (işletmede) · Y: Tam Gün Yok (devamsızlık) · S: Sabah Yok (devamsızlık) · Ö: Öğleden Sonra Yok (devamsızlık) · İY: İşletmesiz (iki işletme arasında, devamsızlık) · —: Bilinmiyor (işletmeden veri gelmiyor, gerektiğinde elle girilir) · Boş/gri hücre: Okulda ya da Resmi Tatil/Hafta Sonu (işletme günü değil, otomatik belirlenir) ya da bu satırın işletme aralığına ait olmayan bir gün (öğrenci bu ay içinde işletme değiştirdiyse, bkz. Öğrenciler sekmesindeki "İşletme Değiştir")</p>
     </div>`;
   };
   // Kullanıcı isteği (2026 Aralık): Sınıf/Program süzgeçlerinden biri elle
